@@ -1,0 +1,41 @@
+{
+  "schema_version": "ct2.4-p2-a1-v1",
+  "approval": {"reference": "CT2_Experiment_Protocol.md §2.3, A1 amendment dated 2026-11-19", "status": "schema approved per user-confirmed group decision; approval record metadata absent"},
+  "feature_columns": ["query_length", "num_numeric_tokens", "avg_idf", "max_idf", "top1_top2_rrf_margin", "top20_overlap", "rank_correlation_union", "score_entropy", "score_gini", "redundancy", "concentration", "sparse_dense_disagreement"],
+  "feature_groups": {"query_only": ["query_length", "num_numeric_tokens", "avg_idf", "max_idf"], "pool_only": ["top1_top2_rrf_margin", "top20_overlap", "rank_correlation_union", "score_entropy", "score_gini", "redundancy", "concentration", "sparse_dense_disagreement"]},
+  "identity_fields": {"query_id": {"type": "string", "nullable": false}, "split": {"type": "string", "enum": ["TRAIN", "VALIDATION"], "nullable": false}},
+  "column_types": {
+    "query_id": {"type": "string", "nullable": false}, "split": {"type": "string", "nullable": false},
+    "label": {"type": "string", "nullable": false}, "M_star": {"type": "integer", "nullable": false},
+    "query_length": {"type": "number", "nullable": false}, "num_numeric_tokens": {"type": "number", "nullable": false},
+    "avg_idf": {"type": "number", "nullable": false}, "max_idf": {"type": "number", "nullable": false},
+    "top1_top2_rrf_margin": {"type": "number", "nullable": false}, "top20_overlap": {"type": "number", "nullable": false},
+    "rank_correlation_union": {"type": "number", "nullable": false}, "score_entropy": {"type": "number", "nullable": false},
+    "score_gini": {"type": "number", "nullable": false}, "redundancy": {"type": "number", "nullable": false},
+    "concentration": {"type": "number", "nullable": false}, "sparse_dense_disagreement": {"type": "number", "nullable": false},
+    "ndcg10_K10": {"type": "number", "nullable": true}, "ndcg10_K20": {"type": "number", "nullable": true},
+    "ndcg10_K30": {"type": "number", "nullable": true}, "ndcg10_K50": {"type": "number", "nullable": true},
+    "ndcg10_K100": {"type": "number", "nullable": true}, "p_hard_oof": {"type": "number", "nullable": true},
+    "n_oof_predictions": {"type": "integer", "nullable": false}, "oof_verified": {"type": "boolean", "nullable": false},
+    "unverified_reason": {"type": "string", "nullable": true}, "fold_id": {"type": "integer", "nullable": true},
+    "repeat_id": {"type": "integer", "nullable": true}, "oof_config": {"type": "string", "nullable": false},
+    "oof_target": {"type": "string", "nullable": false}, "aggregation_method": {"type": "string", "nullable": false},
+    "verification_basis": {"type": "string", "nullable": true}, "policy_id": {"type": "string", "nullable": false},
+    "operating_point": {"type": "string", "enum": ["OP1", "OP2"], "nullable": false},
+    "target_mean_k": {"type": "number", "nullable": false}, "actual_k": {"type": "integer", "enum": [10, 20, 30, 50, 100], "nullable": false},
+    "is_synthetic": {"type": "boolean", "nullable": false}
+  },
+  "label_fields": {"label": {"type": "string", "enum": ["Easy", "Hard"], "nullable": false}, "M_star": {"type": "integer", "enum": [10, 20, 30, 50, 100], "nullable": false}},
+  "outcome_reference_columns": ["M_star", "ndcg10_K10", "ndcg10_K20", "ndcg10_K30", "ndcg10_K50", "ndcg10_K100"],
+  "prediction_policy_columns": ["p_hard_oof", "K_pred_op1", "K_pred_op2"],
+  "k_domain": [10, 20, 30, 50, 100],
+  "development_population": {"TRAIN": 647, "VALIDATION": 162, "total": 809, "TEST_allowed": false},
+  "tables": {
+    "query_level": {"primary_key": ["query_id"], "required": ["query_id", "split", "label", "M_star", "query_length", "num_numeric_tokens", "avg_idf", "max_idf", "top1_top2_rrf_margin", "top20_overlap", "rank_correlation_union", "score_entropy", "score_gini", "redundancy", "concentration", "sparse_dense_disagreement", "ndcg10_K10", "ndcg10_K20", "ndcg10_K30", "ndcg10_K50", "ndcg10_K100", "is_synthetic"], "feature_columns": ["query_length", "num_numeric_tokens", "avg_idf", "max_idf", "top1_top2_rrf_margin", "top20_overlap", "rank_correlation_union", "score_entropy", "score_gini", "redundancy", "concentration", "sparse_dense_disagreement"]},
+    "oof_predictions": {"primary_key": ["query_id", "oof_config", "oof_target"], "required": ["query_id", "oof_config", "oof_target", "p_hard_oof", "n_oof_predictions", "aggregation_method", "oof_verified", "unverified_reason", "fold_id", "repeat_id", "is_synthetic"]},
+    "operating_point_predictions": {"primary_key": ["query_id", "policy_id", "operating_point"], "required": ["query_id", "policy_id", "operating_point", "target_mean_k", "actual_k", "is_synthetic"]}
+  },
+  "join_rules": ["Select exactly one oof_config and oof_target before joining OOF data.", "Select exactly one policy_id and operating_point before joining policy data.", "Join by query_id with many-to-one validation; final view must have one row per query.", "No implicit first/latest/arbitrary row or aggregation selection."],
+  "leakage_forbidden_predictors": ["query_id", "label", "M_star", "ndcg10_K10", "ndcg10_K20", "ndcg10_K30", "ndcg10_K50", "ndcg10_K100", "p_hard_oof", "K_pred_op1", "K_pred_op2"],
+  "synthetic_marker": {"column": "is_synthetic", "required": true, "mixed_inputs": "reject", "synthetic_output_roots": ["tests/output", "tests"]}
+}

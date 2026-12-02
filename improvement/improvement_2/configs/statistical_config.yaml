@@ -1,0 +1,8 @@
+{
+  "config_version": "ct2.4-p2-statistics-v1",
+  "software_tests": {"bootstrap_resamples": 200, "seed": 20261202},
+  "research": {"bootstrap_resamples": null, "seed": null, "confidence_interval_method": null, "alpha": null, "power": null, "multiple_comparison_method": null, "missing_value_policy": null},
+  "cost": {"k_domain": [10, 20, 30, 50, 100], "targets": {"OP1": 11, "OP2": 20}, "tolerance": null},
+  "gate_c": {"implementation": null, "method": null, "approval_status": "pending group approval"},
+  "execution": {"test_access": false, "gate_c_execution": false, "ct2_4_execution": false}
+}

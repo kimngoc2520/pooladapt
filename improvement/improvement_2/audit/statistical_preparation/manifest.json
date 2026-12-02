@@ -1,0 +1,121 @@
+{
+  "a1_schema_approval_reference": {
+    "reference": "CT2_Experiment_Protocol.md \u00a72.3, A1 amendment dated 2026-11-19",
+    "status": "schema approved per user-confirmed group decision; approval record metadata absent"
+  },
+  "branch": "main",
+  "canonical_protocol": {
+    "path": "improvement\\improvement_2\\audit\\CT2_Experiment_Protocol.md",
+    "sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146"
+  },
+  "commands": [
+    {
+      "argv": [
+        "D:\\NAM 4\\pooladapt\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "improvement.improvement_2.tests.test_shared_helpers",
+        "-v"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "declarations": {
+    "ct2_4_executed": false,
+    "gate_c_executed": false,
+    "research_results_created": false,
+    "test_content_accessed": false
+  },
+  "deviations_and_blockers": [
+    "Canonical query-level research table is missing.",
+    "OOF provenance is partially verified.",
+    "Current baseline provenance is incomplete.",
+    "Gate C method and CT2.4 approvals remain pending.",
+    "P1 results/evidence_audit outputs are gitignored; no P1 outputs were modified."
+  ],
+  "fixtures": [
+    {
+      "path": "improvement\\improvement_2\\tests\\fixtures\\ct2_4_oof_predictions_fixture.csv",
+      "sha256": "c53d42a6840b8c82558ec60498d26fe3e643c721b3a0256e21ac27e85fbe4614"
+    },
+    {
+      "path": "improvement\\improvement_2\\tests\\fixtures\\ct2_4_operating_point_predictions_fixture.csv",
+      "sha256": "dca44eacf75278cb55b734b26820f4cba072d29dc653531348e6d731dbf607ae"
+    },
+    {
+      "path": "improvement\\improvement_2\\tests\\fixtures\\ct2_4_query_level_fixture.csv",
+      "sha256": "e1afd4384df6f9bb3814d38e060ccdeb7a73f00b158f55bfb4f29b20d0c1922f"
+    }
+  ],
+  "git_commit": "bfcf29602d15391baba1acdc392b39837f58386e",
+  "helpers": [
+    {
+      "path": "improvement\\improvement_2\\scripts\\run_ct2_4_preparation.py",
+      "sha256": "04bdba29d5dd4b963b3c771c79ff9a5fa768c156cd1fc20546a94007ce4127c2"
+    },
+    {
+      "path": "improvement\\improvement_2\\scripts\\shared_helpers.py",
+      "sha256": "53dc4e2eea84f8e3dfa4007527d060f1bb08f2948d07c987bcd6dd8de2c8da47"
+    }
+  ],
+  "p1_sources": [
+    {
+      "exists": true,
+      "git_ignored": false,
+      "git_status": "untracked",
+      "git_tracked": false,
+      "path": "ct2_4_preparation/evidence_provenance_status.md",
+      "sha256": "238f63f66c6b7b72e0f9b67eeceb4a0e7bed9f36c24ae72d9f2af3bd46905402"
+    },
+    {
+      "exists": true,
+      "git_ignored": true,
+      "git_status": "ignored and untracked",
+      "git_tracked": false,
+      "path": "results/evidence_audit/artifact_inventory.csv",
+      "sha256": "2d82407d53cd79f0ba184eafd899cbe1f992021716d4542a1505adb8e8697bd9"
+    },
+    {
+      "exists": true,
+      "git_ignored": true,
+      "git_status": "ignored and untracked",
+      "git_tracked": false,
+      "path": "results/evidence_audit/blockers.md",
+      "sha256": "0fcd22c463030582262b39bb96d64eaeaa119ecf723ca397ee64b9710114836b"
+    },
+    {
+      "exists": true,
+      "git_ignored": true,
+      "git_status": "ignored and untracked",
+      "git_tracked": false,
+      "path": "results/evidence_audit/gate_c_locator.md",
+      "sha256": "84d9982c0219af8bdf45a831f7bf98270db3837c631b86042b085be4ca487ab8"
+    }
+  ],
+  "preparation_id": "ct2.4-p2-20261202-local",
+  "runtime": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "schema": {
+    "path": "improvement\\improvement_2\\configs\\query_level_schema.yaml",
+    "sha256": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3"
+  },
+  "statistical_config": {
+    "path": "improvement\\improvement_2\\configs\\statistical_config.yaml",
+    "sha256": "c792af9d6f012bac977f06ec281944b353efb5108a5b9b7e1d79a6aed1611377"
+  },
+  "test_results": {
+    "exit_code": 0,
+    "group": "shared_helpers"
+  },
+  "tests": [
+    {
+      "path": "improvement\\improvement_2\\tests\\test_shared_helpers.py",
+      "sha256": "7c4811cbdb93a0243cc6dd07fe9c7cb8382c8795d4dc84ea0b0db5365795ecae"
+    }
+  ],
+  "timestamp": "2026-12-02T17:09:52.591994+07:00",
+  "timezone": "Asia/Saigon",
+  "working_tree_status": "?? ct2_4_preparation/evidence_provenance_status.md\n?? docs/p2_shared_api.md\n?? improvement/improvement_2/audit/statistical_preparation/manifest.json\n?? improvement/improvement_2/configs/query_level_schema.yaml\n?? improvement/improvement_2/configs/statistical_config.yaml\n?? improvement/improvement_2/scripts/run_ct2_4_preparation.py\n?? improvement/improvement_2/scripts/shared_helpers.py\n?? improvement/improvement_2/tests/fixtures/ct2_4_oof_predictions_fixture.csv\n?? improvement/improvement_2/tests/fixtures/ct2_4_operating_point_predictions_fixture.csv\n?? improvement/improvement_2/tests/fixtures/ct2_4_query_level_fixture.csv\n?? improvement/improvement_2/tests/test_shared_helpers.py\n"
+}

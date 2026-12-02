@@ -1,0 +1,5 @@
+query_id,oof_config,oof_target,p_hard_oof,n_oof_predictions,aggregation_method,oof_verified,verification_basis,unverified_reason,fold_id,repeat_id,is_synthetic
+SYNTH-Q001,full,Hard,0.1,10,mean_over_10_repeats,true,synthetic_fixture_only,,,,True
+SYNTH-Q002,full,Hard,0.8,10,mean_over_10_repeats,false,,fixture provenance intentionally unverified,,,True
+SYNTH-Q001,query_only,Hard,0.2,1,pooled_fixture,,fixture provenance intentionally unverified,,,,True
+SYNTH-Q003,pool_only,Hard,0.4,1,pooled_fixture,,fixture provenance intentionally unverified,,,,True
