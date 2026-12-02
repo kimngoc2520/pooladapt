@@ -1,0 +1,5 @@
+query_id,policy_id,operating_point,target_mean_k,actual_k,is_synthetic
+SYNTH-Q001,policy-A,OP1,11,10,True
+SYNTH-Q002,policy-A,OP1,11,20,True
+SYNTH-Q001,policy-B,OP2,20,20,True
+SYNTH-Q003,policy-B,OP2,20,30,True

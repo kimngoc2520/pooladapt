@@ -115,6 +115,18 @@ improvement/improvement_1/query_group_analysis/scripts/*
 /improvement/improvement_2/reports/
 /improvement/improvement_2/results/
 
+# CT2.4 P2 local runtime and generated test output
+.task-report-env/
+improvement/improvement_2/tests/output/
+
+# CT2.4 generated statistical preparation artifacts
+/improvement/improvement_2/audit/statistical_preparation/
+
+# Share the reviewed P2 report only
+!/improvement/improvement_2/reports/
+/improvement/improvement_2/reports/*
+!/improvement/improvement_2/reports/p2_preparation_report.md
+
 # Temporary files
 *.tmp
 *.bak

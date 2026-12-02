@@ -1,0 +1,5 @@
+query_id,split,label,M_star,query_length,num_numeric_tokens,avg_idf,max_idf,top1_top2_rrf_margin,top20_overlap,rank_correlation_union,score_entropy,score_gini,redundancy,concentration,sparse_dense_disagreement,ndcg10_K10,ndcg10_K20,ndcg10_K30,ndcg10_K50,ndcg10_K100,is_synthetic
+SYNTH-Q001,TRAIN,Easy,10,4,0,1.1,2.0,0.1,0.5,0.2,0.9,0.3,0.2,0.4,0.1,0.4,0.5,0.55,0.6,0.65,True
+SYNTH-Q002,TRAIN,Hard,20,7,1,1.5,2.8,0.3,0.2,-0.1,0.7,0.5,0.4,0.6,0.8,0.3,0.45,0.5,0.6,0.7,True
+SYNTH-Q003,VALIDATION,Easy,10,3,0,0.8,1.7,0.2,0.6,0.4,0.8,0.2,0.1,0.3,0.2,0.5,0.55,0.6,0.65,0.7,True
+SYNTH-Q004,VALIDATION,Hard,50,9,2,2.0,3.1,0.4,0.1,-0.2,0.6,0.7,0.5,0.8,0.9,0.25,0.4,0.5,0.65,0.75,True
