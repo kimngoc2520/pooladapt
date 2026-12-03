@@ -66,7 +66,7 @@ def main() -> int:
     test_command = [sys.executable, "-m", "unittest", "improvement.improvement_2.tests.test_shared_helpers", "-v"]
     completed = subprocess.run(test_command, cwd=ROOT, check=False)
     p1_paths = [
-        "ct2_4_preparation/evidence_provenance_status.md",
+        "improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md",
         "results/evidence_audit/artifact_inventory.csv",
         "results/evidence_audit/blockers.md",
         "results/evidence_audit/gate_c_locator.md",

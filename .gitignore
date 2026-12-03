@@ -113,7 +113,9 @@ improvement/improvement_1/query_group_analysis/scripts/*
 # Improvement 2 - keep local audit and experiment artifacts out of Git
 /improvement/improvement_2/manifests/
 /improvement/improvement_2/reports/
-/improvement/improvement_2/results/
+/improvement/improvement_2/results/*
+!/improvement/improvement_2/results/ct2_4_preparation/
+!/improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md
 
 # CT2.4 P2 local runtime and generated test output
 .task-report-env/

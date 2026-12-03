@@ -1,0 +1,47 @@
+{
+  "aggregation_check": {
+    "comparison": "exact equality after deterministic float parsing and repeat/fold ordering; no unapproved tolerance applied",
+    "exact_float_mismatches": 0,
+    "fold_query_config_keys": 2427,
+    "invalid_probability_count": 0,
+    "max_absolute_difference": 0.0,
+    "max_probability_sum_error": 4.440892098500626e-16,
+    "pooled_query_config_keys": 2427,
+    "probability_columns": [
+      "probability_K_10",
+      "probability_K_20",
+      "probability_K_30",
+      "probability_K_50",
+      "probability_K_100"
+    ],
+    "recomputed_values": 12135
+  },
+  "execution_id": "development_execution_20261118T175713Z",
+  "execution_provenance": "PARTIAL: historical manifest has no runner source hash or output hashes; checked-in run_previous.py's exact execution linkage is not established.",
+  "fold_artifact": "improvement\\improvement_2\\results\\historical_baseline\\feature_ablation\\feature_ablation_fold_results.csv",
+  "fold_rows": 24270,
+  "fold_sha256": "90bf7d89f318dd014e930a9de93fb4ca24e1a7772d8bb06899654d22fa001518",
+  "heldout_assignment_check": {
+    "configurations": [
+      "full",
+      "pool_only",
+      "query_only"
+    ],
+    "folds_per_repeat": 5,
+    "method": "StratifiedKFold(n_splits=5, shuffle=True, random_state=repeat), test indices only; no model fitting performed",
+    "partition_mismatches": 0,
+    "partitions_compared": 150,
+    "repeats": 10,
+    "status": "PASS_SOURCE_RULE_MATCH; EXECUTION_LINK_PARTIAL"
+  },
+  "numeric_prediction_values_present": true,
+  "p1_inventory_mentions_this_artifact": false,
+  "pooled_artifact": "improvement\\improvement_2\\results\\historical_baseline\\feature_ablation\\feature_ablation_oof_predictions.csv",
+  "pooled_rows": 2427,
+  "pooled_sha256": "ece6ef3d0b475d4bb473c5d2c71830dacaeac6f6d6ee529215088137d20c499e",
+  "population": "TRAIN+VALIDATION only per historical execution manifest",
+  "provenance_status": "numeric aggregation verified; original execution linkage remains partial",
+  "reuse_policy": "Historical numerical evidence only; excluded from the current A1 canonical OOF and query table.",
+  "schema": "Historical full=13, query_only=4, pool_only=9; not the current A1 schema.",
+  "status": "PARTIAL"
+}
