@@ -67,9 +67,9 @@ def main() -> int:
     completed = subprocess.run(test_command, cwd=ROOT, check=False)
     p1_paths = [
         "improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md",
-        "results/evidence_audit/artifact_inventory.csv",
-        "results/evidence_audit/blockers.md",
-        "results/evidence_audit/gate_c_locator.md",
+        "improvement/improvement_2/audit/p1_evidence_audit/artifact_inventory.csv",
+        "improvement/improvement_2/audit/p1_evidence_audit/blockers.md",
+        "improvement/improvement_2/audit/p1_evidence_audit/gate_c_locator.md",
     ]
     tracked = subprocess.run(["git", "ls-files", "--error-unmatch", *p1_paths], cwd=ROOT, capture_output=True, text=True)
     ignored = subprocess.run(["git", "check-ignore", "-v", *p1_paths], cwd=ROOT, capture_output=True, text=True)
@@ -99,9 +99,9 @@ def main() -> int:
         "runtime": {"python": sys.version, "platform": platform.platform()},
         "test_results": {"group": "shared_helpers", "exit_code": completed.returncode},
         "declarations": {"test_content_accessed": False, "gate_c_executed": False, "ct2_4_executed": False, "research_results_created": False},
-        "deviations_and_blockers": ["Canonical query-level research table is missing.", "OOF provenance is partially verified.", "Current baseline provenance is incomplete.", "Gate C method and CT2.4 approvals remain pending.", "P1 results/evidence_audit outputs are gitignored; no P1 outputs were modified."]
+        "deviations_and_blockers": ["Canonical query-level research table is missing.", "OOF provenance is partially verified.", "Current baseline provenance is incomplete.", "Gate C method and CT2.4 approvals remain pending.", "P1 evidence audit outputs remain unchanged; no P1 outputs were modified."]
     }
-    out = PROJECT / "audit" / "statistical_preparation"
+    out = PROJECT / "audit" / "p2_statistical_preparation"
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
