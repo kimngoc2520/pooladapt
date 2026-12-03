@@ -121,9 +121,6 @@ improvement/improvement_1/query_group_analysis/scripts/*
 .task-report-env/
 improvement/improvement_2/tests/output/
 
-# CT2.4 generated statistical preparation artifacts
-/improvement/improvement_2/audit/statistical_preparation/
-
 # Share the reviewed P2 report only
 !/improvement/improvement_2/reports/
 /improvement/improvement_2/reports/*

@@ -496,8 +496,8 @@ def main() -> int:
                            "test_exclusion": "PASS by split metadata test_overlap_count=0 and exact Development-only IDs; TEST content was not read.",
                            "query_id_alignment": "PASS; exact ID-set alignment across split inventory, features, labels, qrels, rankings, and pooled OOF."},
         "p1_evidence": {"status": "REVIEWED", "paths": [
-            "improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md", "results/evidence_audit/artifact_inventory.csv",
-            "results/evidence_audit/blockers.md", "results/evidence_audit/gate_c_locator.md"],
+            "improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md", "improvement/improvement_2/audit/p1_evidence_audit/artifact_inventory.csv",
+            "improvement/improvement_2/audit/p1_evidence_audit/blockers.md", "improvement/improvement_2/audit/p1_evidence_audit/gate_c_locator.md"],
             "conclusion": "P1 limitations are retained: local/untracked execution bundle, partial OOF provenance, absent historical runner hash, and unresolved CT2.4/Gate C approvals."},
         "schema": {"status": "PARTIAL", "row_validation": schema_validation,
                    "schema_path": str(schema_path.relative_to(ROOT)), "config_path": str(config_path.relative_to(ROOT)),
@@ -554,17 +554,17 @@ def main() -> int:
               PROJECT / "tests/fixtures/ct2_4_operating_point_predictions_fixture.csv",
               PROJECT / "reports/p2_preparation_report.md", ROOT / "docs/p2_shared_api.md",
               ROOT / "improvement/improvement_2/results/ct2_4_preparation/evidence_provenance_status.md",
-              ROOT / "results/evidence_audit/artifact_inventory.csv", ROOT / "results/evidence_audit/blockers.md",
-              ROOT / "results/evidence_audit/gate_c_locator.md"]
+              ROOT / "improvement/improvement_2/audit/p1_evidence_audit/artifact_inventory.csv", ROOT / "improvement/improvement_2/audit/p1_evidence_audit/blockers.md",
+              ROOT / "improvement/improvement_2/audit/p1_evidence_audit/gate_c_locator.md"]
     outputs = [table_path, fold_oof_path, oof_path, historical_report_path, OUT / "provenance_report.json"]
     inventory = []
     for path in inputs:
         rel = path.relative_to(ROOT).as_posix()
         split = "TRAIN" if "/train" in rel or rel.endswith("train_query_ids.txt") else "VALIDATION" if "/validation" in rel or rel.endswith("validation_query_ids.txt") else "Development" if any(token in rel for token in ("query_features.csv", "pool_features.csv", "mstar_labels_tau099.csv", "fold_predictions.csv", "oof_predictions.csv")) else None
         is_fixture = "/tests/fixtures/" in rel
-        role = "Synthetic test fixture" if is_fixture else "P1 audit metadata" if rel.startswith(("improvement/improvement_2/results/ct2_4_preparation/", "results/evidence_audit/")) else "P2 schema/configuration or helper" if rel.startswith("improvement/improvement_2/") and ("configs/" in rel or "/scripts/" in rel or "/tests/" in rel or "/reports/" in rel) else "Development source or derived evidence"
+        role = "Synthetic test fixture" if is_fixture else "P1 audit metadata" if rel.startswith(("improvement/improvement_2/results/ct2_4_preparation/", "improvement/improvement_2/audit/p1_evidence_audit/")) else "P2 schema/configuration or helper" if rel.startswith("improvement/improvement_2/") and ("configs/" in rel or "/scripts/" in rel or "/tests/" in rel or "/reports/" in rel) else "Development source or derived evidence"
         kind = "synthetic_fixture" if is_fixture else "metadata" if rel.endswith((".md", "manifest.json", "split_metadata.json")) else "original_source" if "/qrels/" in rel or rel.endswith("query_ids.txt") else "derived_research_artifact"
-        status = "FIXTURE_ONLY_NOT_RESEARCH_DATA" if is_fixture else "PARTIAL" if kind == "derived_research_artifact" or rel.startswith(("improvement/improvement_2/results/ct2_4_preparation/", "results/evidence_audit/", "improvement/improvement_2/results/")) else "VERIFIED_LOCAL_SOURCE"
+        status = "FIXTURE_ONLY_NOT_RESEARCH_DATA" if is_fixture else "PARTIAL" if kind == "derived_research_artifact" or rel.startswith(("improvement/improvement_2/results/ct2_4_preparation/", "improvement/improvement_2/audit/p1_evidence_audit/", "improvement/improvement_2/results/")) else "VERIFIED_LOCAL_SOURCE"
         if rel in {"results/phase2/01_candidate_logging/query_features.csv", "results/phase2/01_candidate_logging/pool_features.csv", "results/phase2/02_oracle/mstar_labels_tau099.csv"}:
             status = "VERIFIED_HASH_MATCH_TO_P1"
         has_predictions = path in (pooled_path, historical_fold_path, historical_oof_path)
