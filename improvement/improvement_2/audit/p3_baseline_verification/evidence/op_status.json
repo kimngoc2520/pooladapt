@@ -1,0 +1,6 @@
+{
+  "OP1": {"status": "unverifiable", "canonical_k_predictions": "blank for all 809 rows"},
+  "OP2": {"status": "unverifiable", "canonical_k_predictions": "blank for all 809 rows"},
+  "allocation_error_recomputation": "not feasible",
+  "requirement_authority": "unresolved because the available protocol is draft"
+}

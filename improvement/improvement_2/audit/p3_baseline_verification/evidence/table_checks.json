@@ -1,0 +1,12 @@
+{
+  "source_population": "Development only",
+  "canonical_table": {
+    "status": "verified",
+    "query_count": 809,
+    "unique_query_ids": true,
+    "splits": {"TRAIN": 647, "VALIDATION": 162, "TEST": 0},
+    "required_identity_label_oracle_fields_missing": 0,
+    "current_a1_features": {"total": 12, "query_only": 4, "pool_only": 8}
+  },
+  "boundary": "The 33-column reconstructed candidate is not canonical; structural validation does not establish approved execution provenance."
+}

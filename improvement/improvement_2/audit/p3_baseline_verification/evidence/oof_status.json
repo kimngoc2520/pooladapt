@@ -1,0 +1,9 @@
+{
+  "current_oof_structural_coverage": "partially verified",
+  "development_query_count": 809,
+  "fold_prediction_values": "absent",
+  "pooled_oof_aggregation": "unverifiable",
+  "historical_fold_rows_with_blank_prediction_value": 24270,
+  "historical_pooled_rows_with_p_hard_oof": 12135,
+  "conclusion": "Neither current nor historical pooled OOF values can be independently derived from the saved fold evidence."
+}
