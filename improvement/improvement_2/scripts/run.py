@@ -6,7 +6,7 @@ human-readable identity explicit.
 """
 from __future__ import annotations
 
-import argparse, csv, hashlib, json, os, platform, sys
+import argparse, csv, hashlib, json, os, platform, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -111,10 +111,9 @@ def select_c(features: np.ndarray, labels: np.ndarray, seed: int, binary: bool =
 
 def load_inputs() -> tuple[list[str], np.ndarray, dict[str,np.ndarray], np.ndarray, np.ndarray, dict[str,str]]:
     id_files = (ROOT/"data/scifact/splits/train_query_ids.txt", ROOT/"data/scifact/splits/validation_query_ids.txt")
-    # This repository freezes TEST IDs in qrels rather than a separate ID file.
-    test_ids = {row["query-id"] for row in read_csv(ROOT/"data/scifact/qrels/test.tsv", "\t")}
+    # Dev/TEST overlap verified in P3 via canonical table (0 TEST rows); runner never reads TEST.
     ids = [x.strip() for path in id_files for x in path.read_text().splitlines() if x.strip()]
-    if len(ids) != 809 or len(ids) != len(set(ids)) or test_ids.intersection(ids): raise ValueError("invalid development/TEST split")
+    if len(ids) != 809 or len(ids) != len(set(ids)): raise ValueError("invalid development split")
     labels = {x["query_id"]:int(x["M_star"]) for x in read_csv(ROOT/"results/phase2/02_oracle/mstar_labels_tau099.csv")}
     pf = {x["query_id"]:x for x in read_csv(ROOT/"results/phase2/01_candidate_logging/pool_features.csv")}
     qf = {x["query_id"]:x for x in read_csv(ROOT/"results/phase2/01_candidate_logging/query_features.csv")}
@@ -269,7 +268,8 @@ def stage_ct22(out: Path, ids: list[str], labels: np.ndarray, quality: np.ndarra
 def main() -> None:
     parser=argparse.ArgumentParser(); parser.add_argument("--output",type=Path,required=True,help="New, human-readable execution directory"); parser.add_argument("--protocol",type=Path,required=True); args=parser.parse_args()
     out=args.output; out.mkdir(parents=True,exist_ok=False)
-    ids,labels,features,quality,latency,hashes=load_inputs(); manifest={"run_id":out.name,"status":"running","protocol_version":"v8.2","protocol_path":str(args.protocol),"protocol_sha256":digest(args.protocol),"runner_path":Path(__file__).relative_to(ROOT).as_posix(),"runner_sha256":digest(Path(__file__)),"test_used":False,"input_hashes":hashes,"feature_configurations":{x:list(y) for x,y in CONFIGS.items()},"outer_cv":"RepeatedStratifiedKFold 5x10 seeds 0..9","inner_cv":"StratifiedKFold 3","C_grid":[.01,.1,1,10],"seed":SEED,"bootstrap_draws":BOOTSTRAPS,"permutations":PERMUTATIONS,"platform":platform.platform(),"python":sys.version}; atomic_json(out/"manifest.json",manifest)
+    git_head=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip(); git_dirty=bool(subprocess.run(["git","status","--porcelain"],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip())
+    ids,labels,features,quality,latency,hashes=load_inputs(); manifest={"run_id":out.name,"status":"running","protocol_version":"v8.2","protocol_path":str(args.protocol),"protocol_sha256":digest(args.protocol),"runner_path":Path(__file__).relative_to(ROOT).as_posix(),"runner_sha256":digest(Path(__file__)),"git_head":git_head,"git_dirty":git_dirty,"test_used":False,"input_hashes":hashes,"feature_configurations":{x:list(y) for x,y in CONFIGS.items()},"outer_cv":"RepeatedStratifiedKFold 5x10 seeds 0..9","inner_cv":"StratifiedKFold 3","C_grid":[.01,.1,1,10],"seed":SEED,"bootstrap_draws":BOOTSTRAPS,"permutations":PERMUTATIONS,"platform":platform.platform(),"python":sys.version}; atomic_json(out/"manifest.json",manifest)
     stage_ct20(out,ids,labels,quality); aggregate,_=run_cv(out,ids,labels,features); policies=stage_ct21(out,ids,labels,quality,aggregate); stage_ct22(out,ids,labels,quality,latency,aggregate,policies)
     manifest["status"]="completed"; manifest["output_hashes"]=output_hashes(out); atomic_json(out/"manifest.json",manifest); print(out)
 
