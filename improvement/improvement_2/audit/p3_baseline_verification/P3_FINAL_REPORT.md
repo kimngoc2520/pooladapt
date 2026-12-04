@@ -1,40 +1,59 @@
-# PoolAdapt P3 Baseline Verification — Final Report
+# PoolAdapt P3 — Final Reconciliation
 
-## Overall status
+## Decision
 
-**P3_INCOMPLETE_BLOCKED.** This is the sole P3 report and the source of truth for the disposition of the preserved baseline evidence. The package was consolidated from the 129-file pre-consolidation snapshot `42b99b6` without conducting an experiment, training, inference, or TEST inspection.
+**P3_PARTIALLY_VERIFIED.** The original P3 specification supplied on 2026-12-04 is the acceptance authority. Sixteen criteria are verified, three are partially verified, one is not verifiable, and OP1/OP2 are deferred to P4. Current A1 is a baseline candidate; historical A1 remains **SUPERSEDED/UNRESOLVED**. Current A1 re-execution was user-authorized, not group-approved; it does not close the historical provenance gap.
 
-## Verified
+## Original acceptance criteria reconciliation
 
-- The canonical Development query-level table has 809 unique query IDs: 647 `TRAIN` and 162 `VALIDATION`. It contains no TEST split rows and has no missing required identity, label, or Oracle fields.
-- The P2 A1 schema is structurally available: 12 current features (4 query-only and 8 pool-only). The historical 24-column Development table contains the required query-level fields; the separate 33-column reconstructed candidate was not promoted to canonical evidence.
-- Oracle M* is numerically consistent with saved Development nDCG values. Using `nDCG@10(q,K) >= 0.99 * nDCG@10(q,100)`, all 809 stored labels match a direct recomputation; mean Oracle K is `11.2360939431`. The `1e-12` sensitivity check changes no label.
-- Current OOF artifacts have structural Development coverage for the expected configuration/repeat/target layout. Historical fold and pooled artifacts remain distinct from current evidence.
-- The P3 audit operated on Development-only evidence. It did not open TEST queries, qrels, relevance, predictions, labels, or features. This claim is limited to the documented audit operations; the historical access log does not prove absolute non-access before instrumentation.
-- The historical archive cited in the prior material was readable and recorded as SHA-256 `29e7c4b5ae5ebb15c66cc94ae8b812ed40c715957d06ec9cb3143439055b0c24`.
-- P1 evidence locates traceable Development material, and the statistical configuration is available. However, research inference, Gate C, and execution approval remain pending. Historical/current schema distinctions (13/9/4 versus 12/8/4) are retained as historical context rather than treated as the current 12/8/4 A1 schema.
+| # | Original wording | Status | Evidence / missing item |
+|---|---|---|---|
+| 1 | Canonical table có đúng một row/query. | VERIFIED | `results/baseline_verification/query_level_table.csv`: 809 unique rows. |
+| 2 | Schema tuân thủ `configs/query_level_schema.yaml`. | VERIFIED | `shared_helpers.validate_rows` passed against the 12-feature P2 schema. |
+| 3 | Statistical config sử dụng `configs/statistical_analysis_config.yaml`. | NOT_VERIFIABLE | That exact file is absent; only `configs/statistical_config.yaml` exists. |
+| 4 | Development-only được xác minh. | VERIFIED | 647 TRAIN + 162 VALIDATION; no non-Development table split. |
+| 5 | TRAIN/VALIDATION/Easy/Hard counts được báo cáo và đối chiếu. | VERIFIED | 647 / 162 / 757 / 52; all match the plan. |
+| 6 | Label definition được xác minh hoặc đánh dấu chưa xác minh. | PARTIALLY_VERIFIED | `run.py` and `shared_helpers.py` use Hard = M_star > 10; approval metadata is absent. |
+| 7 | Oracle M_star được xác minh theo tolerance 1e-12. | VERIFIED | `evidence/oracle_check.csv`: 809 exact stored-label matches; 1e-12 sensitivity changes 0 labels. |
+| 8 | Oracle Average K thực tế được báo cáo và so với 11.2361. | VERIFIED | 11.2360939431; absolute difference 0.0000060569 over 809 queries. |
+| 9 | Không chỉnh dữ liệu để ép khớp giá trị tham chiếu. | VERIFIED | Immutable run hashes passed 16/16; table was derived from saved Development artifacts only. |
+| 10 | Input hashes được so sánh với P1. | PARTIALLY_VERIFIED | Three run inputs match P1; TRAIN/VALIDATION IDs have no P1 expected hash; runner/fold P1 comparisons mismatch. |
+| 11 | Hash mismatch được đánh dấu Unverified. | VERIFIED | `evidence/p3_manifest.json:p1_named_artifact_hash_audit` records runner and fold MISMATCH, not verified. |
+| 12 | OOF fold-level và pooled OOF được phân biệt. | VERIFIED | 24,270 fold rows and 12,135 pooled rows; rebuilt pooling exactly matches 12,135 rows. |
+| 13 | Ý nghĩa 5 targets được xác minh từ source. | VERIFIED | `run.py:TARGETS, stage_ct21`: 11/12/14/17/20 are policy cost targets, not supervised targets. |
+| 14 | A1 Full 12-feature configuration được xác minh. | VERIFIED | Manifest and `run.py:CONFIGS`: `full` has the ordered 12 P2 features. |
+| 15 | Checkpoint 13 features không được trộn vào A1. | VERIFIED | Canonical fields use current `full` only; historical 13-feature evidence is excluded. |
+| 16 | p_hard_oof chỉ lấy từ A1 Full 12-feature và Hard target đã xác minh. | VERIFIED | Derived with `protocol.py:hard_probability` from Full pooled probabilities; exact match to saved hard_score for all 809 queries. |
+| 17 | n_oof_predictions, aggregation_method, oof_config, oof_target có provenance phù hợp. | VERIFIED | Table records 10, mean over held-out repeats, `full`, and target-independent hard probability. |
+| 18 | K_pred OP1/OP2 có nguồn rõ ràng hoặc được đánh dấu chưa xác minh. | DEFERRED_TO_P4 | User-deferred; both fields remain blank with no fabricated prediction. |
+| 19 | Synthetic guard PASS. | VERIFIED | `shared_helpers.validate_synthetic_output` was invoked by Phase A on real-only canonical rows. |
+| 20 | Lệnh python -m scripts.run_phase_a thực sự hoạt động. | VERIFIED | Run from `improvement/improvement_2/`; exit code 0. |
+| 21 | Manifest đầy đủ. | PARTIALLY_VERIFIED | `evidence/p3_manifest.json` has all supported chain fields; required statistical-config file is absent. |
 
-## Unresolved / not verifiable
+## Current A1 verification
 
-- The authoritative A1 approval record, identity, date, and experiment linkage were not found. The locally located protocol material is draft, so it cannot establish approved requirement authority or the official Oracle tolerance.
-- A provenance-complete current A1 execution cannot be verified. The required chain is missing: approved protocol, versioned runner, input/configuration/checkpoint/environment hashes, raw fold prediction values, aggregation record, and linked pooled outputs.
-- Current `fold_predictions.csv` identifies folds and selected C values but has no prediction/probability values. Its pooled OOF values therefore cannot be independently recomputed. Historical evidence has the same decisive gap: `prediction_value` is blank on all 24,270 fold rows while pooled `p_hard_oof` values are populated on 12,135 rows.
-- OP1 and OP2 executed-output provenance is unverified. Their canonical K-prediction fields are blank for all 809 rows, no valid execution/output linkage was found, and allocation-error recomputation is not feasible.
-- P3 cannot itself determine whether OP1/OP2 are mandatory because protocol authority is not approved.
-- The repository access log has limited historical coverage. It is evidence of the documented audit access only, not proof that no earlier access occurred.
+Execution `a1_development_20261204T075823Z` records HEAD `7cd3aea`, `dirty=false`, and runner SHA-256 `2100d5d6…94e79d86`. `scripts/verify_oof.py` passed: 16/16 output hashes and 5/5 run-input hashes matched; pooled OOF rebuilt by `run.py:run_cv` as the mean of 10 held-out repeat probabilities matched all 12,135 rows exactly (0 mismatches, max absolute difference 0). Coverage passed: 24,270 fold rows, 809 IDs/configuration, no duplicates/missing repeat assignments, and 0 reconstructed held-out membership failures. All 36,405 probabilities were finite and bounded; hard scores exactly followed `protocol.py:hard_probability` (sum p_20…p_100; no tie-break). The maximum probability-sum floating-point error was 4.44e-16.
 
-## Limitations and reconstruction boundary
+The canonical table is `results/baseline_verification/query_level_table.csv`, SHA-256 `35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f`. It has 809 one-per-query Development records and blank `K_pred_op1`/`K_pred_op2`. Its `p_hard_oof` was computed by calling the runner's `hard_probability` on each aggregated Full 12-feature probability vector; `hard_score` is computed before the policy-target loop, so the five `target_average_K` values are target-independent duplicates of that probability.
 
-The canonical table is reconstructed from saved Development evidence, and Oracle M* is recomputed from saved metrics. Neither establishes original retrieval/reranking execution provenance. Numeric consistency is not approval or execution proof. Synthetic fixtures and helper tests mentioned by prior material establish deterministic schema behaviour only; they do not demonstrate an experiment execution.
+## Provenance, boundaries, and limitations
 
-No new execution may be used to fill the provenance gap without separately approved authority. The minimum additional evidence for closure is an immutable, approved A1 run bundle linking the approved protocol, runner revision, configuration/input/checkpoint/environment hashes, raw fold predictions, aggregation method, and pooled outputs for one execution.
+P1 exact hashes match current pool features, query features, Oracle labels, current pooled OOF, and the protocol. P1 has no expected hashes for the two split-ID files. Its recorded runner hash (`af2339…0e350e`) and fold hash (`691e8f…64ca330`) do not match the current runner/fold artifacts and are explicitly MISMATCH/Unverified in `evidence/p3_manifest.json`; the current run manifest independently matches its own runner, inputs, and outputs.
 
-## Compact evidence index
+Commit `1382550` is runner-patch evidence. Commit `7cd3aea` removed `qrels/test.tsv` from `run.py`; current TEST isolation is supported by static inspection only, not runtime file-access instrumentation. No TEST content was read in this work. No experiment, training, inference, retrieval, reranking, A1 re-execution, commit, or push occurred.
 
-- `evidence/oracle_check.csv` — 809 query-level direct Oracle checks.
-- `evidence/table_checks.json` — canonical table/schema/split checks.
-- `evidence/oof_status.json` — structural coverage and the fold-to-pooled verification boundary.
-- `evidence/op_status.json` — OP1/OP2 provenance disposition.
-- `evidence/file_map.csv` — every pre-consolidation P3 path, its SHA-256, and its final disposition.
+Historical A1's 12,135 stored hard-score values equal current values, but the historical schema is recorded as 13 features. Available artifacts do not explain that equality; it remains an open provenance question. Historical A1 is not combined with current A1 and stays **SUPERSEDED/UNRESOLVED**. The outer CV remains repeated StratifiedKFold (5 × 10, seeds 0–9); thread settings are not declared.
 
-The named files supersede prior P3 reports, matrices, manifests, inventories, and historical report copies. `file_map.csv` preserves their exact source hashes and mapping. The full original package remains reachable at Git ref `snapshot/p3-pre-consolidation` (commit `42b99b6`).
+## Deliverable mapping
+
+| Original deliverable | Final location / status |
+|---|---|
+| `results/baseline_verification/query_level_table.csv` | Created canonical table. |
+| `oof_provenance_audit.md` | Compact report “Current A1 verification” plus `evidence/p3_manifest.json`; no duplicate standalone report. |
+| `data_frame_validation.md` | Compact report criteria 1, 4–6 and manifest counts; no duplicate standalone report. |
+| `oracle_verification.md` | `evidence/oracle_check.csv` and report criteria 7–8. |
+| `input_hash_audit.csv` | `evidence/p3_manifest.json:inputs,p1_named_artifact_hash_audit`; no duplicate standalone report. |
+| `validation_report.md` | This report and the successful Phase-A command. |
+| Provenance/reproducibility manifest | `evidence/p3_manifest.json` (not self-hashed). |
+
+The compact report-plus-evidence package is intentionally retained; the absent exact statistical configuration and unavailable label-approval metadata prevent a fully verified P3 decision.

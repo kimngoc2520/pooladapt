@@ -1,0 +1,174 @@
+{
+  "canonical_table": {
+    "final_sha256": "35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f",
+    "path": "results/baseline_verification/query_level_table.csv",
+    "pre_edit_sha256": "MISSING"
+  },
+  "counts": {
+    "Development": 809,
+    "Easy": 757,
+    "Hard": 52,
+    "TRAIN": 647,
+    "VALIDATION": 162
+  },
+  "execution": {
+    "id": "a1_development_20261204T075823Z",
+    "output_hashes_verified": true,
+    "path": "results/runs/a1_development_20261204T075823Z"
+  },
+  "feature_configuration": {
+    "feature_count": 12,
+    "features": [
+      "query_length",
+      "num_numeric_tokens",
+      "avg_idf",
+      "max_idf",
+      "top1_top2_rrf_margin",
+      "top20_overlap",
+      "rank_correlation_union",
+      "score_entropy",
+      "score_gini",
+      "redundancy",
+      "concentration",
+      "sparse_dense_disagreement"
+    ],
+    "name": "full"
+  },
+  "fold_predictions": {
+    "path": "results/runs/a1_development_20261204T075823Z/feature_ablation/fold_predictions.csv",
+    "rows": 24270,
+    "sha256": "aaf5481a3ace78e71872422da3141115983db2558da25eb6bdd37e8919275db4"
+  },
+  "inputs": [
+    {
+      "actual_sha256": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5",
+      "p1_comparison": "NOT_VERIFIABLE",
+      "p1_expected_sha256": null,
+      "path": "data/scifact/splits/train_query_ids.txt",
+      "run_manifest_comparison": "MATCH",
+      "run_manifest_sha256": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5"
+    },
+    {
+      "actual_sha256": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126",
+      "p1_comparison": "NOT_VERIFIABLE",
+      "p1_expected_sha256": null,
+      "path": "data/scifact/splits/validation_query_ids.txt",
+      "run_manifest_comparison": "MATCH",
+      "run_manifest_sha256": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126"
+    },
+    {
+      "actual_sha256": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9",
+      "p1_comparison": "MATCH",
+      "p1_expected_sha256": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9",
+      "path": "results/phase2/01_candidate_logging/pool_features.csv",
+      "run_manifest_comparison": "MATCH",
+      "run_manifest_sha256": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9"
+    },
+    {
+      "actual_sha256": "6e66b11572c4aa0de2a95d804e542370031fdf8d08c342ecf6de1b64dbd0cbac",
+      "p1_comparison": "MATCH",
+      "p1_expected_sha256": "6e66b11572c4aa0de2a95d804e542370031fdf8d08c342ecf6de1b64dbd0cbac",
+      "path": "results/phase2/01_candidate_logging/query_features.csv",
+      "run_manifest_comparison": "MATCH",
+      "run_manifest_sha256": "6e66b11572c4aa0de2a95d804e542370031fdf8d08c342ecf6de1b64dbd0cbac"
+    },
+    {
+      "actual_sha256": "48c3f4cac98999881912a6d3e32a6954ff3d439dbdfde196a6536b30dcdb3103",
+      "p1_comparison": "MATCH",
+      "p1_expected_sha256": "48c3f4cac98999881912a6d3e32a6954ff3d439dbdfde196a6536b30dcdb3103",
+      "path": "results/phase2/02_oracle/mstar_labels_tau099.csv",
+      "run_manifest_comparison": "MATCH",
+      "run_manifest_sha256": "48c3f4cac98999881912a6d3e32a6954ff3d439dbdfde196a6536b30dcdb3103"
+    }
+  ],
+  "label_definition": {
+    "basis": "run.py and shared_helpers.py define Hard as M_star > 10; authoritative approval metadata is absent",
+    "status": "PARTIALLY_VERIFIED"
+  },
+  "manifest_self_hashed": false,
+  "operating_points": {
+    "K_pred_op1": "blank: no executed-output provenance",
+    "K_pred_op2": "blank: no executed-output provenance",
+    "status": "DEFERRED_TO_P4"
+  },
+  "oracle": {
+    "average_k": 11.2360939431,
+    "comparison_tolerance": "1e-12 per original P3 specification; diagnostic only in current runner",
+    "definition": "smallest K in {10,20,30,50,100} satisfying nDCG@10(K) >= 0.99*nDCG@10(100), otherwise 100",
+    "exact_label_matches": 809,
+    "reference_average_k": 11.2361
+  },
+  "p1_named_artifact_hash_audit": [
+    {
+      "actual_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "comparison": "MISMATCH",
+      "current_path": "improvement/improvement_2/scripts/run.py",
+      "p1_expected_sha256": "af233977a9cf3d9bf603cf45c9dc08b9912224b51f359d614950e4a8af0e350e",
+      "p1_path": "improvement/improvement_2/scripts/run.py"
+    },
+    {
+      "actual_sha256": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+      "comparison": "MATCH",
+      "current_path": "results/runs/a1_development_20261204T075823Z/feature_ablation/oof_predictions.csv",
+      "p1_expected_sha256": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+      "p1_path": "improvement/improvement_2/results/latest_development/feature_ablation/oof_predictions.csv"
+    },
+    {
+      "actual_sha256": "aaf5481a3ace78e71872422da3141115983db2558da25eb6bdd37e8919275db4",
+      "comparison": "MISMATCH",
+      "current_path": "results/runs/a1_development_20261204T075823Z/feature_ablation/fold_predictions.csv",
+      "p1_expected_sha256": "691e8f0421e0b8cd8f2ed6e643502e7a58bb6b5d7685e07fc8beee21764ca330",
+      "p1_path": "improvement/improvement_2/results/latest_development/feature_ablation/fold_predictions.csv"
+    },
+    {
+      "actual_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "comparison": "MATCH",
+      "current_path": "improvement/improvement_2/audit/CT2_Experiment_Protocol.md",
+      "p1_expected_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "p1_path": "improvement/improvement_2/audit/CT2_Experiment_Protocol.md"
+    }
+  ],
+  "p3_manifest_version": 1,
+  "pooled_oof": {
+    "aggregation_method": "mean probability over 10 held-out repeats",
+    "path": "results/runs/a1_development_20261204T075823Z/feature_ablation/oof_predictions.csv",
+    "rows": 12135,
+    "sha256": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+    "target_identity": "hard_probability is computed before policy target rows; target_average_K={11,12,14,17,20} are policy cost targets"
+  },
+  "protocol": {
+    "approval_status": "user-authorized current re-execution; not group-approved; draft protocol",
+    "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2\\audit\\CT2_Experiment_Protocol.md",
+    "sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146"
+  },
+  "provenance_chain": "Approved protocol -> Runner revision -> Inputs -> Feature configuration -> Execution -> Fold predictions -> Aggregation -> Pooled OOF -> Canonical table",
+  "remaining_limitations": [
+    "configs/statistical_analysis_config.yaml is absent; statistical_config.yaml exists but is not the exact original-P3 path.",
+    "Current A1 re-execution was user-authorized, not group-approved; it does not close the historical provenance gap.",
+    "TEST isolation for current A1 is static source inspection, not runtime file-access instrumentation.",
+    "Historical A1 remains SUPERSEDED/UNRESOLVED; equal historical/current hard scores remain an open provenance question."
+  ],
+  "runner": {
+    "dirty": false,
+    "head": "7cd3aea112b1528ea7c892a2fd96922afbd67bea",
+    "patch_evidence_commit": "1382550",
+    "sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86"
+  },
+  "schema": {
+    "path": "improvement/improvement_2/configs/query_level_schema.yaml",
+    "sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+    "version": "ct2.4-p2-a1-v1"
+  },
+  "statistical_config": {
+    "available_p2_path": "improvement/improvement_2/configs/statistical_config.yaml",
+    "required_original_p3_path": "improvement/improvement_2/configs/statistical_analysis_config.yaml",
+    "status": "NOT_VERIFIABLE: file absent"
+  },
+  "verification": {
+    "command": "python -m scripts.run_phase_a",
+    "schema": "PASS: shared_helpers.validate_rows invoked",
+    "synthetic_guard": "PASS: shared_helpers.validate_synthetic_output invoked on canonical real-only rows",
+    "timestamp_utc": "2026-12-04T09:30:49.977079+00:00",
+    "verify_oof_exit_code": 0
+  }
+}

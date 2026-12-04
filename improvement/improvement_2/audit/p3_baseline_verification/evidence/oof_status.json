@@ -1,9 +1,19 @@
 {
-  "current_oof_structural_coverage": "partially verified",
+  "status": "P3_PARTIALLY_VERIFIED per original P3 acceptance criteria",
+  "scope": "current A1 only; OP1/OP2 deferred to P4",
+  "current_execution_id": "a1_development_20261204T075823Z",
+  "current_oof_structural_coverage": "verified",
   "development_query_count": 809,
-  "fold_prediction_values": "absent",
-  "pooled_oof_aggregation": "unverifiable",
+  "current_fold_rows": 24270,
+  "current_oof_rows": 12135,
+  "current_fold_prediction_values": "present and verified",
+  "current_pooled_oof_aggregation": "verified exact mean over 10 repeats per query/configuration",
+  "current_exact_oof_matches": 12135,
+  "current_oof_mismatches": 0,
+  "current_oof_max_abs_difference": 0.0,
+  "historical_a1_status": "SUPERSEDED/UNRESOLVED",
   "historical_fold_rows_with_blank_prediction_value": 24270,
   "historical_pooled_rows_with_p_hard_oof": 12135,
-  "conclusion": "Neither current nor historical pooled OOF values can be independently derived from the saved fold evidence."
+  "historical_comparison": "readable; informational only; does not retroactively verify historical provenance",
+  "limitations": "Current choices are user-authorized, not group-approved; protocol is draft; threads are not declared; historical provenance remains a documented limitation."
 }
