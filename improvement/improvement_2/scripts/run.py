@@ -61,6 +61,13 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def output_hashes(output_dir: Path) -> dict[str, str]:
+    """Return deterministic hashes for an execution's completed output files."""
+    return {path.relative_to(output_dir).as_posix(): digest(path)
+            for path in sorted(output_dir.rglob("*"))
+            if path.is_file() and path.name != "manifest.json"}
+
+
 def bootstrap_mean(values: np.ndarray, seed: int) -> tuple[float, float, float]:
     rng = np.random.default_rng(seed); values = np.asarray(values, float)
     sample = rng.choice(values, size=(BOOTSTRAPS, len(values)), replace=True).mean(axis=1)
@@ -172,7 +179,8 @@ def run_cv(out: Path, ids: list[str], labels: np.ndarray, feature_data: dict[str
                 probability,available=align_probabilities(model.named_steps["classifier"].classes_,model.predict_proba(x[test]))
                 for local,i in enumerate(test):
                     pred[i].append(probability[local]); masks[i].append(available)
-                    fold_rows.append({"configuration":name,"repeat":repeat,"fold":fold,"query_id":ids[i],"selected_C":chosen,"class_available":"|".join(map(str,available.astype(int))),**{f"inner_C_{d['C']}_pr_auc":d["pooled_inner_hard_pr_auc"] for d in diagnostics}})
+                    fold_probability = probability[local]
+                    fold_rows.append({"configuration":name,"repeat":repeat,"fold":fold,"query_id":ids[i],"selected_C":chosen,"class_available":"|".join(map(str,available.astype(int))),"hard_score":hard_probability(fold_probability[None, :])[0],**{f"p_{k}":fold_probability[j] for j,k in enumerate(BUDGETS)},**{f"inner_C_{d['C']}_pr_auc":d["pooled_inner_hard_pr_auc"] for d in diagnostics}})
         probability=np.array([np.mean(pred[i],axis=0) for i in range(len(ids))])
         # A class remains available after aggregation only if it was available in every contributing OOF model.
         available=np.array([np.all(masks[i],axis=0) for i in range(len(ids))])
@@ -261,8 +269,8 @@ def stage_ct22(out: Path, ids: list[str], labels: np.ndarray, quality: np.ndarra
 def main() -> None:
     parser=argparse.ArgumentParser(); parser.add_argument("--output",type=Path,required=True,help="New, human-readable execution directory"); parser.add_argument("--protocol",type=Path,required=True); args=parser.parse_args()
     out=args.output; out.mkdir(parents=True,exist_ok=False)
-    ids,labels,features,quality,latency,hashes=load_inputs(); manifest={"run_id":out.name,"status":"running","protocol_version":"v8.2","protocol_path":str(args.protocol),"protocol_sha256":digest(args.protocol),"test_used":False,"input_hashes":hashes,"feature_configurations":{x:list(y) for x,y in CONFIGS.items()},"outer_cv":"RepeatedStratifiedKFold 5x10 seeds 0..9","inner_cv":"StratifiedKFold 3","C_grid":[.01,.1,1,10],"seed":SEED,"bootstrap_draws":BOOTSTRAPS,"permutations":PERMUTATIONS,"platform":platform.platform(),"python":sys.version}; atomic_json(out/"manifest.json",manifest)
+    ids,labels,features,quality,latency,hashes=load_inputs(); manifest={"run_id":out.name,"status":"running","protocol_version":"v8.2","protocol_path":str(args.protocol),"protocol_sha256":digest(args.protocol),"runner_path":Path(__file__).relative_to(ROOT).as_posix(),"runner_sha256":digest(Path(__file__)),"test_used":False,"input_hashes":hashes,"feature_configurations":{x:list(y) for x,y in CONFIGS.items()},"outer_cv":"RepeatedStratifiedKFold 5x10 seeds 0..9","inner_cv":"StratifiedKFold 3","C_grid":[.01,.1,1,10],"seed":SEED,"bootstrap_draws":BOOTSTRAPS,"permutations":PERMUTATIONS,"platform":platform.platform(),"python":sys.version}; atomic_json(out/"manifest.json",manifest)
     stage_ct20(out,ids,labels,quality); aggregate,_=run_cv(out,ids,labels,features); policies=stage_ct21(out,ids,labels,quality,aggregate); stage_ct22(out,ids,labels,quality,latency,aggregate,policies)
-    manifest["status"]="completed"; atomic_json(out/"manifest.json",manifest); print(out)
+    manifest["status"]="completed"; manifest["output_hashes"]=output_hashes(out); atomic_json(out/"manifest.json",manifest); print(out)
 
 if __name__ == "__main__": main()

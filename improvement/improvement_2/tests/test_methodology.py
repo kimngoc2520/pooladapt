@@ -1,7 +1,13 @@
 """Deterministic regression tests for the Protocol CT2 numerical primitives."""
 from __future__ import annotations
 
+import csv
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
 import numpy as np
+from improvement.improvement_2.scripts import run as development_runner
 from improvement.improvement_2.scripts.protocol import (
     BUDGETS, align_probabilities, bisection_policy, closed_form_difference,
     hard_probability, holm_adjust, shifted_budget,
@@ -37,3 +43,49 @@ def test_bisection_and_closed_form_resample() -> None:
 
 def test_holm() -> None:
     assert np.allclose(holm_adjust([.01,.04]), [.02,.04])
+
+
+def test_fold_output_serializes_held_out_probabilities_with_synthetic_model() -> None:
+    """The runner must retain values needed to reproduce pooled OOF means."""
+    class Classifier:
+        classes_ = np.array([10, 20])
+
+    class SyntheticModel:
+        named_steps = {"classifier": Classifier()}
+
+        def fit(self, x: np.ndarray, y: np.ndarray) -> "SyntheticModel":
+            return self
+
+        def predict_proba(self, x: np.ndarray) -> np.ndarray:
+            return np.tile(np.array([0.25, 0.75]), (len(x), 1))
+
+    ids = [f"SYNTH-{i}" for i in range(10)]
+    labels = np.array([10] * 5 + [20] * 5)
+    features = {"full": np.arange(20, dtype=float).reshape(10, 2)}
+    with tempfile.TemporaryDirectory() as folder, \
+            patch.object(development_runner, "select_c", return_value=(1.0, [])), \
+            patch.object(development_runner, "make_model", return_value=SyntheticModel()):
+        aggregate, _ = development_runner.run_cv(Path(folder), ids, labels, features)
+        output = Path(folder) / "feature_ablation" / "fold_predictions.csv"
+        with output.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+
+    assert len(rows) == 100  # 10 queries × 10 repeats
+    assert all({"hard_score", "p_10", "p_20", "p_30", "p_50", "p_100"} <= set(row) for row in rows)
+    assert all(np.isclose(float(row["hard_score"]), 0.75) for row in rows)
+    assert all(np.isclose(sum(float(row[f"p_{k}"]) for k in BUDGETS), 1.0) for row in rows)
+    assert np.allclose(aggregate["full"][0], np.tile(np.array([0.25, 0.75, 0.0, 0.0, 0.0]), (10, 1)))
+
+
+def test_output_hashes_exclude_the_manifest_and_are_deterministic() -> None:
+    """Execution provenance hashes completed artifacts, never the self-changing manifest."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "manifest.json").write_text('{"status": "completed"}', encoding="utf-8")
+        artifact = root / "feature_ablation" / "oof_predictions.csv"
+        artifact.parent.mkdir()
+        artifact.write_text("query_id,p_10\nSYNTH-1,1.0\n", encoding="utf-8")
+        first = development_runner.output_hashes(root)
+        second = development_runner.output_hashes(root)
+    assert first == second
+    assert set(first) == {"feature_ablation/oof_predictions.csv"}
