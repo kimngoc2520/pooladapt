@@ -2,7 +2,7 @@
 
 ## Decision
 
-**P3_PARTIALLY_VERIFIED.** The original P3 specification supplied on 2026-12-04 is the acceptance authority. Sixteen criteria are verified, three are partially verified, one is not verifiable, and OP1/OP2 are deferred to P4. Current A1 is a baseline candidate; historical A1 remains **SUPERSEDED/UNRESOLVED**. Current A1 re-execution was user-authorized, not group-approved; it does not close the historical provenance gap.
+**P3_PARTIALLY_VERIFIED.** The original P3 specification supplied on 2026-12-04 is the acceptance authority. Seventeen criteria are verified, three are partially verified, and one is not verifiable. The OP join is owner-authorized; group approval remains pending. Current A1 is a baseline candidate; historical A1 remains **SUPERSEDED/UNRESOLVED**.
 
 ## Original acceptance criteria reconciliation
 
@@ -13,7 +13,7 @@
 | 3 | Statistical config sử dụng `configs/statistical_analysis_config.yaml`. | NOT_VERIFIABLE | That exact file is absent; only `configs/statistical_config.yaml` exists. |
 | 4 | Development-only được xác minh. | VERIFIED | 647 TRAIN + 162 VALIDATION; no non-Development table split. |
 | 5 | TRAIN/VALIDATION/Easy/Hard counts được báo cáo và đối chiếu. | VERIFIED | 647 / 162 / 757 / 52; all match the plan. |
-| 6 | Label definition được xác minh hoặc đánh dấu chưa xác minh. | PARTIALLY_VERIFIED | `run.py` and `shared_helpers.py` use Hard = M_star > 10; approval metadata is absent. |
+| 6 | Label definition được xác minh hoặc đánh dấu chưa xác minh. | PARTIALLY_VERIFIED | Verified empirical rule: Hard <=> M_star > 10 (809/809). Labels are outcome-defined (Oracle-derived); an approval record for this definition is still absent. |
 | 7 | Oracle M_star được xác minh theo tolerance 1e-12. | VERIFIED | `evidence/oracle_check.csv`: 809 exact stored-label matches; 1e-12 sensitivity changes 0 labels. |
 | 8 | Oracle Average K thực tế được báo cáo và so với 11.2361. | VERIFIED | 11.2360939431; absolute difference 0.0000060569 over 809 queries. |
 | 9 | Không chỉnh dữ liệu để ép khớp giá trị tham chiếu. | VERIFIED | Immutable run hashes passed 16/16; table was derived from saved Development artifacts only. |
@@ -25,7 +25,7 @@
 | 15 | Checkpoint 13 features không được trộn vào A1. | VERIFIED | Canonical fields use current `full` only; historical 13-feature evidence is excluded. |
 | 16 | p_hard_oof chỉ lấy từ A1 Full 12-feature và Hard target đã xác minh. | VERIFIED | Derived with `protocol.py:hard_probability` from Full pooled probabilities; exact match to saved hard_score for all 809 queries. |
 | 17 | n_oof_predictions, aggregation_method, oof_config, oof_target có provenance phù hợp. | VERIFIED | Table records 10, mean over held-out repeats, `full`, and target-independent hard probability. |
-| 18 | K_pred OP1/OP2 có nguồn rõ ràng hoặc được đánh dấu chưa xác minh. | DEFERRED_TO_P4 | User-deferred; both fields remain blank with no fabricated prediction. |
+| 18 | K_pred OP1/OP2 có nguồn rõ ràng hoặc được đánh dấu chưa xác minh. | VERIFIED_CURRENT_A1 | Order-preserving one-to-one query-ID join from manifested Full `policy_K`: target 11 → OP1 and target 20 → OP2. Owner-authorized; group approval pending. |
 | 19 | Synthetic guard PASS. | VERIFIED | `shared_helpers.validate_synthetic_output` was invoked by Phase A on real-only canonical rows. |
 | 20 | Lệnh python -m scripts.run_phase_a thực sự hoạt động. | VERIFIED | Run from `improvement/improvement_2/`; exit code 0. |
 | 21 | Manifest đầy đủ. | PARTIALLY_VERIFIED | `evidence/p3_manifest.json` has all supported chain fields; required statistical-config file is absent. |
@@ -34,7 +34,7 @@
 
 Execution `a1_development_20261204T075823Z` records HEAD `7cd3aea`, `dirty=false`, and runner SHA-256 `2100d5d6…94e79d86`. `scripts/verify_oof.py` passed: 16/16 output hashes and 5/5 run-input hashes matched; pooled OOF rebuilt by `run.py:run_cv` as the mean of 10 held-out repeat probabilities matched all 12,135 rows exactly (0 mismatches, max absolute difference 0). Coverage passed: 24,270 fold rows, 809 IDs/configuration, no duplicates/missing repeat assignments, and 0 reconstructed held-out membership failures. All 36,405 probabilities were finite and bounded; hard scores exactly followed `protocol.py:hard_probability` (sum p_20…p_100; no tie-break). The maximum probability-sum floating-point error was 4.44e-16.
 
-The canonical table is `results/baseline_verification/query_level_table.csv`, SHA-256 `35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f`. It has 809 one-per-query Development records and blank `K_pred_op1`/`K_pred_op2`. Its `p_hard_oof` was computed by calling the runner's `hard_probability` on each aggregated Full 12-feature probability vector; `hard_score` is computed before the policy-target loop, so the five `target_average_K` values are target-independent duplicates of that probability.
+The canonical table is `results/baseline_verification/query_level_table.csv`, SHA-256 `645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f`. It has 809 one-per-query Development records. `K_pred_op1` is the Full target-11 `policy_K` (mean 10.9888751545117) and `K_pred_op2` is the Full target-20 `policy_K` (mean 19.9876390605686), each joined one-to-one by query ID. Its `p_hard_oof` was computed by calling the runner's `hard_probability` on each aggregated Full 12-feature probability vector; `hard_score` is computed before the policy-target loop, so the five `target_average_K` values are target-independent duplicates of that probability.
 
 ## Provenance, boundaries, and limitations
 

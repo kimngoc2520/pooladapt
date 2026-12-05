@@ -1,6 +1,6 @@
 {
-  "OP1": {"status": "unverifiable", "canonical_k_predictions": "blank for all 809 rows"},
-  "OP2": {"status": "unverifiable", "canonical_k_predictions": "blank for all 809 rows"},
-  "allocation_error_recomputation": "not feasible",
-  "requirement_authority": "unresolved because the available protocol is draft"
+  "OP1": {"status": "verified_current_a1_owner_authorized_pending_group_approval", "source": "Full policy_K at target_average_K=11", "canonical_rows": 809, "mean_k": 10.9888751545117},
+  "OP2": {"status": "verified_current_a1_owner_authorized_pending_group_approval", "source": "Full policy_K at target_average_K=20", "canonical_rows": 809, "mean_k": 19.9876390605686},
+  "allocation_error_recomputation": "not performed; this recovery verifies exact saved policy_K mapping only",
+  "requirement_authority": "owner authorization recorded; group approval pending; available protocol remains draft"
 }

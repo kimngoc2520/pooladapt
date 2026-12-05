@@ -1,6 +1,6 @@
 {
   "status": "P3_PARTIALLY_VERIFIED per original P3 acceptance criteria",
-  "scope": "current A1 only; OP1/OP2 deferred to P4",
+  "scope": "current A1 only; OP1/OP2 verified from manifested Full policy_K; owner-authorized and pending group approval",
   "current_execution_id": "a1_development_20261204T075823Z",
   "current_oof_structural_coverage": "verified",
   "development_query_count": 809,
