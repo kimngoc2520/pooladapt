@@ -1,0 +1,38 @@
+{
+  "command": "python -m scripts.run_phase_a_allocation",
+  "dirty": true,
+  "exit_code": 0,
+  "head": "a6b8ec67bd854e2bbc09421aa5f84454aeb6ba41",
+  "inputs": {
+    "improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md": "9a27d338729c9e74196e37aef89a1530a48fe2962bf2552b6f5cb5664f2ec922",
+    "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": "f89d375955c72c532fc67f2eac58d4836d85f8fc2783bd47b4e0d60098c7c9d5",
+    "improvement/improvement_2/configs/query_level_schema.yaml": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+    "improvement/improvement_2/configs/statistical_config.yaml": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+    "results/baseline_verification/query_level_table.csv": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/oof_predictions.csv": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+    "results/runs/a1_development_20261204T075823Z/manifest.json": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896"
+  },
+  "limitations_document": "created",
+  "nDCG_provenance": "P3 oracle recomputation 809/809; canonical schema declares all used ndcg10_K columns",
+  "output_sha256": {
+    "docs/limitation_analysis.md": "7432371c8d368a25ded2425219d13da624e3a91fddd487706a0ecce4dabb679a",
+    "results/allocation_analysis/allocation_error_analysis.csv": "fe77bb877d1300c588de2256ac9ba9a4102312fe9ae74afb3501675a0d78fab1",
+    "results/allocation_analysis/allocation_error_analysis.md": "c568b84e35cdb6fad0cb584e2aa5b911c72b439ac76bc79ab48049eb454b0366",
+    "results/allocation_analysis/failure_case_summary.md": "2dc25f86b795a414eacfdb52554c1f3c6c1985a78f35f30203f6cdcd135967ec",
+    "results/allocation_analysis/harm_rate_by_k.csv": "496e71dee103333123aad707373b9afd8a2d45a5b32a608064b61327691d80d4",
+    "results/allocation_analysis/harm_rate_by_k.md": "b804398df01f237869e82eba2eeccfff409af36aa7d83b8736a35f72ed546160",
+    "results/allocation_analysis/realized_quality_loss.csv": "1e290188e3744c0413c9b2387232cff82e0e6f2ef8dd17b99aaaddf9fd42e362"
+  },
+  "owner_decision": {
+    "OP1": "Full 12-feature policy, target mean K 11 (PRIMARY)",
+    "OP2": "Full 12-feature policy, target mean K 20 (secondary/exploratory)",
+    "group_approval": "pending",
+    "owner_identity_and_date": "placeholders in supplied task; not fabricated"
+  },
+  "p3_status": "P3_PARTIALLY_VERIFIED",
+  "script_sha256": "32484cb605d668229f67de2130557bc0993e6cba832ff31318f849fa24598165",
+  "post_run_path_edit": "script path constants edited after execution; computation unchanged; outputs produced by the earlier script revision",
+  "status": "EXPLORATORY_OWNER_AUTHORIZED_GROUP_APPROVAL_PENDING",
+  "test_audit": "static: no TEST path used",
+  "timestamp_utc": "2026-12-05T06:16:59.065334+00:00"
+}
