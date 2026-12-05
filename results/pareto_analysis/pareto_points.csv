@@ -1,0 +1,8 @@
+point_name,policy_class,cost_mean_k,quality_mean_ndcg10,target_mean_k,absolute_target_deviation,status,frontier_status,dominated_by
+Fixed Prefix-10,deployable,10.0,0.7052675070605491,10.0,0.0,AVAILABLE,FRONTIER,
+Fixed Prefix-20,deployable,20.0,0.7123967538743239,20.0,0.0,AVAILABLE,FRONTIER,
+Fixed Prefix-30,deployable,30.0,0.711331050804705,30.0,0.0,AVAILABLE,DOMINATED,Fixed Prefix-20
+Fixed Prefix-50,deployable,50.0,0.709589053618579,50.0,0.0,AVAILABLE,DOMINATED,Fixed Prefix-20
+Fixed Prefix-100,deployable,100.0,0.7063278408413673,100.0,0.0,AVAILABLE,DOMINATED,Current PoolAdapt OP2
+Current PoolAdapt OP1,deployable,10.988875154511742,0.702496242502484,11.0,0.011124845488257762,AVAILABLE,DOMINATED,Fixed Prefix-10
+Current PoolAdapt OP2,deployable,19.987639060568604,0.7082695593581264,20.0,0.012360939431395934,AVAILABLE,FRONTIER,

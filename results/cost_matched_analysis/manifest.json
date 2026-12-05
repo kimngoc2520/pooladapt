@@ -1,0 +1,107 @@
+{
+  "dataset_scope": "Development only; no TEST content accessed",
+  "canonical_hashes": {
+    "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+  },
+  "canonical_line_endings": "working copy has 810 CRLF sequences; LF-normalized hash matches committed blob",
+  "git_head": "3e996d198e2facc57541796c8aa1e4fef246b569",
+  "git_dirty": true,
+  "pre_existing_worktree_changes": [
+    "?? improvement/improvement_2/scripts/analyze_pareto.py"
+  ],
+  "protocol_version": "draft",
+  "gate_c_selection": "owner-locked closed_form; exploratory only; config value remains null",
+  "analysis_status": "PARTIAL",
+  "pareto_stage": "INITIAL_PRE_P5B",
+  "p5b_status": "PENDING",
+  "command": "python -m scripts.analyze_pareto",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-05T17:00:07.997765+00:00",
+  "point_statuses": {
+    "Fixed Prefix-10": "AVAILABLE",
+    "Fixed Prefix-20": "AVAILABLE",
+    "Fixed Prefix-30": "AVAILABLE",
+    "Fixed Prefix-50": "AVAILABLE",
+    "Fixed Prefix-100": "AVAILABLE",
+    "Current PoolAdapt OP1": "AVAILABLE",
+    "Current PoolAdapt OP2": "AVAILABLE",
+    "Cost-matched null Full target 11": "PENDING",
+    "Cost-matched null Full target 20": "PENDING",
+    "Level A": "PENDING",
+    "Level A*": "PENDING",
+    "Level B": "PENDING",
+    "Level C": "PENDING",
+    "Level D": "PENDING",
+    "Latency": "UNAVAILABLE",
+    "Candidate-pair cost": "UNAVAILABLE"
+  },
+  "inputs": {
+    "results/baseline_verification/query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "improvement/improvement_2/configs/query_level_schema.yaml": {
+      "raw_sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "lf_normalized_sha256": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3"
+    },
+    "improvement/improvement_2/configs/statistical_config.yaml": {
+      "raw_sha256": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "lf_normalized_sha256": "c792af9d6f012bac977f06ec281944b353efb5108a5b9b7e1d79a6aed1611377"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "lf_normalized_sha256": "86a16197f7990cea7f7e59cf000bd109f0393ad68ece2623f8dd93335ef2e407"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md": {
+      "raw_sha256": "72d66d1cc5e463eb3a264aae2ba6cc72318b420b48983933e66320d8c09b33df",
+      "lf_normalized_sha256": "9a27d338729c9e74196e37aef89a1530a48fe2962bf2552b6f5cb5664f2ec922"
+    },
+    "improvement/improvement_2/audit/CT2_Experiment_Protocol.md": {
+      "raw_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "lf_normalized_sha256": "510fc49f271a0ba145bfcdc065e7ef830a742d58b951a8727bb7863b69fd5411"
+    },
+    "improvement/improvement_2/scripts/run.py": {
+      "raw_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "lf_normalized_sha256": "1a7f6f1a25cf3c0568f4b773756cc403ad83f76a8ea986fa0fbbd542d384db90"
+    },
+    "improvement/improvement_2/scripts/protocol.py": {
+      "raw_sha256": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183",
+      "lf_normalized_sha256": "1aa76bba0fe87926a8ceb8171e6785227b500af600c23699865c7da04797bbe8"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/gate_c_endpoints.csv": {
+      "raw_sha256": "7a56bc7df1219d19c72236aa2322687fb7a1a5d73ecb887c396cbea9a211737e",
+      "lf_normalized_sha256": "5144983a46b7cf18492cbc9c7e41d61c4803f4145cb8824dc8548f985ae964e3"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/gate_c_comparisons.csv": {
+      "raw_sha256": "96be0ff389b234af761c9d0de1954ae27801d7272390f285c514a7bc64369eac",
+      "lf_normalized_sha256": "9068666ffd7a5dcb280ac2b1ce7d95d7731fbbd8501587f4c759e02fe91d4494"
+    },
+    "results/runs/a1_development_20261204T075823Z/manifest.json": {
+      "raw_sha256": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896",
+      "lf_normalized_sha256": "5da4f45a8303125e54e0a6caf3163839bf51cb295df2c927a3075b2a91f7490f"
+    }
+  },
+  "gate_c_hash_match": {
+    "endpoints": "raw",
+    "comparisons": "raw"
+  },
+  "outputs": {
+    "cost_matched_results.csv": {
+      "raw_sha256": "b26b9bc6c69ba847a08c4833c070db66a4609006f1bae8698c51b1708f02fef0",
+      "lf_normalized_sha256": "926e0a241aed06a5a3230122f2f81db86148df14c697c782dbca7a984a3e70e6"
+    },
+    "statistical_analysis.csv": {
+      "raw_sha256": "e051fc10f4c9eaaad9d13d14ea378391341c26d2c9dd2718c6b07e0f947ec155",
+      "lf_normalized_sha256": "2548118a18e86b7136d6599f118f88bf485c219b6005573ae10299bdb379a358"
+    },
+    "p5a_report.md": {
+      "raw_sha256": "91171d4ed9f04d5617cb58398fade4cafe2495425cc315de28f0c65d1420f830",
+      "lf_normalized_sha256": "91171d4ed9f04d5617cb58398fade4cafe2495425cc315de28f0c65d1420f830"
+    }
+  },
+  "script": {
+    "raw_sha256": "2e2b683159b4abbd7f9a5e034ccd66dec084f4338d10fb45b0bd203691299f0c",
+    "lf_normalized_sha256": "2e2b683159b4abbd7f9a5e034ccd66dec084f4338d10fb45b0bd203691299f0c"
+  }
+}

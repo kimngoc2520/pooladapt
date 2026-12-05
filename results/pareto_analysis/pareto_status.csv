@@ -1,0 +1,17 @@
+item,status,reason
+Fixed Prefix-10,AVAILABLE,development-only point
+Fixed Prefix-20,AVAILABLE,development-only point
+Fixed Prefix-30,AVAILABLE,development-only point
+Fixed Prefix-50,AVAILABLE,development-only point
+Fixed Prefix-100,AVAILABLE,development-only point
+Current PoolAdapt OP1,AVAILABLE,development-only point
+Current PoolAdapt OP2,AVAILABLE,development-only point
+Cost-matched null Full target 11,PENDING,"endpoint file has aggregate common-target gain, not per-target expected-null mean nDCG and mean K"
+Cost-matched null Full target 20,PENDING,"endpoint file has aggregate common-target gain, not per-target expected-null mean nDCG and mean K"
+Level A,PENDING,P5b not executed; no estimate created
+Level A*,PENDING,P5b not executed; no estimate created
+Level B,PENDING,P5b not executed; no estimate created
+Level C,PENDING,P5b not executed; no estimate created
+Level D,PENDING,P5b not executed; no estimate created
+Latency,UNAVAILABLE,unavailable for Development (artifact is TEST-derived)
+Candidate-pair cost,UNAVAILABLE,unavailable for Development (artifact is TEST-derived)
