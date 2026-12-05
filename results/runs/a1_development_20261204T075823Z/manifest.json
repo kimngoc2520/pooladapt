@@ -1,0 +1,82 @@
+{
+  "C_grid": [
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "bootstrap_draws": 2000,
+  "feature_configurations": {
+    "full": [
+      "query_length",
+      "num_numeric_tokens",
+      "avg_idf",
+      "max_idf",
+      "top1_top2_rrf_margin",
+      "top20_overlap",
+      "rank_correlation_union",
+      "score_entropy",
+      "score_gini",
+      "redundancy",
+      "concentration",
+      "sparse_dense_disagreement"
+    ],
+    "pool_only": [
+      "top1_top2_rrf_margin",
+      "top20_overlap",
+      "rank_correlation_union",
+      "score_entropy",
+      "score_gini",
+      "redundancy",
+      "concentration",
+      "sparse_dense_disagreement"
+    ],
+    "query_only": [
+      "query_length",
+      "num_numeric_tokens",
+      "avg_idf",
+      "max_idf"
+    ]
+  },
+  "git_dirty": false,
+  "git_head": "7cd3aea112b1528ea7c892a2fd96922afbd67bea",
+  "inner_cv": "StratifiedKFold 3",
+  "input_hashes": {
+    "data\\scifact\\splits\\train_query_ids.txt": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5",
+    "data\\scifact\\splits\\validation_query_ids.txt": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126",
+    "results\\phase2\\01_candidate_logging\\pool_features.csv": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9",
+    "results\\phase2\\01_candidate_logging\\query_features.csv": "6e66b11572c4aa0de2a95d804e542370031fdf8d08c342ecf6de1b64dbd0cbac",
+    "results\\phase2\\02_oracle\\mstar_labels_tau099.csv": "48c3f4cac98999881912a6d3e32a6954ff3d439dbdfde196a6536b30dcdb3103"
+  },
+  "outer_cv": "RepeatedStratifiedKFold 5x10 seeds 0..9",
+  "output_hashes": {
+    "controller_diagnosis/allocation_errors.csv": "c1c251650f83b8a312f01d715e36567434b3931d9ef799aefe118ed43c3c567b",
+    "controller_diagnosis/five_class_confusion.csv": "0ef6d4d308a6572b1bd558d508d68f401c86e8f7847584e16fa2ebca2e3cf426",
+    "controller_diagnosis/hard_detection.csv": "f1b4533263e2f9b1f9e5a49f410d4e6b93caaa169afbdf15b0024ab03d06f35c",
+    "controller_diagnosis/quality_cost_comparison.csv": "504f65a14d6a9dbb2b1253416b024322f15f57409f003968160d62447d66eb9a",
+    "feature_ablation/fold_predictions.csv": "aaf5481a3ace78e71872422da3141115983db2558da25eb6bdd37e8919275db4",
+    "feature_ablation/frontier.csv": "860230e2fe6974bc0b79583ea8420bccf784f8b4ce08a392daabe0a5fe552c4b",
+    "feature_ablation/gate_b_comparisons.csv": "e0acc5a061237274f1775180029621acd4d7b5e8de89493222245cdfcba7d492",
+    "feature_ablation/gate_c_comparisons.csv": "96be0ff389b234af761c9d0de1954ae27801d7272390f285c514a7bc64369eac",
+    "feature_ablation/gate_c_endpoints.csv": "7a56bc7df1219d19c72236aa2322687fb7a1a5d73ecb887c396cbea9a211737e",
+    "feature_ablation/oof_predictions.csv": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+    "feature_ablation/prediction_metrics.csv": "55a49e0024c1370f2eb62a93f881573501e97df95c136a763783c95ba50b7cbb",
+    "oracle_headroom/cost_matched_oracle.csv": "6f22e7999d8ebd35907b0eb2ba2c5b395fd0fbe2e2af5a143245a8741890a596",
+    "oracle_headroom/full_prefix_envelope.csv": "2529e88fbe33f706bf2c260f6891d07dcdffc11e9d65ff091b21fb34b17d4e16",
+    "oracle_headroom/gate_a.csv": "c0b836e0c79cb3d3e77c42a6e9017e48a4550a09e3c67b74875f36823a5434c8",
+    "oracle_headroom/oracle_fixed10_query_level.csv": "1db3e5be14be71144050ccaff25fcff01df59f8e99c75fe5330718517c36147e",
+    "oracle_headroom/oracle_recovery_sensitivity.csv": "4967a11127172a660e5606bbb4d37cf24cce295d434e06e9a4389e7f13b1a267"
+  },
+  "permutations": 10000,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "protocol_path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2\\audit\\CT2_Experiment_Protocol.md",
+  "protocol_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+  "protocol_version": "v8.2",
+  "python": "3.13.9 (tags/v3.13.9:8183fa5, Oct 14 2025, 14:09:13) [MSC v.1944 64 bit (AMD64)]",
+  "run_id": "a1_development_20261204T075823Z",
+  "runner_path": "improvement/improvement_2/scripts/run.py",
+  "runner_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+  "seed": 20261117,
+  "status": "completed",
+  "test_used": false
+}
