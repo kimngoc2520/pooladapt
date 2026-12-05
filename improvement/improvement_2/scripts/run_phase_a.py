@@ -66,8 +66,21 @@ def main() -> int:
         raise ValueError("canonical table must contain 809 unique Development query IDs")
     if {row["split"] for row in rows} - {"TRAIN", "VALIDATION"}:
         raise ValueError("canonical table contains a non-Development split")
-    if any(row["K_pred_op1"] or row["K_pred_op2"] for row in rows):
-        raise ValueError("OP1/OP2 must remain blank without provenance")
+    with (RUN / "feature_ablation" / "oof_predictions.csv").open(encoding="utf-8-sig", newline="") as handle:
+        policy_rows = list(csv.DictReader(handle))
+    for column, target, expected_total in (("K_pred_op1", "11", 8890), ("K_pred_op2", "20", 16170)):
+        selected = [row for row in policy_rows if row["configuration"] == "full" and row["target_average_K"] == target]
+        source = {row["query_id"]: row["policy_K"] for row in selected}
+        if not (len(selected) == len(source) == len(rows) == 809):
+            raise ValueError(f"{column} source must be a one-to-one Full target-{target} mapping")
+        if set(source) != {row["query_id"] for row in rows}:
+            raise ValueError(f"{column} source query coverage differs from the canonical table")
+        if any(row[column] != source[row["query_id"]] for row in rows):
+            raise ValueError(f"{column} does not exactly match Full target-{target} policy_K")
+        if {row[column] for row in rows} - {"10", "20", "30", "50", "100"}:
+            raise ValueError(f"{column} contains a K value outside the approved domain")
+        if sum(int(row[column]) for row in rows) != expected_total:
+            raise ValueError(f"{column} does not have the recorded mean K")
     if any(row["oof_config"] != "full" or row["oof_target"] != "hard_probability (target_average_K-independent)" or row["oof_verified"] != "True" or row["n_oof_predictions"] != "10" for row in rows):
         raise ValueError("canonical OOF mapping is not the verified current A1 Full mapping")
 
@@ -114,11 +127,11 @@ def main() -> int:
         "execution": {"id": run_manifest["run_id"], "path": str(RUN.relative_to(ROOT)).replace("\\", "/"), "output_hashes_verified": True},
         "fold_predictions": {"path": "results/runs/a1_development_20261204T075823Z/feature_ablation/fold_predictions.csv", "sha256": run_manifest["output_hashes"]["feature_ablation/fold_predictions.csv"], "rows": 24270},
         "pooled_oof": {"path": "results/runs/a1_development_20261204T075823Z/feature_ablation/oof_predictions.csv", "sha256": run_manifest["output_hashes"]["feature_ablation/oof_predictions.csv"], "rows": 12135, "aggregation_method": "mean probability over 10 held-out repeats", "target_identity": "hard_probability is computed before policy target rows; target_average_K={11,12,14,17,20} are policy cost targets"},
-        "canonical_table": {"path": str(TABLE.relative_to(ROOT)).replace("\\", "/"), "pre_edit_sha256": "MISSING", "final_sha256": sha256(TABLE)},
+        "canonical_table": {"path": str(TABLE.relative_to(ROOT)).replace("\\", "/"), "pre_edit_sha256": "35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f", "final_sha256": sha256(TABLE)},
         "counts": {"TRAIN": counts["TRAIN"], "VALIDATION": counts["VALIDATION"], "Development": len(rows), "Easy": labels["Easy"], "Hard": labels["Hard"]},
         "label_definition": {"status": "PARTIALLY_VERIFIED", "basis": "run.py and shared_helpers.py define Hard as M_star > 10; authoritative approval metadata is absent"},
         "oracle": {"definition": "smallest K in {10,20,30,50,100} satisfying nDCG@10(K) >= 0.99*nDCG@10(100), otherwise 100", "comparison_tolerance": "1e-12 per original P3 specification; diagnostic only in current runner", "average_k": 11.2360939431, "reference_average_k": 11.2361, "exact_label_matches": 809},
-        "operating_points": {"status": "DEFERRED_TO_P4", "K_pred_op1": "blank: no executed-output provenance", "K_pred_op2": "blank: no executed-output provenance"},
+        "operating_points": {"status": "VERIFIED_CURRENT_A1_OWNER_AUTHORIZED_PENDING_GROUP_APPROVAL", "source": "Full configuration policy_K keyed by query_id", "K_pred_op1": {"target_average_K": 11, "mean_k": 10.9888751545117}, "K_pred_op2": {"target_average_K": 20, "mean_k": 19.9876390605686}},
         "verification": {"command": "python -m scripts.run_phase_a", "timestamp_utc": datetime.now(timezone.utc).isoformat(), "verify_oof_exit_code": verifier_exit, "synthetic_guard": "PASS: shared_helpers.validate_synthetic_output invoked on canonical real-only rows", "schema": "PASS: shared_helpers.validate_rows invoked"},
         "remaining_limitations": ["configs/statistical_analysis_config.yaml is absent; statistical_config.yaml exists but is not the exact original-P3 path.", "Current A1 re-execution was user-authorized, not group-approved; it does not close the historical provenance gap.", "TEST isolation for current A1 is static source inspection, not runtime file-access instrumentation.", "Historical A1 remains SUPERSEDED/UNRESOLVED; equal historical/current hard scores remain an open provenance question."]
     }

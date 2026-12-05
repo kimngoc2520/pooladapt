@@ -1,8 +1,8 @@
 {
   "canonical_table": {
-    "final_sha256": "35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f",
+    "final_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
     "path": "results/baseline_verification/query_level_table.csv",
-    "pre_edit_sha256": "MISSING"
+    "pre_edit_sha256": "35ac5fc70210a293b3d859fe46dbce6d69ad745ae3129326918820ee8d9cc41f"
   },
   "counts": {
     "Development": 809,
@@ -87,9 +87,16 @@
   },
   "manifest_self_hashed": false,
   "operating_points": {
-    "K_pred_op1": "blank: no executed-output provenance",
-    "K_pred_op2": "blank: no executed-output provenance",
-    "status": "DEFERRED_TO_P4"
+    "K_pred_op1": {
+      "mean_k": 10.9888751545117,
+      "target_average_K": 11
+    },
+    "K_pred_op2": {
+      "mean_k": 19.9876390605686,
+      "target_average_K": 20
+    },
+    "source": "Full configuration policy_K keyed by query_id",
+    "status": "VERIFIED_CURRENT_A1_OWNER_AUTHORIZED_PENDING_GROUP_APPROVAL"
   },
   "oracle": {
     "average_k": 11.2360939431,
@@ -168,7 +175,7 @@
     "command": "python -m scripts.run_phase_a",
     "schema": "PASS: shared_helpers.validate_rows invoked",
     "synthetic_guard": "PASS: shared_helpers.validate_synthetic_output invoked on canonical real-only rows",
-    "timestamp_utc": "2026-12-04T09:30:49.977079+00:00",
+    "timestamp_utc": "2026-12-05T08:04:05.311905+00:00",
     "verify_oof_exit_code": 0
   }
 }
