@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "results\\baseline_verification\\query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "improvement\\improvement_2\\configs\\query_level_schema.yaml": {
+      "raw_sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "lf_normalized_sha256": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3"
+    },
+    "improvement\\improvement_2\\configs\\statistical_config.yaml": {
+      "raw_sha256": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "lf_normalized_sha256": "c792af9d6f012bac977f06ec281944b353efb5108a5b9b7e1d79a6aed1611377"
+    },
+    "improvement\\improvement_2\\audit\\p3_baseline_verification\\evidence\\p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "lf_normalized_sha256": "86a16197f7990cea7f7e59cf000bd109f0393ad68ece2623f8dd93335ef2e407"
+    }
+  },
+  "canonical_hashes": {
+    "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+  },
+  "canonical_line_endings": "working copy has 810 CRLF sequences; LF-normalized hash matches committed blob",
+  "script": {
+    "raw_sha256": "ed272592d5869f2817ed32cef3e54ab7c0f0b00a8e79ab8bd07bb95e1723dc3e",
+    "lf_normalized_sha256": "ed272592d5869f2817ed32cef3e54ab7c0f0b00a8e79ab8bd07bb95e1723dc3e"
+  },
+  "git_head": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "git_dirty": true,
+  "pre_existing_worktree_changes": [],
+  "seeds": {
+    "bootstrap": 3203859712,
+    "cv": 998588323,
+    "tiebreak": 2635407826,
+    "permutation": 3015424831
+  },
+  "query_count": 809,
+  "provenance_status": "VERIFIED_CURRENT_A1_OWNER_AUTHORIZED_PENDING_GROUP_APPROVAL",
+  "command": "python -m scripts.analyze_feature_error",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-06T09:18:51.836808+00:00",
+  "outputs": {
+    "primary_results.csv": {
+      "raw_sha256": "21cd686bd17d0ec06f545dc0cd05b809004f8d96c8a5c4d6d568c1aacde94bf0",
+      "lf_normalized_sha256": "21cd686bd17d0ec06f545dc0cd05b809004f8d96c8a5c4d6d568c1aacde94bf0"
+    },
+    "exploratory_results.csv": {
+      "raw_sha256": "9dd1d3a281a709110347c0b6742fe1d9e714f11919f22923298af932caa04e98",
+      "lf_normalized_sha256": "9dd1d3a281a709110347c0b6742fe1d9e714f11919f22923298af932caa04e98"
+    },
+    "missingness_provenance.md": {
+      "raw_sha256": "8e7603f230c5791c9309354186c9780780d577b4820e966f4e38c7f4f6373ea6",
+      "lf_normalized_sha256": "642d9f42ec6a3ca04ac883b3d0e8b3a3f14bba0353e11103e6eb217cd48bfaa5"
+    }
+  },
+  "analysis_status": "PARTIAL"
+}
