@@ -1,0 +1,3 @@
+item,status,reason
+Null expected permutation OP1,EXPLORATORY,arithmetic expectation; not deployable
+Null expected permutation OP2,EXPLORATORY,arithmetic expectation; not deployable; compare separately with policy and Fixed Prefix-20

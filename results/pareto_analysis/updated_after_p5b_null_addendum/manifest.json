@@ -1,0 +1,168 @@
+{
+  "dataset_scope": "Development only; no TEST content accessed",
+  "analysis_status": "exploratory_owner_authorized_group_approval_pending",
+  "canonical_hashes": {
+    "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+  },
+  "canonical_line_endings": "working copy has 810 CRLF sequences; LF-normalized hash matches committed blob",
+  "run_gate_c_hash_verification": {
+    "gate_c_endpoints.csv": "raw",
+    "gate_c_comparisons.csv": "raw",
+    "frontier.csv": "raw"
+  },
+  "existing_manifest_hash_verification": {
+    "pareto_analysis/pareto_points.csv": "raw",
+    "pareto_analysis/pareto_frontier.csv": "raw",
+    "pareto_analysis/pareto_status.csv": "raw",
+    "pareto_analysis/pareto_analysis.md": "raw",
+    "cost_matched_analysis/cost_matched_results.csv": "raw",
+    "cost_matched_analysis/statistical_analysis.csv": "raw",
+    "cost_matched_analysis/p5a_report.md": "raw",
+    "level_bounds/level_results.csv": "raw",
+    "level_bounds/paired_comparisons.csv": "raw",
+    "level_bounds/level_status.csv": "raw",
+    "level_bounds/level_rules.md": "raw",
+    "mde_analysis/preliminary_mde.csv": "raw",
+    "mde_analysis/early_stop_report.md": "raw",
+    "updated_after_p5b/pareto_points_updated.csv": "raw",
+    "updated_after_p5b/pareto_frontier_updated.csv": "raw",
+    "updated_after_p5b/pareto_status_updated.csv": "raw",
+    "updated_after_p5b/pareto_analysis_updated.md": "raw",
+    "updated_after_p5b/initial_vs_updated_comparison.md": "raw"
+  },
+  "identity_check": [
+    {
+      "operating_point": "OP1",
+      "target_average_K": 11,
+      "cost_mean_k": 10.988875154511742,
+      "policy_quality": 0.702496242502484,
+      "null_arithmetic": 0.7057293870950367,
+      "delta": -0.0032331445925527502,
+      "a1_delta": -0.003233144592552837,
+      "a1_null_from_policy_minus_delta": 0.7057293870950369,
+      "saved_precision_agreement": "PASS"
+    },
+    {
+      "operating_point": "OP2",
+      "target_average_K": 20,
+      "cost_mean_k": 19.987639060568604,
+      "policy_quality": 0.7082695593581264,
+      "null_arithmetic": 0.7081116449326608,
+      "delta": 0.00015791442546564394,
+      "a1_delta": 0.00015791442546560455,
+      "a1_null_from_policy_minus_delta": 0.7081116449326608,
+      "saved_precision_agreement": "PASS"
+    }
+  ],
+  "head_before": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "pre_existing_worktree_changes": [
+    "?? improvement/improvement_2/scripts/analyze_feature_error.py",
+    "?? improvement/improvement_2/scripts/analyze_gate_c_audit.py",
+    "?? improvement/improvement_2/scripts/analyze_information_bound.py",
+    "?? improvement/improvement_2/scripts/analyze_pareto_updated.py",
+    "?? improvement/improvement_2/scripts/analyze_targeting.py"
+  ],
+  "git_dirty_before": true,
+  "before_capture_note": "before was captured by the agent at task start, not by an external snapshot",
+  "git_dirty_after": true,
+  "git_head_after": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "git_status_after": [
+    "?? improvement/improvement_2/scripts/analyze_feature_error.py",
+    "?? improvement/improvement_2/scripts/analyze_gate_c_audit.py",
+    "?? improvement/improvement_2/scripts/analyze_information_bound.py",
+    "?? improvement/improvement_2/scripts/analyze_pareto_updated.py",
+    "?? improvement/improvement_2/scripts/analyze_targeting.py"
+  ],
+  "inputs": {
+    "results/baseline_verification/query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/gate_c_endpoints.csv": {
+      "raw_sha256": "7a56bc7df1219d19c72236aa2322687fb7a1a5d73ecb887c396cbea9a211737e",
+      "lf_normalized_sha256": "5144983a46b7cf18492cbc9c7e41d61c4803f4145cb8824dc8548f985ae964e3"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/gate_c_comparisons.csv": {
+      "raw_sha256": "96be0ff389b234af761c9d0de1954ae27801d7272390f285c514a7bc64369eac",
+      "lf_normalized_sha256": "9068666ffd7a5dcb280ac2b1ce7d95d7731fbbd8501587f4c759e02fe91d4494"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/frontier.csv": {
+      "raw_sha256": "860230e2fe6974bc0b79583ea8420bccf784f8b4ce08a392daabe0a5fe552c4b",
+      "lf_normalized_sha256": "ed211d69afef16c5b5bb1cace4f6f1579745017e1cd770780f663f5528623b52"
+    },
+    "results/runs/a1_development_20261204T075823Z/manifest.json": {
+      "raw_sha256": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896",
+      "lf_normalized_sha256": "5da4f45a8303125e54e0a6caf3163839bf51cb295df2c927a3075b2a91f7490f"
+    },
+    "results/pareto_analysis/updated_after_p5b/pareto_points_updated.csv": {
+      "raw_sha256": "32b365a21bb9a68f49fd83d160095a7cda73315663b76cda3f74c6139a4dd07f",
+      "lf_normalized_sha256": "32b365a21bb9a68f49fd83d160095a7cda73315663b76cda3f74c6139a4dd07f"
+    },
+    "results/pareto_analysis/manifest.json": {
+      "raw_sha256": "a5a350f4507b136b5b431041467fc48cd5ef7b4b9f0b40730845bc1d7947c49f",
+      "lf_normalized_sha256": "1ad2d2769348ec43cf3dd81c2f55e98452c1839c9a627dbe463a32809800dc56"
+    },
+    "results/cost_matched_analysis/manifest.json": {
+      "raw_sha256": "8974ba9d78445337751e6e58f06ce358796beab20e73572c2bae3b1680b7b5bb",
+      "lf_normalized_sha256": "edf0ff918b8132d9c1e60efd89a4e53875b2bfb5a9aac0726f132c769ad1c5c9"
+    },
+    "results/level_bounds/manifest.json": {
+      "raw_sha256": "e85b4eda5bf6f6bbc7d4cebf4abbad2c8ec2c3b59ed053e7eb0cf5302b586a4e",
+      "lf_normalized_sha256": "7648c8a8953a76595214bf14fb829410b5b4f4b14cb5c6b44239c13600b2bd8b"
+    },
+    "results/mde_analysis/manifest.json": {
+      "raw_sha256": "0a36c604fa93b9188b7d80f038ded71b7ea39adb1ef9dde5b942e120cb1b9471",
+      "lf_normalized_sha256": "af1d36f1b5a8994a34e8349482e739ad2aed6ecd808f131f9251844289052ac0"
+    },
+    "results/pareto_analysis/updated_after_p5b/manifest.json": {
+      "raw_sha256": "29d85058e09dc2686fe276a94387944a7c4752ddb91139a0be1449a2d93f0337",
+      "lf_normalized_sha256": "29d85058e09dc2686fe276a94387944a7c4752ddb91139a0be1449a2d93f0337"
+    },
+    "improvement/improvement_2/scripts/run.py": {
+      "raw_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "lf_normalized_sha256": "1a7f6f1a25cf3c0568f4b773756cc403ad83f76a8ea986fa0fbbd542d384db90"
+    },
+    "improvement/improvement_2/scripts/protocol.py": {
+      "raw_sha256": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183",
+      "lf_normalized_sha256": "1aa76bba0fe87926a8ceb8171e6785227b500af600c23699865c7da04797bbe8"
+    },
+    "improvement/improvement_2/scripts/legacy/run_previous.py": {
+      "raw_sha256": "feacc78621a3141d717c41e9c4c0c42e067dbe9567eaba70bc1170872a64da07",
+      "lf_normalized_sha256": "7863ca6efb392e50c8cdf2b2733b8db54c79f1ffb819c9685b3f1111ab88e0fa"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "lf_normalized_sha256": "86a16197f7990cea7f7e59cf000bd109f0393ad68ece2623f8dd93335ef2e407"
+    }
+  },
+  "script": {
+    "raw_sha256": "ea2b33f8eded81e20b304bf2bfc9eec54987954534fea905b20a641e9ad1aca8",
+    "lf_normalized_sha256": "ea2b33f8eded81e20b304bf2bfc9eec54987954534fea905b20a641e9ad1aca8"
+  },
+  "command": "python -m scripts.analyze_gate_c_audit",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-06T11:17:52.895623+00:00",
+  "outputs": {
+    "results/cost_matched_analysis/gate_c_equivalence_audit.md": {
+      "raw_sha256": "64b3b8db3efbe2cde8627e7fcce20a09628591f58aeb062f4fb6d988127a2a50",
+      "lf_normalized_sha256": "64b3b8db3efbe2cde8627e7fcce20a09628591f58aeb062f4fb6d988127a2a50"
+    },
+    "results/cost_matched_analysis/addendum_null_points.csv": {
+      "raw_sha256": "86378673b2a64e0953ccfff1f7a1e2afaa7999646887060f5ed4db0b3974441e",
+      "lf_normalized_sha256": "86378673b2a64e0953ccfff1f7a1e2afaa7999646887060f5ed4db0b3974441e"
+    },
+    "results/pareto_analysis/updated_after_p5b_null_addendum/pareto_points_with_null.csv": {
+      "raw_sha256": "85ccbf1ef6fc0101c91c7d9270936de118073cf6d5b4b68ac11b707eab32b76e",
+      "lf_normalized_sha256": "85ccbf1ef6fc0101c91c7d9270936de118073cf6d5b4b68ac11b707eab32b76e"
+    },
+    "results/pareto_analysis/updated_after_p5b_null_addendum/pareto_frontier_with_null.csv": {
+      "raw_sha256": "3b7b7b9025b16d78d185e75d8e0bf6d17e9e3c58866165be6f8d00a9defc72d6",
+      "lf_normalized_sha256": "3b7b7b9025b16d78d185e75d8e0bf6d17e9e3c58866165be6f8d00a9defc72d6"
+    },
+    "results/pareto_analysis/updated_after_p5b_null_addendum/pareto_status_with_null.csv": {
+      "raw_sha256": "c01d47697bddd057fd6877581bdbac3fddde2243cf21798df5d39c020ceea551",
+      "lf_normalized_sha256": "c01d47697bddd057fd6877581bdbac3fddde2243cf21798df5d39c020ceea551"
+    }
+  }
+}
