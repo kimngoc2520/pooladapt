@@ -1,0 +1,10 @@
+item,status_before,status_after,reason
+Level A,PENDING,exploratory_owner_authorized_group_approval_pending,P5b not executed; no estimate created
+Level A*,PENDING,exploratory_owner_authorized_group_approval_pending,P5b not executed; no estimate created
+Level B,PENDING,exploratory_owner_authorized_group_approval_pending,P5b not executed; no estimate created
+Level C,PENDING,exploratory_owner_authorized_group_approval_pending,P5b not executed; no estimate created
+Level D,PENDING,represented by Current PoolAdapt OP points; P5a point status retained,P5b not executed; no estimate created
+Cost-matched null Full target 11,PENDING,PENDING,"endpoint file has aggregate common-target gain, not per-target expected-null mean nDCG and mean K"
+Cost-matched null Full target 20,PENDING,PENDING,"endpoint file has aggregate common-target gain, not per-target expected-null mean nDCG and mean K"
+Latency,UNAVAILABLE,UNAVAILABLE,unavailable for Development (artifact is TEST-derived)
+Candidate-pair cost,UNAVAILABLE,UNAVAILABLE,unavailable for Development (artifact is TEST-derived)

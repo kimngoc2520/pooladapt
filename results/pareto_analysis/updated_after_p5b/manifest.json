@@ -1,0 +1,205 @@
+{
+  "dataset_scope": "Development only; no TEST content accessed",
+  "stage": "UPDATED_AFTER_P5B",
+  "analysis_status": "exploratory_owner_authorized_group_approval_pending",
+  "canonical_hashes": {
+    "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+  },
+  "canonical_line_endings": "working copy has CRLF; LF-normalized hash matches committed blob",
+  "head_before": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "pre_existing_worktree_changes": [
+    "?? improvement/improvement_2/scripts/analyze_feature_error.py",
+    "?? improvement/improvement_2/scripts/analyze_information_bound.py",
+    "?? improvement/improvement_2/scripts/analyze_pareto_updated.py",
+    "?? improvement/improvement_2/scripts/analyze_targeting.py"
+  ],
+  "git_dirty_before": true,
+  "before_capture_note": "before was captured by the agent at task start, not by an external snapshot",
+  "git_dirty_after": true,
+  "git_head_after": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "git_status_after": [
+    "?? improvement/improvement_2/scripts/analyze_feature_error.py",
+    "?? improvement/improvement_2/scripts/analyze_information_bound.py",
+    "?? improvement/improvement_2/scripts/analyze_pareto_updated.py",
+    "?? improvement/improvement_2/scripts/analyze_targeting.py"
+  ],
+  "inputs": {
+    "results/baseline_verification/query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "results/pareto_analysis/manifest.json": {
+      "raw_sha256": "a5a350f4507b136b5b431041467fc48cd5ef7b4b9f0b40730845bc1d7947c49f",
+      "lf_normalized_sha256": "1ad2d2769348ec43cf3dd81c2f55e98452c1839c9a627dbe463a32809800dc56"
+    },
+    "results/cost_matched_analysis/manifest.json": {
+      "raw_sha256": "8974ba9d78445337751e6e58f06ce358796beab20e73572c2bae3b1680b7b5bb",
+      "lf_normalized_sha256": "edf0ff918b8132d9c1e60efd89a4e53875b2bfb5a9aac0726f132c769ad1c5c9"
+    },
+    "results/level_bounds/manifest.json": {
+      "raw_sha256": "e85b4eda5bf6f6bbc7d4cebf4abbad2c8ec2c3b59ed053e7eb0cf5302b586a4e",
+      "lf_normalized_sha256": "7648c8a8953a76595214bf14fb829410b5b4f4b14cb5c6b44239c13600b2bd8b"
+    },
+    "results/mde_analysis/manifest.json": {
+      "raw_sha256": "0a36c604fa93b9188b7d80f038ded71b7ea39adb1ef9dde5b942e120cb1b9471",
+      "lf_normalized_sha256": "af1d36f1b5a8994a34e8349482e739ad2aed6ecd808f131f9251844289052ac0"
+    },
+    "results/pareto_analysis/pareto_points.csv": {
+      "raw_sha256": "71256a808813aafe6209e773c31c3264b5993bbe0a47b0567795341048a051ea",
+      "lf_normalized_sha256": "71256a808813aafe6209e773c31c3264b5993bbe0a47b0567795341048a051ea"
+    },
+    "results/pareto_analysis/pareto_frontier.csv": {
+      "raw_sha256": "71256a808813aafe6209e773c31c3264b5993bbe0a47b0567795341048a051ea",
+      "lf_normalized_sha256": "71256a808813aafe6209e773c31c3264b5993bbe0a47b0567795341048a051ea"
+    },
+    "results/pareto_analysis/pareto_status.csv": {
+      "raw_sha256": "09188732c6b1b3c73a7764198694a9aa58185aaa4e61daa42602a2ac7c28ca28",
+      "lf_normalized_sha256": "09188732c6b1b3c73a7764198694a9aa58185aaa4e61daa42602a2ac7c28ca28"
+    },
+    "results/level_bounds/level_results.csv": {
+      "raw_sha256": "8eee3d20e45bf7f6a962be2cc7ce76e359f2026a6a2470e0e532e8a073a9450f",
+      "lf_normalized_sha256": "8eee3d20e45bf7f6a962be2cc7ce76e359f2026a6a2470e0e532e8a073a9450f"
+    },
+    "results/level_bounds/level_status.csv": {
+      "raw_sha256": "065de57dc8845f93cfc9a7bb4663111b2e6e353f92c1b4490cb5710ef75bc440",
+      "lf_normalized_sha256": "065de57dc8845f93cfc9a7bb4663111b2e6e353f92c1b4490cb5710ef75bc440"
+    }
+  },
+  "input_output_hash_verification": {
+    "p5a_pareto:pareto_points.csv": "raw",
+    "p5a_pareto:pareto_frontier.csv": "raw",
+    "p5a_pareto:pareto_status.csv": "raw",
+    "p5a_pareto:pareto_analysis.md": "raw",
+    "p5a_cost:cost_matched_results.csv": "raw",
+    "p5a_cost:statistical_analysis.csv": "raw",
+    "p5a_cost:p5a_report.md": "raw",
+    "p5b_levels:level_results.csv": "raw",
+    "p5b_levels:paired_comparisons.csv": "raw",
+    "p5b_levels:level_status.csv": "raw",
+    "p5b_levels:level_rules.md": "raw",
+    "p5b_mde:preliminary_mde.csv": "raw",
+    "p5b_mde:early_stop_report.md": "raw"
+  },
+  "level_status_list": [
+    {
+      "operating_point": "OP1",
+      "level": "A",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": "A is not an upper bound"
+    },
+    {
+      "operating_point": "OP1",
+      "level": "A*",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": "A* verified >= all levels"
+    },
+    {
+      "operating_point": "OP1",
+      "level": "B",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    },
+    {
+      "operating_point": "OP1",
+      "level": "C",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    },
+    {
+      "operating_point": "OP1",
+      "level": "D",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    },
+    {
+      "operating_point": "OP2",
+      "level": "A",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": "A is not an upper bound"
+    },
+    {
+      "operating_point": "OP2",
+      "level": "A*",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": "A* verified >= all levels"
+    },
+    {
+      "operating_point": "OP2",
+      "level": "B",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    },
+    {
+      "operating_point": "OP2",
+      "level": "C",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    },
+    {
+      "operating_point": "OP2",
+      "level": "D",
+      "status": "exploratory_owner_authorized_group_approval_pending",
+      "assignment_validation": "PASS",
+      "same_reference_multiset": "True",
+      "nonmissing_assigned_ndcg": "True",
+      "note": ""
+    }
+  ],
+  "script": {
+    "raw_sha256": "0280b660281fa01348a8e89f7063bb2b6c12b26baa6bb5ea48dcc5055d06c892",
+    "lf_normalized_sha256": "0280b660281fa01348a8e89f7063bb2b6c12b26baa6bb5ea48dcc5055d06c892"
+  },
+  "command": "python -m scripts.analyze_pareto_updated",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-06T10:25:12.274161+00:00",
+  "outputs": {
+    "pareto_points_updated.csv": {
+      "raw_sha256": "32b365a21bb9a68f49fd83d160095a7cda73315663b76cda3f74c6139a4dd07f",
+      "lf_normalized_sha256": "32b365a21bb9a68f49fd83d160095a7cda73315663b76cda3f74c6139a4dd07f"
+    },
+    "pareto_frontier_updated.csv": {
+      "raw_sha256": "4c6cdebc38f16e61831699c124eb474febdbf933797995114ee47bdfe52b4278",
+      "lf_normalized_sha256": "4c6cdebc38f16e61831699c124eb474febdbf933797995114ee47bdfe52b4278"
+    },
+    "pareto_status_updated.csv": {
+      "raw_sha256": "cc161eaf4004add429f460a5762be1337cf7ef061cf3ea05208141772bbd32b2",
+      "lf_normalized_sha256": "cc161eaf4004add429f460a5762be1337cf7ef061cf3ea05208141772bbd32b2"
+    },
+    "pareto_analysis_updated.md": {
+      "raw_sha256": "818e04c80355f04c5d5540393719a09e75fdcbbfbdf11619d65324fee68ecdce",
+      "lf_normalized_sha256": "818e04c80355f04c5d5540393719a09e75fdcbbfbdf11619d65324fee68ecdce"
+    },
+    "initial_vs_updated_comparison.md": {
+      "raw_sha256": "95a82931cfb21eedd0bc862573c68527c4d2487daa3776e3ef814c963c88ca0f",
+      "lf_normalized_sha256": "95a82931cfb21eedd0bc862573c68527c4d2487daa3776e3ef814c963c88ca0f"
+    }
+  }
+}
