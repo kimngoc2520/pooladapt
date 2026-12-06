@@ -1,0 +1,37 @@
+operating_point,comparison,population,estimate,ci_low,ci_high,n,nonzero_differences,cost_status,status
+OP1,A-D,All,0.02910928397997781,0.020860193648455677,0.03810728313098191,809,55,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A-D,Oracle-Hard,0.34557196644139265,0.2592640032387127,0.4340973826960158,52,32,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-D,All,0.03219968268965912,0.02372128742863436,0.04148867314906544,809,65,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-D,Oracle-Hard,0.3723436722882659,0.2892759844666233,0.4569600119507467,52,38,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,B-D,All,0.0009166734361551329,-0.0010902753654771702,0.0030609322626519034,809,14,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,B-D,Oracle-Hard,-0.00099744449131907,-0.01667681690295507,0.01368448342899786,52,2,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,C-D,All,-0.0002650157741243182,-0.003644950525345035,0.0031763448265010913,809,24,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,C-D,Oracle-Hard,-0.0017079159773042963,-0.030405663471885908,0.030840854507624707,52,3,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A-B,All,0.028192610543822678,0.01986790459846285,0.03721961077387222,809,53,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A-B,Oracle-Hard,0.34656941093271176,0.26081902601340407,0.43571956326634115,52,34,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-B,All,0.03128300925350399,0.022646353613429863,0.04067526923475896,809,61,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-B,Oracle-Hard,0.37334111677958504,0.29241971158956837,0.45677031266049606,52,38,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,C-B,All,-0.001181689210279451,-0.0045217060932135214,0.002188518549032914,809,21,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,C-B,Oracle-Hard,-0.0007104714859852263,-0.029408218980566832,0.031838298998943776,52,3,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-A,All,0.0030903987096813105,0.0014467576509960664,0.005020712615969166,809,13,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP1,A*-A,Oracle-Hard,0.026771705846873266,0.011044324439538742,0.04496940269475937,52,9,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A-D,All,0.02194365962022775,0.014188114075917512,0.030401544371769552,809,90,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A-D,Oracle-Hard,0.25693410281666795,0.17761890841408912,0.34227435317983407,52,28,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-D,All,0.03292977519461215,0.025179232003740292,0.04156080977807513,809,90,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-D,Oracle-Hard,0.2651033156030876,0.18716664342958517,0.34912543519525713,52,29,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,B-D,All,0.000989575191294379,-0.003125873198744067,0.00552468784136141,809,35,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,B-D,Oracle-Hard,0.033343485812141735,-0.012810551466560445,0.08922978884290639,52,8,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,C-D,All,0.0002936728064091257,-0.007628626087874521,0.008554933777320936,809,74,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,C-D,Oracle-Hard,0.04002336970418795,-0.06802910060453478,0.15226023577396988,52,26,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A-B,All,0.020954084428933373,0.013559660116222874,0.028909960927457203,809,90,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A-B,Oracle-Hard,0.22359061700452626,0.14789147939347605,0.30296934278629406,52,29,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-B,All,0.031940200003317765,0.024517435093655688,0.04001451415818124,809,89,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-B,Oracle-Hard,0.23175982979094584,0.15776299022437468,0.31218186890416627,52,25,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,C-B,All,-0.0006959023848852529,-0.007782477419475813,0.006829262878548984,809,61,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,C-B,Oracle-Hard,0.006679883892046217,-0.09241687575367506,0.10691279079107684,52,22,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-A,All,0.01098611557438439,0.007394699000491666,0.014933177219532493,809,45,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,A*-A,Oracle-Hard,0.008169212786419633,0.0021225515000836926,0.015692959400912112,52,7,exact reference-multiset match,exploratory_owner_authorized_group_approval_pending
+OP2,D-Fixed-20,All,-0.004127194516197393,-0.011131184021617757,0.0027944106804139073,809,85,cost-matched (+/-0.1 tolerance); deviation=0.0123609394314,exploratory_owner_authorized_group_approval_pending
+OP2,D-Fixed-20,Oracle-Hard,-0.09549067683853872,-0.1777696793816918,-0.015385017624456423,52,20,cost-matched (+/-0.1 tolerance); deviation=0.0123609394314,exploratory_owner_authorized_group_approval_pending
+OP1,D-Fixed-10,All,-0.002771264558065151,-0.005429817552063417,-0.00025402291182171385,809,17,"unmatched cost, descriptive only; deviation=0.988875154512",exploratory_owner_authorized_group_approval_pending
+OP1,D-Fixed-10,Oracle-Hard,0.013841180469063095,0.0,0.0359646024395376,52,2,"unmatched cost, descriptive only; deviation=0.988875154512",exploratory_owner_authorized_group_approval_pending
