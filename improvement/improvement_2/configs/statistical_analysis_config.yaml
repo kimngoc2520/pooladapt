@@ -1,0 +1,158 @@
+{
+  "config_version": "ct2.4-p2-statistics-v2",
+  "authority": {
+    "scope": "Future approved statistical analyses; configuration preparation only",
+    "approval_record": "improvement/improvement_2/docs/group_approval_record.md",
+    "approval_record_sha256": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6",
+    "approval_date": "2026-12-08",
+    "methodology_status": "APPROVED",
+    "historical_config": "improvement/improvement_2/configs/statistical_config.yaml",
+    "historical_consumers_redirected": false,
+    "explicit_decisions": ["D1", "D1b", "D1c", "D2", "D3", "D4", "D5", "D6", "D7"],
+    "inherited_details_basis": "Approval record sections 2.3 and 2.4; not additional group approvals"
+  },
+  "software_tests": {"bootstrap_resamples": 200, "seed": 20261202},
+  "research": {
+    "bootstrap_resamples": 10000,
+    "confidence_interval_method": "percentile",
+    "confidence_level": 0.95,
+    "resampling_unit": "query",
+    "paired_resampling": true,
+    "alpha": 0.05,
+    "power": 0.80,
+    "multiple_comparison_method": "holm",
+    "missing_value_policy": null,
+    "missing_value_policy_status": "PENDING: no new global policy approved; inherited callers retain explicit policies",
+    "seed": 20261205,
+    "seed_role": "seed_root",
+    "seed_derivation": {
+      "method": "numpy.random.SeedSequence(root).generate_state(4)",
+      "stream_order": ["bootstrap", "cv", "tiebreak", "permutation"],
+      "derived_states": [3203859712, 998588323, 2635407826, 3015424831],
+      "level_comparison_bootstrap": "Indexed children of SeedSequence(bootstrap_seed).spawn(100), with continuing comparison counter",
+      "fixed_k_comparison_bootstrap": "Indexed children of SeedSequence(bootstrap_seed).spawn(200), with continuing comparison counter",
+      "feature_association_bootstrap": "Reuse bootstrap stream seed across statistics for common query draws",
+      "feature_association_permutation": "One advancing permutation generator in schema feature order then outcome order",
+      "level_c_cv": "SeedSequence(cv_seed).spawn(10); repeat-child generate_state(1) for outer shuffle; child.spawn(1) per outer fold for inner shuffle"
+    }
+  },
+  "cost": {
+    "k_domain": [10, 20, 30, 50, 100],
+    "targets": {"OP1": 11, "OP2": 20},
+    "tolerance": 0.1,
+    "tolerance_type": "absolute_mean_k",
+    "primary_operating_point": "OP1",
+    "secondary_exploratory_operating_point": "OP2",
+    "cost_measure": "Mean K proxy; not measured latency or total computational cost"
+  },
+  "gate_c": {
+    "implementation": "closed_form",
+    "approval_status": "APPROVED",
+    "delta_C": 0.0025,
+    "threshold_role": "exploratory_benefit_threshold",
+    "null": "Expected quality under uniform reassignment of the observed K multiset",
+    "bootstrap_settings_source": "research",
+    "recompute_allocation_proportions_in_each_resample": true,
+    "recompute_fixed_k_quality_means_in_each_resample": true,
+    "decision_rules": {
+      "ABOVE": "lower_confidence_bound > delta_C",
+      "BELOW": "upper_confidence_bound < delta_C",
+      "INCONCLUSIVE": "otherwise, including equality at either bound"
+    },
+    "legacy_permutation_implementation": "ARCHIVAL_ONLY_DO_NOT_RERUN",
+    "primary_endpoint": null,
+    "primary_endpoint_status": "PENDING_CONFIRMATION: OP1 role does not explicitly replace historical common-target aggregate",
+    "historical_endpoint": "Mean gain across common feasible targets; retained as historical context only"
+  },
+  "oracle": {
+    "retention_threshold": 0.99,
+    "mstar_definition": "Smallest K in cost.k_domain with nDCG10(q,K) >= retention_threshold * nDCG10(q,100)",
+    "fallback_k": 100,
+    "easy_definition": "M_star == 10",
+    "hard_definition": "M_star > 10",
+    "interpretation": "Oracle-defined conditional subgroups; unavailable at deployment"
+  },
+  "allocation": {
+    "k_assignment_rule": "rank_matched_budget_multiset",
+    "reference": "Preserve exact saved OP-specific K_pred multiset, not merely Mean K",
+    "levels": {
+      "A": "Oracle gain-ranked allocation; not a mathematical upper bound",
+      "A*": "Linear Sum Assignment maximizing all-query measured nDCG under fixed K multiset; not a subgroup bound",
+      "B": "Direct descending ranking by p_hard_oof",
+      "C": "Ridge-predicted oracle gain ranking",
+      "D": "Saved current PoolAdapt K_pred allocation"
+    },
+    "rank_tie_break": "Seeded query permutation followed by stable descending score sort; pair with descending K slots",
+    "level_a_tie_sensitivity_seeds": 200,
+    "level_a_tie_sensitivity_derivation": "SeedSequence(tiebreak_seed).spawn(200); summarize variation without best-seed selection",
+    "level_c": {
+      "model": "Ridge",
+      "feature_schema": "improvement/improvement_2/configs/query_level_schema.yaml",
+      "feature_count": 12,
+      "target": "max_K nDCG10(q,K) - nDCG10(q,10)",
+      "outer_cv_folds": 5,
+      "outer_cv_repetitions": 10,
+      "inner_cv_folds": 3,
+      "stratification": "Oracle-Easy/Oracle-Hard",
+      "standardization": "StandardScaler fitted only on the current training fold",
+      "selection_objective": "Unweighted mean inner-fold MSE",
+      "ridge_alpha_grid": [0.001, 0.01, 0.1, 1, 10, 100, 1000],
+      "hyperparameter_tie_break": "First minimum in ascending alpha grid (numpy.argmin)",
+      "held_out_aggregation": "Mean of ten outer-held-out gain predictions per query",
+      "input_requirement": "Inherited implementation requires finite canonical features; no imputer in Level C pipeline"
+    }
+  },
+  "feature_to_error": {
+    "correlation": "spearman",
+    "permutation_resamples": 10000,
+    "permutation_statistic": "Two-sided absolute Spearman rho; permute outcome across queries",
+    "permutation_p_value": "(exceedances + 1) / (permutation_resamples + 1)",
+    "primary_family": {
+      "feature_schema": "improvement/improvement_2/configs/query_level_schema.yaml",
+      "outcomes": ["Signed_OAE_OP1", "Realized_Gain_OP1"],
+      "test_count": 24,
+      "correction_source": "research.multiple_comparison_method",
+      "Signed_OAE_OP1": "K_pred_op1 - M_star (candidate-pair units, not ordinal-index error)",
+      "Realized_Gain_OP1": "nDCG10(q,K_pred_op1) - nDCG10(q,10)"
+    },
+    "other_associations": "Exploratory; outside the exact 24-test primary family"
+  },
+  "historical_a1": {
+    "scope": "Retained exploratory baseline snapshot; these are not future research defaults",
+    "source": "improvement/improvement_2/scripts/run.py and scripts/protocol.py",
+    "seed": 20261117,
+    "bootstrap_resamples": 2000,
+    "permutation_resamples": 10000,
+    "cost_targets": [11, 12, 14, 17, 20],
+    "model": "Five-class balanced LogisticRegression; max_iter=1000",
+    "c_grid": [0.01, 0.1, 1, 10],
+    "selection_objective": "Maximize pooled inner-OOF Hard Average Precision",
+    "c_tie_break": "Smallest C among numpy.isclose ties to maximum AP",
+    "outer_cv": "5 folds x 10 repetitions; repeat seeds 0..9",
+    "inner_cv": "3 folds; seed repeat*100+fold",
+    "stratification": [[10], [20, 30], [50, 100]],
+    "preprocessing": "Training-fold-only median imputation and StandardScaler",
+    "oof_aggregation": "Arithmetic mean of ten held-out class-probability vectors per query",
+    "missing_class_handling": "Align absent classes to zero and retain availability; AND masks across repeats for shifted policy; no general single-class fitting fallback",
+    "probability_calibration": "No separately fitted probability calibrator; lambda is budget matching",
+    "probability_to_k": "Available-class argmax(log(max(p_K,1e-12)) + lambda*g(K)); g(K) is negative standardized grid K; exact ties choose smaller K",
+    "lambda_search": "80 bisection steps on [-100,100]; candidate key (absolute deviation, mean K, abs(lambda), lambda)",
+    "historical_ci_limitation": "Aggregate endpoint recomputes null in each resample; frontier and configuration-contrast CIs resample precomputed difference vectors"
+  },
+  "pending": {
+    "delta_imp": null,
+    "primary_ct2_4_hypothesis": null,
+    "candidate_improvement_model": null,
+    "candidate_specific_mde": null,
+    "gate_e6_statistical_feasibility": null,
+    "status": "PENDING or NOT_ESTABLISHED; no values inferred from preliminary P5 MDE"
+  },
+  "execution": {
+    "test_access": false,
+    "gate_c_execution": false,
+    "gate_e_execution": false,
+    "ct2_4_execution": false,
+    "research_execution_authorized": false,
+    "current_scope": "Configuration preparation, targeted verification, and synthetic statistical helper unit tests only"
+  }
+}
