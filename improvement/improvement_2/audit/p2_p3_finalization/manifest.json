@@ -1,0 +1,333 @@
+{
+  "manifest_version": 1,
+  "task": "P2 statistical preparation and targeted P3 reassessment after group approval",
+  "date": "2026-12-08",
+  "status": "COMPLETE",
+  "scope": "Configuration preparation, targeted verification and existing synthetic helper unit tests only",
+  "git": {
+    "branch_before": "mth/imp2_methodology_approval",
+    "head_before": "f9ed25db1103e417970019ec0b449a968fadb22c",
+    "status_before": [],
+    "before_capture": "At task entry; clean including no untracked files reported by git",
+    "head_after": "f9ed25db1103e417970019ec0b449a968fadb22c",
+    "branch_after": "mth/imp2_methodology_approval",
+    "status_after": [
+      "?? improvement/improvement_2/audit/p2_p3_finalization/manifest.json",
+      "?? improvement/improvement_2/configs/statistical_analysis_config.yaml"
+    ],
+    "deliverable_status_including_ignored": [
+      "?? improvement/improvement_2/audit/p2_p3_finalization/manifest.json",
+      "?? improvement/improvement_2/configs/statistical_analysis_config.yaml",
+      "!! improvement/improvement_2/reports/p2_p3_finalization_report.md"
+    ],
+    "tracked_changes_after": [],
+    "staged_changes_after": []
+  },
+  "authority": {
+    "path": "improvement/improvement_2/docs/group_approval_record.md",
+    "raw_sha256": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6",
+    "hash_match": "RAW_MATCH",
+    "approved_decision_count": 9
+  },
+  "inputs": {
+    "results/feature_to_error/manifest.json": {
+      "raw_sha256": "380a6fe1685e4fb2baefeac147eee09970adb74322c2d809ad26e8e4872ab72e",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/scripts/run_phase_a.py": {
+      "raw_sha256": "355aedaa21156f6475fcc2005ac4c2351ca3f146a92bdd58c50f015630ee543b",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/analyze_pareto.py": {
+      "raw_sha256": "63d55a30cea827d686b8157c9604d60f27e64da8ae6e8767a2b8b9317151e2fe",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/run_phase_a_allocation.py": {
+      "raw_sha256": "3fbad74e939e7b6fcab9554bfa28c2ba7915cdffb4165842498014f93e5926d5",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/run_ct2_4_preparation.py": {
+      "raw_sha256": "c1e88b351e536a0fa57f253df308ba38fd53940aac0a71c768603cc4fa35424d",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "results/runs/a1_development_20261204T075823Z/manifest.json": {
+      "raw_sha256": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "results/targeting_analysis/mis_targeting/manifest.json": {
+      "raw_sha256": "f0b3e980b4919c982170366078912bc6d1fd0c480b453cbb374f476c47f3d127",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "AGENTS.md": {
+      "raw_sha256": "b2fde5cccc6cf7dc1952fe2b2df56b13be9b73181c4eb84f08ea048b66e3eaca",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/audit/p4_allocation_analysis/p4_manifest.json": {
+      "raw_sha256": "12fe859b0a65836648a5580c1f77eadd81415f31254294a2904c80b5554e2bf0",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/configs/statistical_config.yaml": {
+      "raw_sha256": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "results/pareto_analysis/updated_after_p5b/manifest.json": {
+      "raw_sha256": "893c0571cfc279dcf94567604e17e43965f84999d1294b3dbe765a9d5702c5f7",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "results/pareto_analysis/manifest.json": {
+      "raw_sha256": "a5a350f4507b136b5b431041467fc48cd5ef7b4b9f0b40730845bc1d7947c49f",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/configs/query_level_schema.yaml": {
+      "raw_sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/shared_helpers.py": {
+      "raw_sha256": "3278f42de84030b24f4023b213710894930b22166eabebe2a0f7ac4333a69f89",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md": {
+      "raw_sha256": "72d66d1cc5e463eb3a264aae2ba6cc72318b420b48983933e66320d8c09b33df",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/reports/p2_preparation_report.md": {
+      "raw_sha256": "d05edde6a8fed6371a371612cc38ad9614dcd777c3f29787fca285940f1aeb4d",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "results/pareto_analysis/updated_after_p5b_null_addendum/manifest.json": {
+      "raw_sha256": "8131749427ac832092ad810c28d37c69961036a84911084a3e0158cb1d1d2e7a",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/docs/group_approval_record.md": {
+      "raw_sha256": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/audit/CT2_Experiment_Protocol.md": {
+      "raw_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/run.py": {
+      "raw_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "results/level_bounds/manifest.json": {
+      "raw_sha256": "e85b4eda5bf6f6bbc7d4cebf4abbad2c8ec2c3b59ed053e7eb0cf5302b586a4e",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/audit/p2_statistical_preparation/manifest.json": {
+      "raw_sha256": "8809223786d6bbf8d1f033390a4df792b99780d2e8e92ac558183a9ebbb19952",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "results/cost_matched_analysis/manifest.json": {
+      "raw_sha256": "8974ba9d78445337751e6e58f06ce358796beab20e73572c2bae3b1680b7b5bb",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "results/mde_analysis/manifest.json": {
+      "raw_sha256": "0a36c604fa93b9188b7d80f038ded71b7ea39adb1ef9dde5b942e120cb1b9471",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "results/baseline_verification/query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "role": "Canonical Development table integrity snapshot only; no table recomputation"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "role": "Historical manifest integrity snapshot; preserved, not repaired"
+    },
+    "improvement/improvement_2/scripts/run_p3_preparation.py": {
+      "raw_sha256": "0e65a5e74cd3ad6ab89585f54f07e1c117937d2239d6b32aa9017f0c9509e450",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/analyze_feature_error.py": {
+      "raw_sha256": "c7d000a24ff64b7a13df100dbff1a64f0fdff94cf394e74eca602fd92ff29375",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/tests/test_shared_helpers.py": {
+      "raw_sha256": "4276c1481375c41663226c5baaa7dd5d35a433e24f519758176f7ccf396ff577",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/analyze_targeting.py": {
+      "raw_sha256": "304e548eb0f2310e54f2fcdd4e7fd8249d62402d2f9d9153807e5bb7083f6171",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    },
+    "improvement/improvement_2/scripts/protocol.py": {
+      "raw_sha256": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183",
+      "role": "Authority, configuration, documentation, source or synthetic unit-test review"
+    }
+  },
+  "input_hash_policy": "Actual raw-byte SHA-256 before and after; historical recorded hashes were not replaced or treated as a new full provenance audit",
+  "p2": {
+    "configuration_status": "FINALIZED_FOR_FUTURE_APPROVED_ANALYSES",
+    "consumer_integration": "DEFERRED",
+    "format": "JSON-compatible YAML",
+    "consumer_compatibility": "Additive config parses with existing json.loads convention; old wrappers still use historical config, and run_ct2_4_preparation.py rejects populated research settings. No redirection or code change."
+  },
+  "p3": {
+    "previous_counts": {
+      "verified": 17,
+      "partially_verified": 3,
+      "not_verifiable": 1
+    },
+    "updated_counts": {
+      "verified": 18,
+      "partially_verified": 3,
+      "not_verifiable": 0
+    },
+    "status": "P3_PARTIALLY_VERIFIED",
+    "targeted_criteria": {
+      "3": {
+        "before": "NOT_VERIFIABLE",
+        "after": "PARTIALLY_VERIFIED",
+        "basis": "Exact path and approved config now ready; historical use and wrapper integration not established"
+      },
+      "6": {
+        "before": "PARTIALLY_VERIFIED",
+        "after": "VERIFIED",
+        "basis": "D5 approval supplies missing label approval; existing empirical verification reused"
+      },
+      "10": {
+        "before": "PARTIALLY_VERIFIED",
+        "after": "PARTIALLY_VERIFIED",
+        "basis": "P1 split-ID expected hashes absent; runner/fold mismatches remain"
+      },
+      "21": {
+        "before": "PARTIALLY_VERIFIED",
+        "after": "PARTIALLY_VERIFIED",
+        "basis": "New supplement documents current config; no historical run-chain repair"
+      }
+    },
+    "previous_verified_criteria": "All 17 retained; no full pipeline rerun"
+  },
+  "gate_c": {
+    "readiness": "BLOCKED",
+    "primary_endpoint_status": "PENDING_CONFIRMATION",
+    "recommendation_status": "NOT_APPROVED_NOT_IMPLEMENTED",
+    "recommendation": "Full A1 policy-minus-null OP1 all-809 mean nDCG gain as sole primary; OP2 secondary exploratory; historical common-target aggregate separately exploratory. Confirm unavailable-target handling and additional families before execution.",
+    "other_blockers": [
+      "Historical consumers not integrated",
+      "Historical 2000-draw and precomputed-difference CI paths do not universally implement D1/D1b",
+      "Separate execution authorization absent"
+    ]
+  },
+  "pending": {
+    "delta_imp": null,
+    "primary_ct2_4_hypothesis": null,
+    "candidate_improvement_model": null,
+    "candidate_specific_mde": null,
+    "gate_e6_statistical_feasibility": null
+  },
+  "validations": [
+    {
+      "name": "Initial launcher probe",
+      "command": "py -3.11 -c \"import sys, yaml, numpy, pytest; print(sys.executable); print('yaml',yaml.__version__,'numpy',numpy.__version__,'pytest',pytest.__version__)\"",
+      "exit_code": 1,
+      "result": "WindowsApps base interpreter could not launch; no repair or installation attempted"
+    },
+    {
+      "name": "Existing documented runtime probe",
+      "command": "$env:PYTHONDONTWRITEBYTECODE='1'\n$env:PYTHONPATH=(Resolve-Path '.venv/Lib/site-packages').Path\n& .task-report-env/Scripts/python.exe -c \"import sys, yaml, numpy, pytest; print(sys.executable); print('yaml',yaml.__version__,'numpy',numpy.__version__,'pytest',pytest.__version__)\"",
+      "exit_code": 0,
+      "result": "D:\\NAM 4\\pooladapt\\.task-report-env\\Scripts\\python.exe\r\nyaml 6.0.3 numpy 2.4.6 pytest 9.1.1"
+    },
+    {
+      "name": "Configuration and targeted-count validation",
+      "command": "$env:PYTHONDONTWRITEBYTECODE='1'\n$env:PYTHONPATH=(Resolve-Path '.venv/Lib/site-packages').Path\n@'\nimport hashlib, json, re\nfrom pathlib import Path\nimport numpy as np\nimport yaml\nroot=Path.cwd()\np=root/'improvement/improvement_2'\nraw=(p/'configs/statistical_analysis_config.yaml').read_text(encoding='utf-8')\nc=yaml.safe_load(raw)\nassert c==json.loads(raw), 'JSON-compatible YAML required by current consumers'\na=(p/'docs/group_approval_record.md').read_text(encoding='utf-8')\nassert hashlib.sha256((p/'docs/group_approval_record.md').read_bytes()).hexdigest()==c['authority']['approval_record_sha256']\nids=re.findall(r'^\\| (D1b|D1c|D[1-7]) \\|.*?\\*\\*APPROVED\\*\\* \\|$', a, re.M)\nassert ids==c['authority']['explicit_decisions']\nr=c['research']; cost=c['cost']; g=c['gate_c']; lc=c['allocation']['level_c']\nexpected={'bootstrap_resamples':10000,'confidence_interval_method':'percentile','confidence_level':.95,'alpha':.05,'power':.80,'multiple_comparison_method':'holm','seed':20261205,'resampling_unit':'query','paired_resampling':True}\nassert all(r[k]==v for k,v in expected.items())\nfor phrase in ('bootstrap_n = 10000','alpha 0.05','power 0.80','seed_root 20261205','confidence level 95%','delta_C = 0.0025','rank_matched_budget_multiset','10,20,30,50,100','0.99','Ridge','p_hard_oof'):\n    assert phrase in a, phrase\nassert cost['targets']=={'OP1':11,'OP2':20} and cost['tolerance']==.1 and cost['primary_operating_point']=='OP1'\nassert cost['secondary_exploratory_operating_point']=='OP2'\nassert cost['k_domain']==[10,20,30,50,100]\nassert g['implementation']=='closed_form' and g['delta_C']==.0025 and g['approval_status']=='APPROVED'\nassert g['recompute_allocation_proportions_in_each_resample'] and g['recompute_fixed_k_quality_means_in_each_resample']\nassert g['decision_rules']=={'ABOVE':'lower_confidence_bound > delta_C','BELOW':'upper_confidence_bound < delta_C','INCONCLUSIVE':'otherwise, including equality at either bound'}\nassert g['primary_endpoint'] is None and g['primary_endpoint_status'].startswith('PENDING_CONFIRMATION')\nassert c['oracle']['retention_threshold']==.99 and c['oracle']['fallback_k']==100\nassert c['allocation']['k_assignment_rule']=='rank_matched_budget_multiset'\nassert 'p_hard_oof' in c['allocation']['levels']['B']\nassert lc['model']=='Ridge' and (lc['outer_cv_folds'],lc['outer_cv_repetitions'],lc['inner_cv_folds'])==(5,10,3)\nassert lc['ridge_alpha_grid']==[.001,.01,.1,1,10,100,1000]\nassert c['allocation']['level_a_tie_sensitivity_seeds']==200\nassert np.random.SeedSequence(r['seed']).generate_state(4).tolist()==r['seed_derivation']['derived_states']\nschema=json.loads((p/'configs/query_level_schema.yaml').read_text(encoding='utf-8'))\nassert len(schema['feature_columns'])==lc['feature_count']==12\nfrom improvement.improvement_2.scripts.shared_helpers import FEATURE_COLUMNS\nassert schema['feature_columns']==list(FEATURE_COLUMNS)\nf=c['feature_to_error']\nassert f['correlation']=='spearman' and f['permutation_resamples']==10000\nassert f['primary_family']['outcomes']==['Signed_OAE_OP1','Realized_Gain_OP1']\nassert f['primary_family']['test_count']==len(FEATURE_COLUMNS)*2==24\nassert r['missing_value_policy'] is None and all(c['pending'][key] is None for key in ('delta_imp','primary_ct2_4_hypothesis','candidate_improvement_model','candidate_specific_mde','gate_e6_statistical_feasibility'))\nassert all(c['execution'][key] is False for key in ('test_access','gate_c_execution','gate_e_execution','ct2_4_execution','research_execution_authorized'))\nold=json.loads((p/'configs/statistical_config.yaml').read_text(encoding='utf-8'))\nassert old['research']['bootstrap_resamples'] is None and old['gate_c']['implementation'] is None\nassert c['software_tests']==old['software_tests']\nh=c['historical_a1']; assert h['bootstrap_resamples']==2000 and h['seed']==20261117 and h['cost_targets']==[11,12,14,17,20]\nreport=(p/'audit/p3_baseline_verification/P3_FINAL_REPORT.md').read_text(encoding='utf-8')\nrows=re.findall(r'^\\| (\\d+) \\|[^\\n]*?\\| (VERIFIED_CURRENT_A1|VERIFIED|PARTIALLY_VERIFIED|NOT_VERIFIABLE) \\|',report,re.M)\nassert len(rows)==21\nold_counts={'verified':sum(s.startswith('VERIFIED') for _,s in rows),'partially_verified':sum(s=='PARTIALLY_VERIFIED' for _,s in rows),'not_verifiable':sum(s=='NOT_VERIFIABLE' for _,s in rows)}\nassert old_counts=={'verified':17,'partially_verified':3,'not_verifiable':1}\nnew={int(k):v for k,v in rows}; new.update({3:'PARTIALLY_VERIFIED',6:'VERIFIED',10:'PARTIALLY_VERIFIED',21:'PARTIALLY_VERIFIED'})\ncounts={'verified':sum(s.startswith('VERIFIED') for s in new.values()),'partially_verified':sum(s=='PARTIALLY_VERIFIED' for s in new.values()),'not_verifiable':sum(s=='NOT_VERIFIABLE' for s in new.values())}\nassert counts=={'verified':18,'partially_verified':3,'not_verifiable':0}\nprint(json.dumps({'validation':'PASS','yaml_and_json_compatibility':'PASS','nine_decision_authority':'PASS','approved_and_inherited_settings':'PASS','pending_and_execution_guards':'PASS','feature_schema_and_seed_states':'PASS','previous_p3_counts':old_counts,'updated_p3_counts':counts}))\n'@ | & .task-report-env/Scripts/python.exe -B -",
+      "exit_code": 0,
+      "result": "{\"validation\": \"PASS\", \"yaml_and_json_compatibility\": \"PASS\", \"nine_decision_authority\": \"PASS\", \"approved_and_inherited_settings\": \"PASS\", \"pending_and_execution_guards\": \"PASS\", \"feature_schema_and_seed_states\": \"PASS\", \"previous_p3_counts\": {\"verified\": 17, \"partially_verified\": 3, \"not_verifiable\": 1}, \"updated_p3_counts\": {\"verified\": 18, \"partially_verified\": 3, \"not_verifiable\": 0}}",
+      "note": "Inline assertions only; no validation script file or alternative statistical procedures created"
+    },
+    {
+      "name": "Existing helper unit tests",
+      "command": "$env:PYTHONDONTWRITEBYTECODE='1'\n$env:PYTHONPATH=(Resolve-Path '.venv/Lib/site-packages').Path\n& .task-report-env/Scripts/python.exe -B -m unittest improvement.improvement_2.tests.test_shared_helpers -v",
+      "exit_code": 0,
+      "result": "test_cost_target_stays_separate_from_quality (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_cost_target_stays_separate_from_quality) ... ok\r\ntest_exact_schema_and_leakage_rejected (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_exact_schema_and_leakage_rejected) ... ok\r\ntest_holm_bh_mapping_and_validation (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_holm_bh_mapping_and_validation) ... ok\r\ntest_join_requires_selection_and_prevents_multiplication (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_join_requires_selection_and_prevents_multiplication) ... ok\r\ntest_oof_provenance_and_composite_key (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_oof_provenance_and_composite_key) ... ok\r\ntest_operating_point_contract (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_operating_point_contract) ... ok\r\ntest_paired_bootstrap_alignment_pairing_seed_and_ci_explicit (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_paired_bootstrap_alignment_pairing_seed_and_ci_explicit) ... ok\r\ntest_query_identity_domain_and_label_consistency (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_query_identity_domain_and_label_consistency) ... ok\r\ntest_safety_guard (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_safety_guard) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.426s\r\n\r\nOK",
+      "input_safety": "Inspected module uses generated synthetic dictionaries/arrays and pure path checks; synthetic TEST split string is a rejection case, not held-out artifact access"
+    },
+    {
+      "name": "Protected-artifact pre-manifest hash verification",
+      "command": "$paths = @('results/feature_to_error/manifest.json','improvement/improvement_2/scripts/run_phase_a.py','improvement/improvement_2/scripts/analyze_pareto.py','improvement/improvement_2/scripts/run_phase_a_allocation.py','improvement/improvement_2/scripts/run_ct2_4_preparation.py','results/runs/a1_development_20261204T075823Z/manifest.json','results/targeting_analysis/mis_targeting/manifest.json','AGENTS.md','improvement/improvement_2/audit/p4_allocation_analysis/p4_manifest.json','improvement/improvement_2/configs/statistical_config.yaml','results/pareto_analysis/updated_after_p5b/manifest.json','results/pareto_analysis/manifest.json','improvement/improvement_2/configs/query_level_schema.yaml','improvement/improvement_2/scripts/shared_helpers.py','improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md','improvement/improvement_2/reports/p2_preparation_report.md','results/pareto_analysis/updated_after_p5b_null_addendum/manifest.json','improvement/improvement_2/docs/group_approval_record.md','improvement/improvement_2/audit/CT2_Experiment_Protocol.md','improvement/improvement_2/scripts/run.py','results/level_bounds/manifest.json','improvement/improvement_2/audit/p2_statistical_preparation/manifest.json','results/cost_matched_analysis/manifest.json','results/mde_analysis/manifest.json','results/baseline_verification/query_level_table.csv','improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json','improvement/improvement_2/scripts/run_p3_preparation.py','improvement/improvement_2/scripts/analyze_feature_error.py','improvement/improvement_2/tests/test_shared_helpers.py','improvement/improvement_2/scripts/analyze_targeting.py','improvement/improvement_2/scripts/protocol.py')\n$hashes = @{}\nforeach ($path in $paths) { $hashes[$path] = (Get-FileHash -Algorithm SHA256 -LiteralPath $path -ErrorAction Stop).Hash.ToLower() }\n$outputs = @{}\nforeach ($path in @('improvement/improvement_2/configs/statistical_analysis_config.yaml','improvement/improvement_2/reports/p2_p3_finalization_report.md')) { $outputs[$path] = (Get-FileHash -Algorithm SHA256 -LiteralPath $path -ErrorAction Stop).Hash.ToLower() }\n@{protected_hashes=$hashes;output_hashes=$outputs;git_status=@(git status --short --untracked-files=all);head=(git rev-parse HEAD);branch=(git branch --show-current);tracked_changes=@(git diff --name-only);staged_changes=@(git diff --cached --name-only)} | ConvertTo-Json -Depth 4 -Compress",
+      "exit_code": 0,
+      "result": "31/31 protected raw hashes identical; no tracked or staged changes"
+    },
+    {
+      "name": "Whitespace check",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "No evidence that historical executions used the new config",
+    "Historical manifests/config/protocol remain unchanged with historically accurate pending/absence text",
+    "P1 provenance and unexplained historical 13-feature/current 12-feature hard-score equality unresolved",
+    "Primary Gate C endpoint and operational integration remain pending",
+    "All historical research evidence remains exploratory",
+    "Runtime uses existing .task-report-env interpreter with existing .venv site-packages; default py launcher remains unavailable",
+    "New report is ignored by existing gitignore rule; not force-added",
+    "Protected hash verification is targeted, not an inventory of every ignored repository file"
+  ],
+  "restrictions": {
+    "test_artifacts_accessed": false,
+    "models_trained": false,
+    "new_controller_predictions": false,
+    "retrieval_or_reranking": false,
+    "gate_c_executed": false,
+    "legacy_permutation_executed": false,
+    "gate_e_executed": false,
+    "ct2_4_executed": false,
+    "a1_p4_p5_rerun": false,
+    "dependencies_installed": false,
+    "new_environment_created": false,
+    "historical_files_modified": false,
+    "commit_performed": false,
+    "push_performed": false
+  },
+  "manifest_self_hash": null,
+  "manifest_self_hash_note": "Self hash deliberately excluded; compute final raw SHA-256 externally after closing the file",
+  "integrity": {
+    "protected_files": 31,
+    "raw_hashes_after": {
+      "results/feature_to_error/manifest.json": "380a6fe1685e4fb2baefeac147eee09970adb74322c2d809ad26e8e4872ab72e",
+      "improvement/improvement_2/scripts/run_phase_a.py": "355aedaa21156f6475fcc2005ac4c2351ca3f146a92bdd58c50f015630ee543b",
+      "improvement/improvement_2/scripts/analyze_pareto.py": "63d55a30cea827d686b8157c9604d60f27e64da8ae6e8767a2b8b9317151e2fe",
+      "improvement/improvement_2/scripts/run_phase_a_allocation.py": "3fbad74e939e7b6fcab9554bfa28c2ba7915cdffb4165842498014f93e5926d5",
+      "improvement/improvement_2/scripts/run_ct2_4_preparation.py": "c1e88b351e536a0fa57f253df308ba38fd53940aac0a71c768603cc4fa35424d",
+      "results/runs/a1_development_20261204T075823Z/manifest.json": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896",
+      "results/targeting_analysis/mis_targeting/manifest.json": "f0b3e980b4919c982170366078912bc6d1fd0c480b453cbb374f476c47f3d127",
+      "AGENTS.md": "b2fde5cccc6cf7dc1952fe2b2df56b13be9b73181c4eb84f08ea048b66e3eaca",
+      "improvement/improvement_2/audit/p4_allocation_analysis/p4_manifest.json": "12fe859b0a65836648a5580c1f77eadd81415f31254294a2904c80b5554e2bf0",
+      "improvement/improvement_2/configs/statistical_config.yaml": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "results/pareto_analysis/updated_after_p5b/manifest.json": "893c0571cfc279dcf94567604e17e43965f84999d1294b3dbe765a9d5702c5f7",
+      "results/pareto_analysis/manifest.json": "a5a350f4507b136b5b431041467fc48cd5ef7b4b9f0b40730845bc1d7947c49f",
+      "improvement/improvement_2/configs/query_level_schema.yaml": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "improvement/improvement_2/scripts/shared_helpers.py": "3278f42de84030b24f4023b213710894930b22166eabebe2a0f7ac4333a69f89",
+      "improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md": "72d66d1cc5e463eb3a264aae2ba6cc72318b420b48983933e66320d8c09b33df",
+      "improvement/improvement_2/reports/p2_preparation_report.md": "d05edde6a8fed6371a371612cc38ad9614dcd777c3f29787fca285940f1aeb4d",
+      "results/pareto_analysis/updated_after_p5b_null_addendum/manifest.json": "8131749427ac832092ad810c28d37c69961036a84911084a3e0158cb1d1d2e7a",
+      "improvement/improvement_2/docs/group_approval_record.md": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6",
+      "improvement/improvement_2/audit/CT2_Experiment_Protocol.md": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "improvement/improvement_2/scripts/run.py": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "results/level_bounds/manifest.json": "e85b4eda5bf6f6bbc7d4cebf4abbad2c8ec2c3b59ed053e7eb0cf5302b586a4e",
+      "improvement/improvement_2/audit/p2_statistical_preparation/manifest.json": "8809223786d6bbf8d1f033390a4df792b99780d2e8e92ac558183a9ebbb19952",
+      "results/cost_matched_analysis/manifest.json": "8974ba9d78445337751e6e58f06ce358796beab20e73572c2bae3b1680b7b5bb",
+      "results/mde_analysis/manifest.json": "0a36c604fa93b9188b7d80f038ded71b7ea39adb1ef9dde5b942e120cb1b9471",
+      "results/baseline_verification/query_level_table.csv": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "improvement/improvement_2/scripts/run_p3_preparation.py": "0e65a5e74cd3ad6ab89585f54f07e1c117937d2239d6b32aa9017f0c9509e450",
+      "improvement/improvement_2/scripts/analyze_feature_error.py": "c7d000a24ff64b7a13df100dbff1a64f0fdff94cf394e74eca602fd92ff29375",
+      "improvement/improvement_2/tests/test_shared_helpers.py": "4276c1481375c41663226c5baaa7dd5d35a433e24f519758176f7ccf396ff577",
+      "improvement/improvement_2/scripts/analyze_targeting.py": "304e548eb0f2310e54f2fcdd4e7fd8249d62402d2f9d9153807e5bb7083f6171",
+      "improvement/improvement_2/scripts/protocol.py": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183"
+    },
+    "all_unchanged": true
+  },
+  "outputs": {
+    "improvement/improvement_2/configs/statistical_analysis_config.yaml": {
+      "raw_sha256": "386b655906ecada022327fdc03eb676b29ce1f3f8d108d855a20a19c2248c21d"
+    },
+    "improvement/improvement_2/reports/p2_p3_finalization_report.md": {
+      "raw_sha256": "bc54778a52a0f76c0be0a3c4bbab966e8d757f8ee7160f7d72c47f07cb080aee"
+    }
+  },
+  "timestamp_utc": "2026-12-08T08:13:39.714756+00:00"
+}
