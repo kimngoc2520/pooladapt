@@ -1,0 +1,26 @@
+{
+  "archive_sha256": "56efb3d4412b971a91f9a207fd002495ef2f42c8e34a02364ebc288a637ff94b",
+  "cpu_checkpoint": {
+    "stopped_at_committed_rows": 4352,
+    "total_rows": 57638,
+    "cache_path": "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101",
+    "source_metadata_sha256": "d18fa2906807ef8408c925ca0d945298e24047dc34dfb2e86e728b7c635c9bc7",
+    "source_embedding_sha256": "6e2479294d4dd73124bac987a63f688e2080d2344d5e2800969cd1391a62235c",
+    "checkpoint_verified": true,
+    "uncommitted_tail_ignored": true
+  },
+  "preserved_sha256": {
+    "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\document_ids.json": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+    "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\embeddings.npy": "6e2479294d4dd73124bac987a63f688e2080d2344d5e2800969cd1391a62235c",
+    "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\metadata.json": "d18fa2906807ef8408c925ca0d945298e24047dc34dfb2e86e728b7c635c9bc7",
+    "results\\cross_domain\\fiqa_preparation\\manifest.json": "920822136abc31e60aa705eed1997d833410c929004aff40fb3c8bf7cc792336",
+    "results\\cross_domain\\fiqa_preparation\\preparation_report.md": "d59026ca7948373d33a002a9225d4ff5a7b7806c822431b7d1d318c5017d1a46",
+    "results\\cross_domain\\fiqa_transfer\\cpu_stop_receipt.json": "c37f3fd1a1f367755e2de2bf4f6598c08d96629524545f4f6119fa20b95ca266"
+  },
+  "git_status_before": "",
+  "_publication": {
+    "original_sha256": "8bfb2bf4433920f89fea77888478f13abb98367c70380ed77842990f0cea1fcf",
+    "original_local_path": "results/cross_domain/fiqa_preparation_final/preservation_baseline.json",
+    "note": "Shareable copy; workstation path strings redacted. Scientific observations and recorded historical hashes unchanged. See PUBLICATION.md."
+  }
+}

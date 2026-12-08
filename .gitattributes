@@ -1,3 +1,5 @@
 # Preserve raw-file provenance SHA256 across Windows/Linux checkouts.
 results/phase2/evaluation/provenance_amendment.json text eol=lf
 results/phase2/evaluation/reviewed_source_manifest.json text eol=lf
+# FiQA publication hashes identify exact bytes; never rewrite report line endings.
+results/cross_domain/fiqa_task_a_release/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

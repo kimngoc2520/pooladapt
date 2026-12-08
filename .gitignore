@@ -137,3 +137,21 @@ improvement/improvement_2/tests/output/
 # Local secrets
 .env.*
 !.env.example
+
+# FiQA Task A: publish reviewed lightweight evidence only; caches stay local.
+/models/fiqa_pinned/
+!results/cross_domain/
+results/cross_domain/*
+!results/cross_domain/fiqa_task_a_release/
+results/cross_domain/fiqa_task_a_release/*
+!results/cross_domain/fiqa_task_a_release/PUBLICATION.md
+!results/cross_domain/fiqa_task_a_release/task_a_completion_report.md
+!results/cross_domain/fiqa_task_a_release/manifest.json
+!results/cross_domain/fiqa_task_a_release/preservation_baseline.json
+!results/cross_domain/fiqa_task_a_release/model_lock.json
+!results/cross_domain/fiqa_task_a_release/cache_export_manifest.json
+!results/cross_domain/fiqa_task_a_release/artifact_manifest.json
+!results/cross_domain/fiqa_task_a_release/kaggle/
+results/cross_domain/fiqa_task_a_release/kaggle/*
+!results/cross_domain/fiqa_task_a_release/kaggle/preparation_report.md
+!results/cross_domain/fiqa_task_a_release/kaggle/manifest.json

@@ -1,0 +1,197 @@
+{
+  "status": "COMPLETE",
+  "scope": "Task A corpus preparation and cache finalization only",
+  "verified_at_utc": "2026-12-08T16:58:02.727908+00:00",
+  "branch": "mth/cross_domain_preparation",
+  "head": "328af17da33956eac396cbdbd9bb2cc07e660b8f",
+  "archive": "results\\cross_domain\\fiqa_cache_complete.zip",
+  "archive_sha256": "56efb3d4412b971a91f9a207fd002495ef2f42c8e34a02364ebc288a637ff94b",
+  "archive_hash_match": true,
+  "import_command": ".task-report-env/Scripts/python.exe -B improvement/improvement_2/cross_domain/scripts/fiqa_kaggle.py import --archive results/cross_domain/fiqa_cache_complete.zip",
+  "validation_command": [
+    "<REPOSITORY>\\.task-report-env\\Scripts\\python.exe",
+    "-B",
+    "improvement/improvement_2/cross_domain/scripts/fiqa_kaggle.py",
+    "validate",
+    "--cache",
+    "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e"
+  ],
+  "corpus": {
+    "path": "data/fiqa/corpus.jsonl",
+    "sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+    "documents": 57638,
+    "document_order_sha256": "6d2a7de6cb3b936b8a41569ac5cef969d227b76b6bba0e725e6075a808ab967f",
+    "blank_lines": 0,
+    "empty_text_count": 38,
+    "empty_text_id_examples": [
+      "7915",
+      "12229",
+      "14135",
+      "33445",
+      "40982",
+      "54960",
+      "66248",
+      "115636",
+      "117276",
+      "126502"
+    ],
+    "optional_fields": [
+      "metadata",
+      "title"
+    ],
+    "standard_count_matches": true,
+    "validation": "VALID_WITH_WARNINGS",
+    "provenance": "Existing local BEIR-format corpus; original source revision/download history not established"
+  },
+  "cache_path": "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e",
+  "cache_metadata": {
+    "contract": {
+      "dataset": "fiqa",
+      "corpus_sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+      "document_order_sha256": "6d2a7de6cb3b936b8a41569ac5cef969d227b76b6bba0e725e6075a808ab967f",
+      "model": {
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "local_snapshot": "<LOCAL_HF_HUB>\\models--sentence-transformers--all-MiniLM-L6-v2\\snapshots\\1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "local_snapshot_directory_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "files": {
+          "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+          "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+          "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+          "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+          "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+          "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+          "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+          "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+        },
+        "revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here"
+      },
+      "max_seq_length": 256,
+      "dtype": "float32",
+      "text_construction": "title + single space + text, without stripping",
+      "normalization": "src.retrieval.dense.DenseRetriever._normalize, floor=1e-12",
+      "rows": 57638
+    },
+    "status": "COMPLETE",
+    "completed_rows": 57638,
+    "shape": [
+      57638,
+      384
+    ],
+    "batch_size": 8,
+    "checkpoint_rows": 256,
+    "device": "cpu",
+    "device_history": [
+      "cpu",
+      "cuda"
+    ],
+    "execution_history": [
+      {
+        "device": "cuda",
+        "batch_size": 64,
+        "checkpoint_rows": 256,
+        "start_row": 4352
+      }
+    ],
+    "embedding_sha256": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07",
+    "document_ids_sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+    "file_size_bytes": 88532096
+  },
+  "embedding_bytes": 88532096,
+  "cache_sha256": {
+    "metadata.json": "936f149cec97bce817d6f7e3ad95cbaed4cd815a06c2328278ffbbbc397e2cfd",
+    "document_ids.json": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+    "embeddings.npy": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07",
+    "transfer_provenance.json": "3dcac8ed9de78e4b6a02728e78b584f8131657144f2cd17d7c6b5df9cf1d4ffe"
+  },
+  "all_57638_rows_validated": true,
+  "maximum_absolute_l2_norm_error": 1.1920928955078125e-07,
+  "runner_reuse": {
+    "status": "PASS",
+    "method": "Production cache lookup/verification and hydrate_dense helper sequence, plus complete-cache prepare_embeddings fast path",
+    "production_main_helper_usage_checked": true,
+    "read_only_memory_map": true,
+    "same_embedding_array_reused": true,
+    "same_document_id_order": true,
+    "complete_cache_reuse": "VERIFIED_COMPLETE_CACHE",
+    "encoder_calls": 0,
+    "neural_model_loaded": false,
+    "runner_main_executed": false,
+    "limitation": "Cache initialization verified; no retrieval evaluation or neural inference performed"
+  },
+  "original_cpu_prefix_identical": true,
+  "original_cpu_committed_rows": 4352,
+  "preservation_checks": {
+    "all_baseline_hashes_unchanged": true,
+    "sha256": {
+      "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\document_ids.json": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+      "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\embeddings.npy": "6e2479294d4dd73124bac987a63f688e2080d2344d5e2800969cd1391a62235c",
+      "results\\cross_domain\\fiqa_cache\\dense\\ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517\\491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101\\metadata.json": "d18fa2906807ef8408c925ca0d945298e24047dc34dfb2e86e728b7c635c9bc7",
+      "results\\cross_domain\\fiqa_preparation\\manifest.json": "920822136abc31e60aa705eed1997d833410c929004aff40fb3c8bf7cc792336",
+      "results\\cross_domain\\fiqa_preparation\\preparation_report.md": "d59026ca7948373d33a002a9225d4ff5a7b7806c822431b7d1d318c5017d1a46",
+      "results\\cross_domain\\fiqa_transfer\\cpu_stop_receipt.json": "c37f3fd1a1f367755e2de2bf4f6598c08d96629524545f4f6119fa20b95ca266"
+    }
+  },
+  "kaggle_evidence": {
+    "source": "report/manifest.json inside verified archive",
+    "status": "COMPLETE",
+    "bm25": {
+      "implementation": "src.retrieval.bm25.BM25Retriever / BM25Okapi defaults",
+      "estimated_index_bytes": 793977859,
+      "available_ram_bytes": 30911279104,
+      "serialization": "No persistence API in existing retriever; runtime initialization required",
+      "index_path": null,
+      "tokenizer": "Existing lowercase regex word tokenizer; no extra cleaning",
+      "status": "BUILT_VALIDATED_IN_MEMORY",
+      "initialization_seconds": 5.026784167000187,
+      "runtime_rebuild_required": true,
+      "idf_source": "Full FiQA corpus, original BM25Okapi formulas"
+    },
+    "smoke_status": "PASS",
+    "synthetic_tests": {
+      "run": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    "environment": {
+      "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+      "torch": "2.11.0+cu130",
+      "sentence_transformers": "5.7.0",
+      "numpy": "2.1.3",
+      "device": "cuda",
+      "gpu": "Tesla T4"
+    },
+    "report_sha256": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d"
+  },
+  "code_sha256": {
+    "improvement/improvement_2/cross_domain/scripts/run_cross_domain.py": "4e630f666080041c7e8348e375d98ed1dabee896f4407c5572ec84792ae5cfec",
+    "improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py": "df2248b1bb0e8c73f07cea8cdf913e5e848d7c23f2bef30c8c314e923eb7660a",
+    "improvement/improvement_2/cross_domain/scripts/fiqa_kaggle.py": "e0218e1f0adcd2e9f97aeea581c8b70270a77a9e2b3e535406c7cb3b0f277f51",
+    "improvement/improvement_2/cross_domain/configs/fiqa_preparation.yaml": "862c7e8d534be5bcfa0656b492e86e1aac4c1f0812b20f4799dc159b920be196"
+  },
+  "limitations": [
+    "Full BM25 has no persisted index and requires runtime rebuild on a machine with sufficient RAM, such as Kaggle.",
+    "CS5 remains unauthorized; C1/C2/C3 require genuine frozen SciFact deployment artifacts and separate integration.",
+    "Historical exact linkage between the pinned local model snapshot and earlier SciFact weights is not independently established."
+  ],
+  "restrictions": {
+    "embeddings_regenerated": false,
+    "full_bm25_built_locally": false,
+    "queries_or_qrels_accessed": false,
+    "scifact_test_accessed": false,
+    "cs5_executed": false,
+    "models_trained": false,
+    "historical_reports_modified": false,
+    "improvement_2b_modified": false,
+    "commit_or_push": false
+  },
+  "output_sha256": {
+    "results/cross_domain/fiqa_preparation_final/task_a_completion_report.md": "d4b71afd517b0fd84d0e755eb121012eccdd688dca8cb1c16e0430e4ce80e55a",
+    "results/cross_domain/fiqa_preparation_final/preservation_baseline.json": "8bfb2bf4433920f89fea77888478f13abb98367c70380ed77842990f0cea1fcf"
+  },
+  "git_status_after": "",
+  "_publication": {
+    "original_sha256": "33d31586c2a2ae8037ae3987f355a5c0c55b06e0c16e940f6c81c533d46c0a2c",
+    "original_local_path": "results/cross_domain/fiqa_preparation_final/manifest.json",
+    "note": "Shareable copy; workstation path strings redacted. Scientific observations and recorded historical hashes unchanged. See PUBLICATION.md."
+  }
+}
