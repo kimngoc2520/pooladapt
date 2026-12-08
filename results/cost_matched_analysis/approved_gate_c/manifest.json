@@ -1,0 +1,327 @@
+{
+  "status": "COMPLETE",
+  "evidence_status": "DEVELOPMENT_EXPLORATORY",
+  "timestamp_utc": "2026-12-08T08:39:06.117321+00:00",
+  "endpoint_specification": {
+    "authority": "User task: Approved Configuration Integration and Gate C Execution, 2026-12-08",
+    "configuration_reference": "improvement/improvement_2/configs/statistical_analysis_config.yaml",
+    "primary_configuration": "full",
+    "primary_operating_point": "OP1",
+    "secondary_operating_point": "OP2",
+    "exploratory_configurations": [
+      "query_only",
+      "pool_only"
+    ],
+    "historical_common_target_aggregate": "Reference only; never substituted for the new primary endpoint",
+    "authorization": "Configuration integration and Gate C only; no Gate E, CT2.4, Improvement 2B or TEST access",
+    "config_overlay_scope": "Endpoint roles and execution authorization only; statistical configuration bytes unchanged"
+  },
+  "config_reference": "improvement/improvement_2/configs/statistical_analysis_config.yaml",
+  "configuration_modified": false,
+  "preflight": {
+    "development_counts": {
+      "TRAIN": 647,
+      "VALIDATION": 162
+    },
+    "query_alignment": "Exact ID-set match per configuration/OP, reordered explicitly by canonical ID",
+    "oof_hash_match": "raw_sha256",
+    "ablation_provenance": "Same manifested A1 OOF output; configuration feature groups and all 809 IDs checked",
+    "current_execution": "a1_development_20261204T075823Z"
+  },
+  "inputs": {
+    "AGENTS.md": {
+      "raw_sha256": "b2fde5cccc6cf7dc1952fe2b2df56b13be9b73181c4eb84f08ea048b66e3eaca",
+      "lf_normalized_sha256": "be84a73c4949e3d858da98642e8c699f052b128ae36aa99250816dd277bf9539"
+    },
+    "improvement/improvement_2/audit/CT2_Experiment_Protocol.md": {
+      "raw_sha256": "47e612c0b85fa40adaf1cd94aa6781b3ff215a22de79c203a4e0421726e6b146",
+      "lf_normalized_sha256": "510fc49f271a0ba145bfcdc065e7ef830a742d58b951a8727bb7863b69fd5411"
+    },
+    "improvement/improvement_2/audit/p2_p3_finalization/manifest.json": {
+      "raw_sha256": "0afe4dd9d873af9ef80589d989a1bed330cbc81308a19fab397dd89ada963251",
+      "lf_normalized_sha256": "0afe4dd9d873af9ef80589d989a1bed330cbc81308a19fab397dd89ada963251"
+    },
+    "improvement/improvement_2/audit/p2_statistical_preparation/manifest.json": {
+      "raw_sha256": "8809223786d6bbf8d1f033390a4df792b99780d2e8e92ac558183a9ebbb19952",
+      "lf_normalized_sha256": "448873d0d017d14529c9b006fc6876df5c79b677f3a7c3c6889e843fee8622e3"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/P3_FINAL_REPORT.md": {
+      "raw_sha256": "72d66d1cc5e463eb3a264aae2ba6cc72318b420b48983933e66320d8c09b33df",
+      "lf_normalized_sha256": "9a27d338729c9e74196e37aef89a1530a48fe2962bf2552b6f5cb5664f2ec922"
+    },
+    "improvement/improvement_2/audit/p3_baseline_verification/evidence/p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "lf_normalized_sha256": "86a16197f7990cea7f7e59cf000bd109f0393ad68ece2623f8dd93335ef2e407"
+    },
+    "improvement/improvement_2/audit/p4_allocation_analysis/p4_manifest.json": {
+      "raw_sha256": "12fe859b0a65836648a5580c1f77eadd81415f31254294a2904c80b5554e2bf0",
+      "lf_normalized_sha256": "07143c0a4e5898d4da32612a8416118b35f59a8b80e6be859178c7d8f264fe08"
+    },
+    "improvement/improvement_2/configs/query_level_schema.yaml": {
+      "raw_sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "lf_normalized_sha256": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3"
+    },
+    "improvement/improvement_2/configs/statistical_analysis_config.yaml": {
+      "raw_sha256": "386b655906ecada022327fdc03eb676b29ce1f3f8d108d855a20a19c2248c21d",
+      "lf_normalized_sha256": "386b655906ecada022327fdc03eb676b29ce1f3f8d108d855a20a19c2248c21d"
+    },
+    "improvement/improvement_2/configs/statistical_config.yaml": {
+      "raw_sha256": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "lf_normalized_sha256": "c792af9d6f012bac977f06ec281944b353efb5108a5b9b7e1d79a6aed1611377"
+    },
+    "improvement/improvement_2/docs/group_approval_record.md": {
+      "raw_sha256": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6",
+      "lf_normalized_sha256": "ab32c94079012f43e4618207039feb949c76c7019c330eeb92859b8a0bc155f6"
+    },
+    "improvement/improvement_2/reports/p2_p3_finalization_report.md": {
+      "raw_sha256": "bc54778a52a0f76c0be0a3c4bbab966e8d757f8ee7160f7d72c47f07cb080aee",
+      "lf_normalized_sha256": "bc54778a52a0f76c0be0a3c4bbab966e8d757f8ee7160f7d72c47f07cb080aee"
+    },
+    "improvement/improvement_2/reports/p2_preparation_report.md": {
+      "raw_sha256": "d05edde6a8fed6371a371612cc38ad9614dcd777c3f29787fca285940f1aeb4d",
+      "lf_normalized_sha256": "2897fbe20f888054e55d59dec9d34f31c7622727257bc3b83f73b9c55dd21f9f"
+    },
+    "improvement/improvement_2/scripts/analyze_feature_error.py": {
+      "raw_sha256": "c7d000a24ff64b7a13df100dbff1a64f0fdff94cf394e74eca602fd92ff29375",
+      "lf_normalized_sha256": "ed272592d5869f2817ed32cef3e54ab7c0f0b00a8e79ab8bd07bb95e1723dc3e"
+    },
+    "improvement/improvement_2/scripts/analyze_pareto.py": {
+      "raw_sha256": "63d55a30cea827d686b8157c9604d60f27e64da8ae6e8767a2b8b9317151e2fe",
+      "lf_normalized_sha256": "2e2b683159b4abbd7f9a5e034ccd66dec084f4338d10fb45b0bd203691299f0c"
+    },
+    "improvement/improvement_2/scripts/analyze_targeting.py": {
+      "raw_sha256": "304e548eb0f2310e54f2fcdd4e7fd8249d62402d2f9d9153807e5bb7083f6171",
+      "lf_normalized_sha256": "cc3413ecc0202630015c844a954102102ffe2caa8da236e55ed41568e980870e"
+    },
+    "improvement/improvement_2/scripts/protocol.py": {
+      "raw_sha256": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183",
+      "lf_normalized_sha256": "1aa76bba0fe87926a8ceb8171e6785227b500af600c23699865c7da04797bbe8"
+    },
+    "improvement/improvement_2/scripts/run.py": {
+      "raw_sha256": "2100d5d614b268245535c4eb25044141091ebb94a76e4eeb057cfe5d94e79d86",
+      "lf_normalized_sha256": "1a7f6f1a25cf3c0568f4b773756cc403ad83f76a8ea986fa0fbbd542d384db90"
+    },
+    "improvement/improvement_2/scripts/run_ct2_4_preparation.py": {
+      "raw_sha256": "c1e88b351e536a0fa57f253df308ba38fd53940aac0a71c768603cc4fa35424d",
+      "lf_normalized_sha256": "8e9509a9aadf66663d97482d6564b6706414e33d2a0e1c7ba81b372d18d3bf8c"
+    },
+    "improvement/improvement_2/scripts/run_p3_preparation.py": {
+      "raw_sha256": "0e65a5e74cd3ad6ab89585f54f07e1c117937d2239d6b32aa9017f0c9509e450",
+      "lf_normalized_sha256": "a91542ba389329d97f8ff500df76cbb17910c5c8148aa2358aeeec7550a4e058"
+    },
+    "improvement/improvement_2/scripts/run_phase_a.py": {
+      "raw_sha256": "355aedaa21156f6475fcc2005ac4c2351ca3f146a92bdd58c50f015630ee543b",
+      "lf_normalized_sha256": "87f2aaecc0f290a00e38af7dca12b90e8e39e14bc72aa633b69a44598670ce9e"
+    },
+    "improvement/improvement_2/scripts/run_phase_a_allocation.py": {
+      "raw_sha256": "3fbad74e939e7b6fcab9554bfa28c2ba7915cdffb4165842498014f93e5926d5",
+      "lf_normalized_sha256": "32484cb605d668229f67de2130557bc0993e6cba832ff31318f849fa24598165"
+    },
+    "improvement/improvement_2/scripts/shared_helpers.py": {
+      "raw_sha256": "3278f42de84030b24f4023b213710894930b22166eabebe2a0f7ac4333a69f89",
+      "lf_normalized_sha256": "53dc4e2eea84f8e3dfa4007527d060f1bb08f2948d07c987bcd6dd8de2c8da47"
+    },
+    "improvement/improvement_2/tests/test_shared_helpers.py": {
+      "raw_sha256": "4276c1481375c41663226c5baaa7dd5d35a433e24f519758176f7ccf396ff577",
+      "lf_normalized_sha256": "7c4811cbdb93a0243cc6dd07fe9c7cb8382c8795d4dc84ea0b0db5365795ecae"
+    },
+    "results/allocation_analysis/allocation_error_analysis.md": {
+      "raw_sha256": "f4ee0f246284ef59bd1760b4ee92808460eb00bc0ca8c6daeea56f07af64f2af",
+      "lf_normalized_sha256": "c568b84e35cdb6fad0cb584e2aa5b911c72b439ac76bc79ab48049eb454b0366"
+    },
+    "results/baseline_verification/query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "results/cost_matched_analysis/addendum_null_points.csv": {
+      "raw_sha256": "3bfdb844d4dea09b604f3019390dbf601798a8e8d814ac1d55c057791038f722",
+      "lf_normalized_sha256": "86378673b2a64e0953ccfff1f7a1e2afaa7999646887060f5ed4db0b3974441e"
+    },
+    "results/cost_matched_analysis/gate_c_equivalence_audit.md": {
+      "raw_sha256": "069e19a181193bdc5ca64558130c4dc80b967c887757022cf0268e57014b520e",
+      "lf_normalized_sha256": "64b3b8db3efbe2cde8627e7fcce20a09628591f58aeb062f4fb6d988127a2a50"
+    },
+    "results/cost_matched_analysis/manifest.json": {
+      "raw_sha256": "8974ba9d78445337751e6e58f06ce358796beab20e73572c2bae3b1680b7b5bb",
+      "lf_normalized_sha256": "edf0ff918b8132d9c1e60efd89a4e53875b2bfb5a9aac0726f132c769ad1c5c9"
+    },
+    "results/feature_to_error/manifest.json": {
+      "raw_sha256": "380a6fe1685e4fb2baefeac147eee09970adb74322c2d809ad26e8e4872ab72e",
+      "lf_normalized_sha256": "25c3161a9aa241ccbb0bdce779a2eb65ddfb840891b38242926ea00a48e61723"
+    },
+    "results/feature_to_error/missingness_provenance.md": {
+      "raw_sha256": "8e7603f230c5791c9309354186c9780780d577b4820e966f4e38c7f4f6373ea6",
+      "lf_normalized_sha256": "642d9f42ec6a3ca04ac883b3d0e8b3a3f14bba0353e11103e6eb217cd48bfaa5"
+    },
+    "results/level_bounds/level_rules.md": {
+      "raw_sha256": "4965f2780660b64d36b3bb73a8d8713a987396fda99b3c65945a201f4f695052",
+      "lf_normalized_sha256": "b14afbce6c2289d9cfd74b8da53a9a6870bdbe90a5d82da78b9321578c97b5c9"
+    },
+    "results/level_bounds/manifest.json": {
+      "raw_sha256": "e85b4eda5bf6f6bbc7d4cebf4abbad2c8ec2c3b59ed053e7eb0cf5302b586a4e",
+      "lf_normalized_sha256": "7648c8a8953a76595214bf14fb829410b5b4f4b14cb5c6b44239c13600b2bd8b"
+    },
+    "results/mde_analysis/manifest.json": {
+      "raw_sha256": "0a36c604fa93b9188b7d80f038ded71b7ea39adb1ef9dde5b942e120cb1b9471",
+      "lf_normalized_sha256": "af1d36f1b5a8994a34e8349482e739ad2aed6ecd808f131f9251844289052ac0"
+    },
+    "results/pareto_analysis/manifest.json": {
+      "raw_sha256": "a5a350f4507b136b5b431041467fc48cd5ef7b4b9f0b40730845bc1d7947c49f",
+      "lf_normalized_sha256": "1ad2d2769348ec43cf3dd81c2f55e98452c1839c9a627dbe463a32809800dc56"
+    },
+    "results/pareto_analysis/updated_after_p5b/manifest.json": {
+      "raw_sha256": "893c0571cfc279dcf94567604e17e43965f84999d1294b3dbe765a9d5702c5f7",
+      "lf_normalized_sha256": "29d85058e09dc2686fe276a94387944a7c4752ddb91139a0be1449a2d93f0337"
+    },
+    "results/pareto_analysis/updated_after_p5b_null_addendum/manifest.json": {
+      "raw_sha256": "8131749427ac832092ad810c28d37c69961036a84911084a3e0158cb1d1d2e7a",
+      "lf_normalized_sha256": "108c12424fc145da2dd8dde5c4910d6a6018d075edac35c7ad3aacca235dc949"
+    },
+    "results/runs/a1_development_20261204T075823Z/feature_ablation/oof_predictions.csv": {
+      "raw_sha256": "204b1a7d4140872598e970d3864a80726dcf0bd4417e4deeeea03d7d1c1f57a0",
+      "lf_normalized_sha256": "59a970287dbdee3815d35fb141b877066f7e9763bc9049c2939360565e689aef"
+    },
+    "results/runs/a1_development_20261204T075823Z/manifest.json": {
+      "raw_sha256": "a126e108f32910bbaeb9fc9254ea5d735526c34a7d28e3583d73e12c36266896",
+      "lf_normalized_sha256": "5da4f45a8303125e54e0a6caf3163839bf51cb295df2c927a3075b2a91f7490f"
+    },
+    "results/targeting_analysis/mis_targeting/manifest.json": {
+      "raw_sha256": "f0b3e980b4919c982170366078912bc6d1fd0c480b453cbb374f476c47f3d127",
+      "lf_normalized_sha256": "d216533d36cfe977861a41aefa110e419bfcc3249af381fe02cd3af83ade8a93"
+    },
+    "results/targeting_analysis/mis_targeting/mis_targeting_report.md": {
+      "raw_sha256": "2d84666ff961cdbd28dfced4dc7cc9ddba5946e765ae7b2079a10efa11318f94",
+      "lf_normalized_sha256": "7f3b06d14e149bb7d4feda8d806b5eef0cc1c4da485a8054a4611af9f827b8b8"
+    }
+  },
+  "seeds": {
+    "root": 20261205,
+    "bootstrap": 3203859712,
+    "cv": 998588323,
+    "tiebreak": 2635407826,
+    "permutation": 3015424831
+  },
+  "bootstrap_stream_use": "Same derived bootstrap seed per endpoint; identical query draws across six endpoints",
+  "bootstrap": {
+    "n_resamples": 10000,
+    "confidence_level": 0.95,
+    "method": "percentile",
+    "helper": "shared_helpers.paired_bootstrap",
+    "statistic": "protocol.closed_form_difference on resampled indices; pi and quality means recomputed",
+    "policy_refitting": false
+  },
+  "point_agreement": {
+    "source": "results/cost_matched_analysis/addendum_null_points.csv",
+    "absolute_tolerance": 5e-13,
+    "Full_OP1_OP2": "PASS"
+  },
+  "validation": {
+    "synthetic_unit_tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "alignment": "PASS",
+    "configuration_integrity": "PASS",
+    "full_estimand_resampling": "PASS"
+  },
+  "git_before_execution": {
+    "branch": "mth/imp2_methodology_approval",
+    "head": "99b5e39b3735cd813e8670cdc9457f3dec78050a",
+    "status": [
+      "?? improvement/improvement_2/scripts/run_gate_c_approved.py"
+    ],
+    "tracked_changes": [],
+    "staged_changes": []
+  },
+  "command": [
+    "D:\\NAM 4\\pooladapt\\.task-report-env\\Scripts\\python.exe",
+    "-B",
+    "improvement\\improvement_2\\scripts\\run_gate_c_approved.py",
+    "--execute"
+  ],
+  "environment": {
+    "python": "3.11.15 (main, Mar 20 2026, 00:32:44) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "site_packages": "Existing .venv/Lib/site-packages via PYTHONPATH; no installation"
+  },
+  "script": {
+    "path": "improvement/improvement_2/scripts/run_gate_c_approved.py",
+    "hashes": {
+      "raw_sha256": "86038051a4400514fac5bcf4fa629cc0ec4bd1781f307fca05b1b12529eee2d5",
+      "lf_normalized_sha256": "86038051a4400514fac5bcf4fa629cc0ec4bd1781f307fca05b1b12529eee2d5"
+    }
+  },
+  "input_integrity_after_execution": "All listed raw and LF-normalized hashes unchanged",
+  "outputs": {
+    "results/cost_matched_analysis/approved_gate_c/gate_c_results.csv": {
+      "raw_sha256": "044d43b5bdcb74a265919e8d90a0257412c1c2a6a013dd28c374a288e1c310bd",
+      "lf_normalized_sha256": "044d43b5bdcb74a265919e8d90a0257412c1c2a6a013dd28c374a288e1c310bd"
+    },
+    "results/cost_matched_analysis/approved_gate_c/gate_c_report.md": {
+      "raw_sha256": "4a500297e20357dd1f9901668606be74410e1f78d57adce5f0a69a6a4fffa04f",
+      "lf_normalized_sha256": "4a500297e20357dd1f9901668606be74410e1f78d57adce5f0a69a6a4fffa04f"
+    }
+  },
+  "manifest_self_hashed": false,
+  "exit_code": 0,
+  "limitations": [
+    "Historical P3 provenance gaps retained; no re-audit",
+    "Saved-policy conditional inference, not retraining uncertainty",
+    "Secondary and ablation CIs pointwise exploratory",
+    "Mean K is a cost proxy",
+    "delta_imp, candidate, candidate-specific MDE and Gate E6 unresolved"
+  ],
+  "restrictions": {
+    "test_artifacts_accessed": false,
+    "new_training_or_predictions": false,
+    "retrieval_or_reranking": false,
+    "legacy_permutation": false,
+    "gate_e_ct2_4_improvement_2b": false,
+    "historical_files_modified": false,
+    "commit_or_push": false
+  },
+  "git_after_execution": {
+    "branch": "mth/imp2_methodology_approval",
+    "head": "99b5e39b3735cd813e8670cdc9457f3dec78050a",
+    "status": [
+      "?? improvement/improvement_2/scripts/run_gate_c_approved.py"
+    ],
+    "tracked_changes": [],
+    "staged_changes": []
+  },
+  "session_validation": {
+    "task_entry_git": {
+      "branch": "mth/imp2_methodology_approval",
+      "head": "99b5e39b3735cd813e8670cdc9457f3dec78050a",
+      "status": [],
+      "note": "Captured before creating the dedicated runner"
+    },
+    "external_helper_validation": {
+      "command": "$env:PYTHONDONTWRITEBYTECODE='1'\n$env:PYTHONPATH=(Resolve-Path '.venv/Lib/site-packages').Path\n& .task-report-env/Scripts/python.exe -B -m unittest improvement.improvement_2.tests.test_shared_helpers -v",
+      "exit_code": 0,
+      "test_count": 9,
+      "result": "test_cost_target_stays_separate_from_quality (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_cost_target_stays_separate_from_quality) ... ok\r\ntest_exact_schema_and_leakage_rejected (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_exact_schema_and_leakage_rejected) ... ok\r\ntest_holm_bh_mapping_and_validation (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_holm_bh_mapping_and_validation) ... ok\r\ntest_join_requires_selection_and_prevents_multiplication (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_join_requires_selection_and_prevents_multiplication) ... ok\r\ntest_oof_provenance_and_composite_key (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_oof_provenance_and_composite_key) ... ok\r\ntest_operating_point_contract (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_operating_point_contract) ... ok\r\ntest_paired_bootstrap_alignment_pairing_seed_and_ci_explicit (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_paired_bootstrap_alignment_pairing_seed_and_ci_explicit) ... ok\r\ntest_query_identity_domain_and_label_consistency (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_query_identity_domain_and_label_consistency) ... ok\r\ntest_safety_guard (improvement.improvement_2.tests.test_shared_helpers.SharedHelpersTests.test_safety_guard) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.919s\r\n\r\nOK"
+    },
+    "external_final_validation": {
+      "exit_code": 0,
+      "status": "PASS",
+      "protected_files_unchanged": 41,
+      "checks": [
+        "All task-entry raw-byte hashes unchanged",
+        "Six endpoint rows, roles, n=809, bootstrap=10000 and seed=3203859712",
+        "Counts/proportions/Mean K and complete-estimand arithmetic",
+        "Strict decision boundaries and cost feasibility",
+        "CSV/report hashes match generated manifest",
+        "No tracked/staged changes; git diff --check passed"
+      ],
+      "command_note": "Inline Python via existing .task-report-env interpreter -B; no additional script or audit package created"
+    },
+    "new_artifact_tracking_note": "Result files are ignored by existing results/ rules and were not force-added; dedicated script remains untracked.",
+    "exact_deliverable_git_status": [
+      "?? improvement/improvement_2/scripts/run_gate_c_approved.py",
+      "!! results/cost_matched_analysis/approved_gate_c/gate_c_report.md",
+      "!! results/cost_matched_analysis/approved_gate_c/gate_c_results.csv",
+      "!! results/cost_matched_analysis/approved_gate_c/manifest.json"
+    ]
+  }
+}
