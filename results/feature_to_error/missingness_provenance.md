@@ -1,0 +1,5 @@
+# Feature-to-error provenance and missingness
+
+Technical status: completed exploratory calculation; research acceptance remains group-approval pending. The canonical Development table has 809 unique real-only rows and no missing values in the 12 A1 features or either OP1 primary outcome. `K_pred_op1` provenance: VERIFIED_CURRENT_A1_OWNER_AUTHORIZED_PENDING_GROUP_APPROVAL. `p_hard_oof` provenance is recorded in the canonical/P3 chain as Full pooled OOF hard probability, but its same-model relation to K predictions is not established.
+
+The primary family is exactly 24 comparisons (12 features × Signed_OAE_OP1 and Realized_Gain_OP1), with Holm adjustment. CIs use `paired_bootstrap` (10,000 paired query resamples; seed 3203859712); raw p-values use 10,000 independent outcome permutations (seed 3015424831). Realized_Gain_OP1 is mostly zero because several selected K values produce the same saved nDCG as K=10; tied-rank counts are recorded per result. Associations are descriptive only and make no causal claim.

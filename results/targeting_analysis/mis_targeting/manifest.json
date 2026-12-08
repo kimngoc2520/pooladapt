@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "results\\baseline_verification\\query_level_table.csv": {
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+    },
+    "improvement\\improvement_2\\configs\\query_level_schema.yaml": {
+      "raw_sha256": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+      "lf_normalized_sha256": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3"
+    },
+    "improvement\\improvement_2\\configs\\statistical_config.yaml": {
+      "raw_sha256": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+      "lf_normalized_sha256": "c792af9d6f012bac977f06ec281944b353efb5108a5b9b7e1d79a6aed1611377"
+    },
+    "improvement\\improvement_2\\audit\\p3_baseline_verification\\evidence\\p3_manifest.json": {
+      "raw_sha256": "9686218a1f2af0450efd32e732088559648499a3f775e7221b403d3add2ae315",
+      "lf_normalized_sha256": "86a16197f7990cea7f7e59cf000bd109f0393ad68ece2623f8dd93335ef2e407"
+    }
+  },
+  "canonical_hashes": {
+    "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f"
+  },
+  "canonical_line_endings": "working copy has 810 CRLF sequences; LF-normalized hash matches committed blob",
+  "script": {
+    "raw_sha256": "cc3413ecc0202630015c844a954102102ffe2caa8da236e55ed41568e980870e",
+    "lf_normalized_sha256": "cc3413ecc0202630015c844a954102102ffe2caa8da236e55ed41568e980870e"
+  },
+  "git_head": "1b639dfe065c9c2bb9c44e0568fcd7eb6c3cddde",
+  "git_dirty": true,
+  "pre_existing_worktree_changes": [],
+  "seeds": {
+    "bootstrap": 3203859712,
+    "cv": 998588323,
+    "tiebreak": 2635407826,
+    "permutation": 3015424831
+  },
+  "query_count": 809,
+  "provenance_status": "VERIFIED_CURRENT_A1_OWNER_AUTHORIZED_PENDING_GROUP_APPROVAL",
+  "command": "python -m scripts.analyze_targeting",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-06T09:19:22.442310+00:00",
+  "outputs": {
+    "mis_targeting_report.md": {
+      "raw_sha256": "2d84666ff961cdbd28dfced4dc7cc9ddba5946e765ae7b2079a10efa11318f94",
+      "lf_normalized_sha256": "7f3b06d14e149bb7d4feda8d806b5eef0cc1c4da485a8054a4611af9f827b8b8"
+    },
+    "query_level.csv": {
+      "raw_sha256": "7f0945326d4a2b8af85e580d1b2b16b01a66daaec325ba64ecb8b07194d7acec",
+      "lf_normalized_sha256": "7f0945326d4a2b8af85e580d1b2b16b01a66daaec325ba64ecb8b07194d7acec"
+    },
+    "summary_tables.csv": {
+      "raw_sha256": "a0d5d6c76e4ea0004d148d95e035e16a1d5c3e43f759a8ad8ba0d0da8d4071c3",
+      "lf_normalized_sha256": "a0d5d6c76e4ea0004d148d95e035e16a1d5c3e43f759a8ad8ba0d0da8d4071c3"
+    }
+  },
+  "analysis_status": "PARTIAL"
+}

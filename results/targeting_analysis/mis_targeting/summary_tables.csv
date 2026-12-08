@@ -1,0 +1,24 @@
+section,metric,estimate,ci95_low,ci95_high,flag,note
+AUC,AUC_K_pred_OP1,0.50289604714968,0.47018397435939885,0.5434736832502292,PRIMARY,ordinal score; ties receive 0.5 in AUC
+AUC,AUC_K_pred_OP2,0.5641195000508079,0.48820502040997427,0.6401316196479018,EXPLORATORY,ordinal score; ties receive 0.5 in AUC
+AUC,AUC_p_hard_oof,0.5846966771669546,0.5077659985308135,0.6587711581696608,PRIMARY,ordinal score; ties receive 0.5 in AUC
+High-rate difference,High_OP1,0.008230870846458696,-0.059366754617414245,0.09175912392498456,DESCRIPTIVE,P(High|Hard)-P(High|Easy); High threshold selected after K distribution was seen
+High-rate difference,High_OP2,0.13380245909968497,-0.006128980369466015,0.272059270278339,DESCRIPTIVE,P(High|Hard)-P(High|Easy); High threshold selected after K distribution was seen
+High-rate difference,High30_OP2,0.034244487348846664,-0.09620982977756845,0.16672976637699868,EXPLORATORY,P(High|Hard)-P(High|Easy); High threshold selected after K distribution was seen
+Continuous,Spearman_K_pred_OP1_vs_g,-0.010923730684480142,,,EXPLORATORY_NOT_HOLM,descriptive Spearman
+Continuous,Spearman_K_pred_OP1_vs_realized_gain,-0.40921949817266257,,,EXPLORATORY_NOT_HOLM,descriptive Spearman
+Continuous,Spearman_K_pred_OP2_vs_g,0.03517906393639885,,,EXPLORATORY_NOT_HOLM,descriptive Spearman
+Crosstab,OP1_K10_Easy,705,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP1_K10_Hard,48,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP1_K20_Easy,28,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP1_K20_Hard,4,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP1_K30_Easy,24,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP1_K30_Hard,0,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K10_Easy,407,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K10_Hard,21,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K20_Easy,143,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K20_Hard,15,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K30_Easy,115,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K30_Hard,6,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K50_Easy,92,,,DESCRIPTIVE,K_pred x Oracle-defined label
+Crosstab,OP2_K50_Hard,10,,,DESCRIPTIVE,K_pred x Oracle-defined label

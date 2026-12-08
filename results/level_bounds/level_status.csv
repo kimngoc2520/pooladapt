@@ -1,0 +1,11 @@
+operating_point,level,status,assignment_validation,same_reference_multiset,nonmissing_assigned_ndcg,note
+OP1,A,exploratory_owner_authorized_group_approval_pending,PASS,True,True,A is not an upper bound
+OP1,A*,exploratory_owner_authorized_group_approval_pending,PASS,True,True,A* verified >= all levels
+OP1,B,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
+OP1,C,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
+OP1,D,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
+OP2,A,exploratory_owner_authorized_group_approval_pending,PASS,True,True,A is not an upper bound
+OP2,A*,exploratory_owner_authorized_group_approval_pending,PASS,True,True,A* verified >= all levels
+OP2,B,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
+OP2,C,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
+OP2,D,exploratory_owner_authorized_group_approval_pending,PASS,True,True,
