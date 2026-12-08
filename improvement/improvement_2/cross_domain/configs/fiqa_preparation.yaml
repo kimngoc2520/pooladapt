@@ -1,0 +1,54 @@
+{
+  "version": "fiqa-corpus-preparation-v1",
+  "dataset": "fiqa",
+  "corpus": "data/fiqa/corpus.jsonl",
+  "expected_standard_count": 57638,
+  "cache_root": "results/cross_domain/fiqa_cache",
+  "report_directory": "results/cross_domain/fiqa_preparation",
+  "candidate_pool_size": 100,
+  "budget_grid": [10, 20, 30, 50, 100],
+  "rrf_k": 60,
+  "dense": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "local_snapshot": "C:/Users/PC/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "batch_size": 8,
+    "checkpoint_rows": 256,
+    "dtype": "float32",
+    "normalization": "src.retrieval.dense.DenseRetriever._normalize",
+    "text_construction": "title + single space + text, without stripping",
+    "local_files_only": true
+  },
+  "cross_encoder": {
+    "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "local_snapshot": "C:/Users/PC/.cache/huggingface/hub/models--cross-encoder--ms-marco-MiniLM-L-6-v2/snapshots/233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "document_text": "Unchanged corpus text field, as in existing Phase 2 reranker",
+    "local_files_only": true
+  },
+  "a1_schema": "improvement/improvement_2/configs/query_level_schema.yaml",
+  "candidate_feature_order": ["bm25_rank", "bm25_score", "dense_rank", "dense_score", "rrf_rank", "rrf_score", "local_rrf_margin", "rank_displacement"],
+  "resources": {
+    "torch_threads": 4,
+    "bm25_estimated_bytes_per_unique_token": 160,
+    "memory_reserve_bytes": 268435456,
+    "minimum_embedding_available_bytes": 134217728,
+    "minimum_disk_reserve_bytes": 268435456
+  },
+  "smoke": {
+    "corpus_subset_documents": 128,
+    "synthetic_query": "How can changing interest rates affect savings and bond prices?",
+    "synthetic_query_id": "SYNTH-FIQA-PREP-1",
+    "cross_encoder_pairs": 3
+  },
+  "evaluation_enabled": false,
+  "model_integration": {
+    "adaptive_controller": null,
+    "candidate_scorer": null,
+    "C1_C3_status": "Experimental comparisons, not accepted replacement methods",
+    "oof_predictions_are_deployment_models": false
+  },
+  "zero_shot": {
+    "learned_weights_and_preprocessing_source": "SciFact only",
+    "lambda_and_thresholds_source": "Frozen SciFact only",
+    "fiqa_calibration_or_training": false
+  }
+}
