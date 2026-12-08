@@ -1,5 +1,10 @@
 # FiQA Task A: finish preparation on Kaggle
 
+Task A is now complete. For teammate setup and reuse of the completed embeddings,
+follow [TEAMMATE_HANDOVER.md](TEAMMATE_HANDOVER.md). Its current artifact inventory
+supersedes the CPU-checkpoint transfer below; retain this guide as the original
+GPU preparation procedure. Do not regenerate embeddings for cache reuse.
+
 Local Task A is **PARTIAL**: corpus validation is `VALID_WITH_WARNINGS`
 (57,638 documents; 38 empty text fields preserved), the CPU
 encoder was stopped after **4,352 committed rows**, and the local synthetic

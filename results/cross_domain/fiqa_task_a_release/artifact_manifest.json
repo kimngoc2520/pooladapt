@@ -1,0 +1,241 @@
+{
+  "branch": "mth/cross_domain_preparation",
+  "source_commit": "328af17da33956eac396cbdbd9bb2cc07e660b8f",
+  "original_archive": {
+    "path": "results/cross_domain/fiqa_cache_complete.zip",
+    "expected_sha256": "56efb3d4412b971a91f9a207fd002495ef2f42c8e34a02364ebc288a637ff94b",
+    "currently_present": false,
+    "previously_verified": true,
+    "note": "Current extracted original export verified against all six original file hashes. Original ZIP cannot be rehashed now. New handover ZIP has a separate identity."
+  },
+  "required_non_git_artifacts": [
+    {
+      "path": "results/cross_domain/fiqa_task_a_handover.zip",
+      "absolute_local_path": "D:\\NAM 4\\pooladapt\\results\\cross_domain\\fiqa_task_a_handover.zip",
+      "bytes": 82507739,
+      "sha256": "c50f6593eb1062eb626d3399ea39123838424fccfd2b2fe3a64931eef71dff2f",
+      "purpose": "Complete verified dense cache plus original Kaggle report/manifest; newly packaged from verified contents",
+      "classification": "required unless teammate already has a byte-identical copy"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_models.zip",
+      "absolute_local_path": "D:\\NAM 4\\pooladapt\\results\\cross_domain\\fiqa_transfer\\fiqa_models.zip",
+      "bytes": 167562757,
+      "sha256": "9f53167d69bf9e897ff36d7d8335d9ef75b6a6ce2f4e66ac8b282d787709b174",
+      "purpose": "Both exact pinned local model snapshots, tokenizer/config files and model_lock.json",
+      "classification": "required unless teammate already has a byte-identical copy"
+    },
+    {
+      "path": "data/fiqa/corpus.jsonl",
+      "absolute_local_path": "D:\\NAM 4\\pooladapt\\data\\fiqa\\corpus.jsonl",
+      "bytes": 47949497,
+      "sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+      "purpose": "Original corpus bytes and document ordering; no queries or qrels",
+      "classification": "required unless teammate already has a byte-identical copy"
+    }
+  ],
+  "publication_sources": [
+    {
+      "source": "results/cross_domain/fiqa_preparation_final/task_a_completion_report.md",
+      "original_sha256": "d4b71afd517b0fd84d0e755eb121012eccdd688dca8cb1c16e0430e4ce80e55a",
+      "published": "task_a_completion_report.md",
+      "published_sha256": "d4b71afd517b0fd84d0e755eb121012eccdd688dca8cb1c16e0430e4ce80e55a",
+      "identical_bytes": true
+    },
+    {
+      "source": "results/cross_domain/fiqa_preparation_final/manifest.json",
+      "original_sha256": "33d31586c2a2ae8037ae3987f355a5c0c55b06e0c16e940f6c81c533d46c0a2c",
+      "published": "manifest.json",
+      "published_sha256": "c0a0e601800248fcd0c0a5a7b3414e35159cbee8f12056ca536b65b44d808a31",
+      "identical_bytes": false
+    },
+    {
+      "source": "results/cross_domain/fiqa_preparation_final/preservation_baseline.json",
+      "original_sha256": "8bfb2bf4433920f89fea77888478f13abb98367c70380ed77842990f0cea1fcf",
+      "published": "preservation_baseline.json",
+      "published_sha256": "e2b648377bf54c97644c34f826637f345fe6e47d90da57cc0fdde79a11886018",
+      "identical_bytes": false
+    },
+    {
+      "source": "results/cross_domain/fiqa_transfer/model_lock.json",
+      "original_sha256": "79718055dd07d25f6c3cd9cf1684ea0db8d55242fcf67f1a2360aa51f91d3a08",
+      "published": "model_lock.json",
+      "published_sha256": "746dc61336ea965ccf31ffa47e0dbfddc5e08ab1ad20d349f5c830fdb281c482",
+      "identical_bytes": false
+    },
+    {
+      "source": "results/cross_domain/fiqa_cache_complete/export_manifest.json",
+      "original_sha256": "fbefc148f8fea861190959963918d98c6b8c10574efee6fd222da598c06626d7",
+      "published": "cache_export_manifest.json",
+      "published_sha256": "9810980a8671b35276f5b0c1d64f325f4599a17b74de10d01a093f8331b714a9",
+      "identical_bytes": false
+    },
+    {
+      "source": "results/cross_domain/fiqa_cache_complete/report/preparation_report.md",
+      "original_sha256": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d",
+      "published": "kaggle/preparation_report.md",
+      "published_sha256": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d",
+      "identical_bytes": true
+    },
+    {
+      "source": "results/cross_domain/fiqa_cache_complete/report/manifest.json",
+      "original_sha256": "84877d1f85c59413f88488f625fc2b7825ac04a7ebd8f7aaf4568d7fe2efd9a4",
+      "published": "kaggle/manifest.json",
+      "published_sha256": "b568c693efdfdc6f41baca51863c39d1f063a01bc9dea2f9b171ed244ad45e6d",
+      "identical_bytes": false
+    }
+  ],
+  "excluded_local_task_a_files": [
+    {
+      "path": "results/cross_domain/fiqa_cache/cross_encoder/a173117cf3b99053d83059cfe9a0698e927f707b55364415fc038fe21d8e097c.sqlite3",
+      "bytes": 16384,
+      "sha256": "a0cc8be95341cfd41dbfc4134098698505ab84244e2ce4aa8342741868e812ab"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e/document_ids.json",
+      "bytes": 565630,
+      "sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e/embeddings.npy",
+      "bytes": 88532096,
+      "sha256": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e/metadata.json",
+      "bytes": 2290,
+      "sha256": "936f149cec97bce817d6f7e3ad95cbaed4cd815a06c2328278ffbbbc397e2cfd"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e/transfer_provenance.json",
+      "bytes": 401,
+      "sha256": "3dcac8ed9de78e4b6a02728e78b584f8131657144f2cd17d7c6b5df9cf1d4ffe"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101/document_ids.json",
+      "bytes": 565630,
+      "sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101/embeddings.npy",
+      "bytes": 88532096,
+      "sha256": "6e2479294d4dd73124bac987a63f688e2080d2344d5e2800969cd1391a62235c"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101/metadata.json",
+      "bytes": 1961,
+      "sha256": "d18fa2906807ef8408c925ca0d945298e24047dc34dfb2e86e728b7c635c9bc7"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/cache/document_ids.json",
+      "bytes": 565630,
+      "sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/cache/embeddings.npy",
+      "bytes": 88532096,
+      "sha256": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/cache/metadata.json",
+      "bytes": 2290,
+      "sha256": "936f149cec97bce817d6f7e3ad95cbaed4cd815a06c2328278ffbbbc397e2cfd"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/cache/transfer_provenance.json",
+      "bytes": 394,
+      "sha256": "3c7abb7b0f8a4b97798c4e854f0af44312755eecc0033ff6220246b35ad4c500"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/export_manifest.json",
+      "bytes": 2105,
+      "sha256": "fbefc148f8fea861190959963918d98c6b8c10574efee6fd222da598c06626d7"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/report/manifest.json",
+      "bytes": 12144,
+      "sha256": "84877d1f85c59413f88488f625fc2b7825ac04a7ebd8f7aaf4568d7fe2efd9a4"
+    },
+    {
+      "path": "results/cross_domain/fiqa_cache_complete/report/preparation_report.md",
+      "bytes": 6418,
+      "sha256": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d"
+    },
+    {
+      "path": "results/cross_domain/fiqa_preparation/manifest.json",
+      "bytes": 12651,
+      "sha256": "920822136abc31e60aa705eed1997d833410c929004aff40fb3c8bf7cc792336"
+    },
+    {
+      "path": "results/cross_domain/fiqa_preparation/preparation_report.md",
+      "bytes": 7191,
+      "sha256": "d59026ca7948373d33a002a9225d4ff5a7b7806c822431b7d1d318c5017d1a46"
+    },
+    {
+      "path": "results/cross_domain/fiqa_preparation_final/manifest.json",
+      "bytes": 9883,
+      "sha256": "33d31586c2a2ae8037ae3987f355a5c0c55b06e0c16e940f6c81c533d46c0a2c"
+    },
+    {
+      "path": "results/cross_domain/fiqa_preparation_final/preservation_baseline.json",
+      "bytes": 1916,
+      "sha256": "8bfb2bf4433920f89fea77888478f13abb98367c70380ed77842990f0cea1fcf"
+    },
+    {
+      "path": "results/cross_domain/fiqa_preparation_final/task_a_completion_report.md",
+      "bytes": 2852,
+      "sha256": "d4b71afd517b0fd84d0e755eb121012eccdd688dca8cb1c16e0430e4ce80e55a"
+    },
+    {
+      "path": "results/cross_domain/fiqa_task_a_handover.zip",
+      "bytes": 82507739,
+      "sha256": "c50f6593eb1062eb626d3399ea39123838424fccfd2b2fe3a64931eef71dff2f"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/bundle_manifest.json",
+      "bytes": 762,
+      "sha256": "7dc116a3d280b9be875a2a8c058bbed75a3bd0740d2ab0661a09a9fcdff1f102"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/cpu_stop_receipt.json",
+      "bytes": 524,
+      "sha256": "c37f3fd1a1f367755e2de2bf4f6598c08d96629524545f4f6119fa20b95ca266"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_checkpoint.zip",
+      "bytes": 6746943,
+      "sha256": "789f9c8c58a230e35accbb352716b413a06be58c51a2c23ac61575a3a2874ac7"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_models.zip",
+      "bytes": 167562757,
+      "sha256": "9f53167d69bf9e897ff36d7d8335d9ef75b6a6ce2f4e66ac8b282d787709b174"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_task_a_overlay.zip",
+      "bytes": 36849,
+      "sha256": "26e89645ac91a1dfe0ff5c60426bd14f65ca63a7c9dd501435083434e284f11c"
+    },
+    {
+      "path": "results/cross_domain/fiqa_transfer/model_lock.json",
+      "bytes": 4288,
+      "sha256": "79718055dd07d25f6c3cd9cf1684ea0db8d55242fcf67f1a2360aa51f91d3a08"
+    }
+  ],
+  "other_exclusions": [
+    "data/ (except corpus.jsonl hash inventory; no queries/qrels opened)",
+    "Hugging Face snapshots (file identities in model_lock.json; distributed in fiqa_models.zip)",
+    "virtual environments, temporary files, Python caches",
+    "unrelated notebooks and Improvement 2B worktree"
+  ],
+  "notebook": "No Task A Kaggle notebook found; existing Python entry points and KAGGLE.md provide reproducibility instructions.",
+  "restrictions": {
+    "embeddings_regenerated": false,
+    "bm25_built_locally": false,
+    "benchmark_queries_or_qrels_accessed": false,
+    "scifact_test_accessed": false,
+    "models_trained_or_tuned": false,
+    "cs5_executed": false,
+    "improvement_2b_modified": false
+  }
+}

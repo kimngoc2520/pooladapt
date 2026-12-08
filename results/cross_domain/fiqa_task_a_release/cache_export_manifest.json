@@ -1,0 +1,41 @@
+{
+  "format": "fiqa-task-a-cache-v1",
+  "status": "COMPLETE",
+  "semantic_contract": {
+    "dataset": "fiqa",
+    "corpus_sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+    "document_order_sha256": "6d2a7de6cb3b936b8a41569ac5cef969d227b76b6bba0e725e6075a808ab967f",
+    "model": {
+      "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "local_snapshot_directory_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "files": {
+        "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+        "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+        "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+        "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+        "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+        "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+        "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+      }
+    },
+    "max_seq_length": 256,
+    "dtype": "float32",
+    "text_construction": "title + single space + text, without stripping",
+    "normalization": "src.retrieval.dense.DenseRetriever._normalize, floor=1e-12",
+    "rows": 57638
+  },
+  "files": {
+    "cache/metadata.json": "936f149cec97bce817d6f7e3ad95cbaed4cd815a06c2328278ffbbbc397e2cfd",
+    "cache/document_ids.json": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+    "cache/embeddings.npy": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07",
+    "cache/transfer_provenance.json": "3c7abb7b0f8a4b97798c4e854f0af44312755eecc0033ff6220246b35ad4c500",
+    "report/preparation_report.md": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d",
+    "report/manifest.json": "84877d1f85c59413f88488f625fc2b7825ac04a7ebd8f7aaf4568d7fe2efd9a4"
+  },
+  "_publication": {
+    "original_sha256": "fbefc148f8fea861190959963918d98c6b8c10574efee6fd222da598c06626d7",
+    "original_local_path": "results/cross_domain/fiqa_cache_complete/export_manifest.json",
+    "note": "Shareable copy; workstation path strings redacted. Scientific observations and recorded historical hashes unchanged. See PUBLICATION.md."
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "status": "COMPLETE",
+  "dataset": {
+    "path": "data/fiqa/corpus.jsonl",
+    "sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+    "documents": 57638,
+    "document_order_sha256": "6d2a7de6cb3b936b8a41569ac5cef969d227b76b6bba0e725e6075a808ab967f",
+    "blank_lines": 0,
+    "empty_text_count": 38,
+    "empty_text_id_examples": [
+      "7915",
+      "12229",
+      "14135",
+      "33445",
+      "40982",
+      "54960",
+      "66248",
+      "115636",
+      "117276",
+      "126502"
+    ],
+    "optional_fields": [
+      "metadata",
+      "title"
+    ],
+    "standard_count_matches": true,
+    "validation": "VALID_WITH_WARNINGS",
+    "provenance": "Existing local BEIR-format corpus; original source revision/download history not established"
+  },
+  "bm25": {
+    "implementation": "src.retrieval.bm25.BM25Retriever / BM25Okapi defaults",
+    "estimated_index_bytes": 793977859,
+    "available_ram_bytes": 30911279104,
+    "serialization": "No persistence API in existing retriever; runtime initialization required",
+    "index_path": null,
+    "tokenizer": "Existing lowercase regex word tokenizer; no extra cleaning",
+    "status": "BUILT_VALIDATED_IN_MEMORY",
+    "initialization_seconds": 5.026784167000187,
+    "runtime_rebuild_required": true,
+    "idf_source": "Full FiQA corpus, original BM25Okapi formulas"
+  },
+  "dense": {
+    "contract": {
+      "dataset": "fiqa",
+      "corpus_sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+      "document_order_sha256": "6d2a7de6cb3b936b8a41569ac5cef969d227b76b6bba0e725e6075a808ab967f",
+      "model": {
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "local_snapshot": "<LOCAL_HF_HUB>\\models--sentence-transformers--all-MiniLM-L6-v2\\snapshots\\1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "local_snapshot_directory_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "files": {
+          "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+          "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+          "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+          "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+          "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+          "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+          "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+          "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+        },
+        "revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here"
+      },
+      "max_seq_length": 256,
+      "dtype": "float32",
+      "text_construction": "title + single space + text, without stripping",
+      "normalization": "src.retrieval.dense.DenseRetriever._normalize, floor=1e-12",
+      "rows": 57638
+    },
+    "status": "COMPLETE",
+    "completed_rows": 57638,
+    "shape": [
+      57638,
+      384
+    ],
+    "batch_size": 8,
+    "checkpoint_rows": 256,
+    "device": "cpu",
+    "device_history": [
+      "cpu",
+      "cuda"
+    ],
+    "execution_history": [
+      {
+        "device": "cuda",
+        "batch_size": 64,
+        "checkpoint_rows": 256,
+        "start_row": 4352
+      }
+    ],
+    "embedding_sha256": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07",
+    "document_ids_sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87",
+    "file_size_bytes": 88532096,
+    "cache_path": "results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e",
+    "reuse": "NEW_COMPLETE_CACHE"
+  },
+  "dense_model": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "local_snapshot": "/kaggle/working/fiqa_models/dense/1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "local_snapshot_directory_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "files": {
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23"
+    },
+    "revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here"
+  },
+  "smoke": {
+    "status": "PASS",
+    "query_origin": "Invented preparation query, not queries.jsonl",
+    "corpus_subset_n": 128,
+    "pool_n": 100,
+    "candidate_feature_count": 8,
+    "a1_feature_count": 12,
+    "a1_nonfinite_fields": [],
+    "missing_features": "Preserved as None/NaN; no learned imputation fitted",
+    "idf_scope": "Smoke subset only; future full evaluation requires full-FiQA BM25 index",
+    "dense_dimension": 384,
+    "ce_new_synthetic_pairs": 3,
+    "ce_cache_hits_on_reload": 3,
+    "ce_cache_path": "results/cross_domain/fiqa_cache/cross_encoder/af7483c386b7de8c9b0246feb45080354fbc5a657aace1bf8320e1166e8deb6a.sqlite3",
+    "ce_cache_sha256": "e6a331e3fdef5badf1352082600e3ef0505cf14526f9943f8216fce76ebaf39a",
+    "ce_model": {
+      "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "local_snapshot": "/kaggle/working/fiqa_models/cross_encoder/233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "local_snapshot_directory_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "files": {
+        "model.safetensors": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+        "config.json": "380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc",
+        "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "tokenizer_config.json": "a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here"
+    },
+    "ce_device": "cuda:0",
+    "ce_max_length": 512,
+    "ce_scores": [
+      -2.8436625003814697,
+      -4.683956146240234,
+      -10.983819961547852
+    ],
+    "scorer": "MOCK_INTERFACE_ONLY_EQUAL_SCORES_NOT_TRAINED",
+    "no_benchmark_quality": true
+  },
+  "synthetic_tests": {
+    "run": 5,
+    "failures": 0,
+    "errors": 0
+  },
+  "environment": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "torch": "2.11.0+cu130",
+    "sentence_transformers": "5.7.0",
+    "numpy": "2.1.3",
+    "device": "cuda",
+    "gpu": "Tesla T4"
+  },
+  "resources_before_model_inference": {
+    "available_ram_bytes": 30911279104,
+    "process_rss_bytes": 679706624,
+    "disk_free_bytes": 20511395840
+  },
+  "resources_after": {
+    "available_ram_bytes": 30081183744,
+    "process_rss_bytes": 1743421440,
+    "disk_free_bytes": 20511363072
+  },
+  "git_before": {
+    "branch": "mth/cross_domain_preparation",
+    "head": "99b5e39b3735cd813e8670cdc9457f3dec78050a",
+    "status": [
+      "?? improvement/improvement_2/cross_domain/KAGGLE.md",
+      "?? improvement/improvement_2/cross_domain/configs/fiqa_preparation.yaml",
+      "?? improvement/improvement_2/cross_domain/scripts/fiqa_kaggle.py",
+      "?? improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py",
+      "?? improvement/improvement_2/cross_domain/scripts/run_cross_domain.py",
+      "?? improvement/improvement_2/cross_domain/scripts/test_fiqa_transfer.py"
+    ],
+    "tracked_changes": []
+  },
+  "input_sha256": {
+    "results/cross_domain/fiqa_kaggle_config_b64.json": "2f5670ad3778106715f1071449792b83694431f7bc7c621686a97a650c1c6289",
+    "improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py": "df2248b1bb0e8c73f07cea8cdf913e5e848d7c23f2bef30c8c314e923eb7660a",
+    "improvement/improvement_2/cross_domain/scripts/run_cross_domain.py": "4e630f666080041c7e8348e375d98ed1dabee896f4407c5572ec84792ae5cfec",
+    "src/data/loader.py": "7b8ac7a64febaae0b9715dc82868125426118da1e1f439813aa58b413d6e69ae",
+    "src/retrieval/bm25.py": "cea27d4231d513cd2340e5aea90102ae1b44d85603c9061dcbd79a540dd40116",
+    "src/retrieval/dense.py": "253c84cec8e8556cb404ac602b4b1e94a5994fa2993f8624539f6b35aa0e9ecf",
+    "src/retrieval/rrf.py": "9a0a02a63dc1389118fad655abb93603b1428899004b3228b3d98e0af35e59d7",
+    "src/reranking/cross_encoder.py": "311f3f899c5c84534125b562eff2a7fb4cea79a03cda6d7f1cf602ab59609319",
+    "src/evaluation/phase2_inputs.py": "f243472c6df84edbb69cf7b8e3e60adff0e8341e33ecf3aa919bc76bcd47527e",
+    "src/evaluation/retrieval_metrics.py": "eeeaf0980cebc94fe56bea65cc3e87d057b51cb2ca638ce01787592eabfea0fc",
+    "src/pooladapt/features.py": "d7a214adfaaf1ad428e568c85fbdda993662c7e85160b25fd04b809fb05a2e35",
+    "improvement/improvement_2/configs/query_level_schema.yaml": "12c2a812f20c5e40ea08897e9d5e919671fdd6c83fc19516afa5a912e6dca3a3",
+    "improvement/improvement_2/scripts/shared_helpers.py": "53dc4e2eea84f8e3dfa4007527d060f1bb08f2948d07c987bcd6dd8de2c8da47",
+    "data/fiqa/corpus.jsonl": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517"
+  },
+  "inputs_unchanged": true,
+  "command": [
+    "/usr/bin/python3",
+    "-B",
+    "improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py",
+    "--config",
+    "/kaggle/working/pooladapt/results/cross_domain/fiqa_kaggle_config_b64.json",
+    "--resume",
+    "--report-dir",
+    "/kaggle/working/pooladapt/results/cross_domain/fiqa_preparation_kaggle_retry64"
+  ],
+  "resume_command": ".task-report-env/Scripts/python.exe -B improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py --resume --report-dir results/cross_domain/fiqa_preparation_resume",
+  "bm25_initialization_command": ".task-report-env/Scripts/python.exe -B improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py --bm25-only --report-dir results/cross_domain/fiqa_bm25_preparation",
+  "limitations": [
+    {
+      "reason": "Frozen SciFact 12-feature deployment controller and trained Improvement 2B scorer remain pending integration"
+    },
+    {
+      "reason": "Historical exact model revision linkage is not established by current local snapshot identity"
+    }
+  ],
+  "restrictions": {
+    "fiqa_queries_or_qrels_accessed": false,
+    "scifact_test_accessed": false,
+    "models_trained_or_tuned": false,
+    "benchmark_evaluation": false,
+    "dataset_modified": false,
+    "historical_artifacts_modified": false,
+    "improvement_2b_modified": false,
+    "dependencies_installed": false,
+    "commit_merge_push": false
+  },
+  "output_sha256": {
+    "results/cross_domain/fiqa_preparation_kaggle_retry64/preparation_report.md": "58f5349c111c9989e104461882f5154a23ce901aa20574224b61e3c61c2d600d"
+  },
+  "manifest_self_hashed": false,
+  "git_after": {
+    "branch": "mth/cross_domain_preparation",
+    "head": "99b5e39b3735cd813e8670cdc9457f3dec78050a",
+    "status": [
+      "?? improvement/improvement_2/cross_domain/KAGGLE.md",
+      "?? improvement/improvement_2/cross_domain/configs/fiqa_preparation.yaml",
+      "?? improvement/improvement_2/cross_domain/scripts/fiqa_kaggle.py",
+      "?? improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py",
+      "?? improvement/improvement_2/cross_domain/scripts/run_cross_domain.py",
+      "?? improvement/improvement_2/cross_domain/scripts/test_fiqa_transfer.py"
+    ],
+    "tracked_changes": []
+  },
+  "_publication": {
+    "original_sha256": "84877d1f85c59413f88488f625fc2b7825ac04a7ebd8f7aaf4568d7fe2efd9a4",
+    "original_local_path": "results/cross_domain/fiqa_cache_complete/report/manifest.json",
+    "note": "Shareable copy; workstation path strings redacted. Scientific observations and recorded historical hashes unchanged. See PUBLICATION.md."
+  }
+}
