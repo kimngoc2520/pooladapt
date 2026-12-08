@@ -1,0 +1,236 @@
+"""Bounded AG2 execution: static/prefix/full and optional distinct retrieval retry.
+
+No hard cancellation, external LLM, API, benchmark data loading or UI is present.
+"""
+from __future__ import annotations
+
+import copy
+import secrets
+import time
+from dataclasses import asdict
+from typing import Any, Callable
+from types import MappingProxyType
+
+from src.retrieval.bm25 import tokenize
+from ..adapters.controller import BudgetController, FixedBudgetController
+from ..adapters.retrieval import Retriever, validate_result
+from ..adapters.reranker import CrossEncoderAdapter, tiered_ranking
+from ..adapters.selector import CandidateSelector, FixedPrefixSelector, LearnedCandidateSelector, validate_selection
+from ..monitoring.trace import MemoryTraceStore, TraceSession
+from .actions import Action, BUDGET_GRID, Phase, RERANK_ACTIONS, TERMINAL
+from .budget import BudgetManager
+from .evidence import EvidenceEvaluator, ObservableEvidenceEvaluator
+from .fallback import EngineError, terminal_for
+from .policy import ApprovedReformulations, DeterministicPolicy
+from .state import AgentResult, AgentState, EngineConfig, EvidenceAssessment, FeatureBundle, QueryContext, digest
+
+
+class AgentEngine:
+    """Dependency-injected state machine with real default fixed-prefix selection."""
+
+    def __init__(self, retriever: Retriever, reranker: CrossEncoderAdapter, *,
+                 config: EngineConfig | None = None, controller: BudgetController | None = None,
+                 selector: CandidateSelector | None = None, evaluator: EvidenceEvaluator | None = None,
+                 reformulations: ApprovedReformulations | None = None, store: MemoryTraceStore | None = None,
+                 clock: Callable[[], float] = time.monotonic, record_kind: str = 'measured',
+                 models: dict[str, Any] | None = None, corpus_sha256: str | None = None) -> None:
+        self.config = config or EngineConfig()
+        self.retriever, self.reranker = retriever, reranker
+        self.controller = controller or FixedBudgetController(self.config.fixed_k)
+        self.selector = selector or FixedPrefixSelector()
+        self.evaluator = evaluator or ObservableEvidenceEvaluator()
+        self.policy = DeterministicPolicy(self.config, reformulations)
+        self.store, self.clock = store or MemoryTraceStore(), clock
+        if record_kind not in {'measured', 'illustrative', 'mock'}:
+            raise ValueError('Invalid trace provenance')
+        components = [retriever, selector, evaluator, getattr(reranker.reranker, '_model', None)]
+        if record_kind == 'measured' and any(getattr(x, 'is_test_double', False) for x in components):
+            raise ValueError('Known test doubles must be labeled mock/illustrative')
+        self.record_kind, self._hmac_key = record_kind, secrets.token_bytes(32)
+        self.corpus_sha = corpus_sha256 or reranker.identity['corpus_sha256']
+        model = lambda name: {'model_id': name, 'revision': None, 'weights_sha256': None,
+                              'identity_status': 'unavailable', 'feature_schema_id': None}
+        self.models = copy.deepcopy(models or {'dense': model('unavailable'), 'cross_encoder': model('unavailable'),
+                                              'budget_controller': None, 'candidate_selector': None, 'generator': None})
+        if models is None:
+            self.models['cross_encoder'].update(model_id=reranker.identity['model_id'], revision=reranker.identity['model_revision'],
+                                                 weights_sha256=reranker.identity['weights_sha256'], identity_status='config_declared')
+            self.models['budget_controller'] = {**model(type(self.controller).__name__), 'identity_status': 'config_declared'}
+            self.models['candidate_selector'] = {**model(type(self.selector).__name__), 'identity_status': 'config_declared'}
+        evidence_settings = asdict(self.evaluator) if type(self.evaluator) is ObservableEvidenceEvaluator else {'version': type(self.evaluator).__name__}
+        self.config_hash = digest({'config': asdict(self.config), 'implementation': 'AG2 uncommitted working tree',
+                                   'selector': type(self.selector).__name__, 'controller': type(self.controller).__name__,
+                                   'evidence': evidence_settings, 'ce_namespace': reranker.namespace_id})
+
+    def run(self, query: str, strategy: str = 'S0') -> AgentResult:
+        """Run without benchmark data or generation; raw input is not traced."""
+        if type(query) is not str or not query.strip() or len(query) > 4096:
+            raise ValueError('Invalid query')
+        if strategy not in ('S0', 'S1', 'S2', 'S3', 'S4'):
+            raise ValueError('Unknown strategy')
+        state = AgentState(QueryContext(secrets.token_hex(16), query, query))
+        budget = BudgetManager(self.config, self.clock)
+        trace = TraceSession(state, budget, self.store, self.record_kind, self._hmac_key,
+                             self.config_hash, self.models, self.corpus_sha, strategy)
+
+        def timed(stage: str, function: Callable[[], Any]) -> Any:
+            start = self.clock()
+            try:
+                budget.check_deadline()
+                result = function()
+                budget.check_deadline()
+                return result
+            finally:
+                state.stage_latencies[stage] = state.stage_latencies.get(stage, 0) + max(0, self.clock() - start)
+
+        def transition(target: Phase, action: Action | None, reason: str, before: dict[str, Any], **kwargs: Any) -> None:
+            if state.phase in TERMINAL:
+                raise RuntimeError('Terminal state is absorbing')
+            previous = state.phase.value
+            state.phase = target
+            trace.emit(previous, action.value if action else None, reason, before, **kwargs)
+
+        def assess() -> None:
+            before = budget.snapshot()
+            stage_before = state.stage_latencies.get('evidence', 0)
+            try:
+                state.evidence = timed('evidence', lambda: self.evaluator.assess(state.context, copy.deepcopy(state.ranking), copy.deepcopy(state.features)))
+                if (state.evidence.status not in ('SUFFICIENT', 'INSUFFICIENT', 'CONFLICTING', 'UNKNOWN')
+                        or not set(state.evidence.document_ids) <= {x['id'] for x in state.pool}):
+                    raise EngineError('INVALID_SELECTION')
+                expected_reason = {'SUFFICIENT': 'EVIDENCE_SUFFICIENT', 'INSUFFICIENT': 'EVIDENCE_INSUFFICIENT',
+                                   'CONFLICTING': 'EVIDENCE_CONFLICTING', 'UNKNOWN': 'EVIDENCE_UNKNOWN'}[state.evidence.status]
+                if state.evidence.reason != expected_reason:
+                    raise EngineError('EVIDENCE_UNKNOWN')
+            except EngineError:
+                raise
+            except Exception as error:
+                raise EngineError('EVIDENCE_UNKNOWN') from error
+            transition(Phase.DECIDING, None, state.evidence.reason, before, phase='internal',
+                       elapsed=state.stage_latencies.get('evidence', 0) - stage_before)
+
+        def retrieve(action: Action, text: str) -> None:
+            before = budget.snapshot()
+            if not text.strip() or digest(text) in state.seen_queries:
+                raise EngineError('NO_RETRIEVAL_PROGRESS')
+            if action == Action.RETRIEVE_AGAIN and tokenize(text) == tokenize(state.context.active_query):
+                raise EngineError('NO_RETRIEVAL_PROGRESS')
+            budget.begin_action(retrieval=True)
+            state.history.append((action.value, 'INITIAL_QUERY' if action == Action.INITIAL_RETRIEVAL else 'RETRIEVAL_REWRITE'))
+            state.context = QueryContext(state.context.request_id, query, text)
+            state.pool, state.ranking, state.scores = [], [], {}
+            state.features, state.evidence = FeatureBundle(), EvidenceAssessment()
+            state.reranked = state.skipped = False
+            transition(Phase.RETRIEVING, action, 'INITIAL_QUERY' if action == Action.INITIAL_RETRIEVAL else 'RETRIEVAL_REWRITE', before, phase='admitted')
+            stage_before = state.stage_latencies.get('retrieval', 0)
+            try:
+                result = timed('retrieval', lambda: self.retriever.retrieve(state.context))
+                validate_result(result, state.context.request_id)
+            except EngineError:
+                raise
+            except Exception as error:
+                raise EngineError('PROVIDER_FAILED') from error
+            pool_key = digest([x['id'] for x in result.pool])
+            if pool_key in state.seen_pools:
+                raise EngineError('NO_RETRIEVAL_PROGRESS')
+            state.seen_queries.add(digest(text))
+            state.seen_pools.add(pool_key)
+            state.pool, state.features = result.pool, result.features
+            state.ranking = tiered_ranking(state.pool, {})
+            transition(Phase.ASSESSING, action, 'SHORT_POOL' if len(state.pool) < 100 else 'INITIAL_QUERY', before,
+                       elapsed=state.stage_latencies.get('retrieval', 0) - stage_before)
+            assess()
+
+        outcome, reason = 'abstained', 'ABSTAIN_NO_SUPPORT'
+        try:
+            if strategy in ('S2', 'S4') and not isinstance(self.selector, LearnedCandidateSelector):
+                raise EngineError('SELECTOR_UNAVAILABLE')
+            retrieve(Action.INITIAL_RETRIEVAL, query)
+            while True:
+                budget.check_deadline()
+                proposal = timed('policy', lambda: self.policy.decide(state, strategy, budget))
+                if proposal.action == Action.RETRIEVE_AGAIN:
+                    if strategy not in ('S3', 'S4') or not self.config.retry_enabled or not proposal.query:
+                        raise EngineError('NO_RETRIEVAL_PROGRESS')
+                    retrieve(proposal.action, proposal.query)
+                    continue
+                before = budget.snapshot()
+                budget.begin_action()
+                state.history.append((proposal.action.value, proposal.reason))
+                if proposal.action in RERANK_ACTIONS:
+                    if proposal.action == Action.FULL_RERANK:
+                        if len(state.pool) != 100:
+                            raise EngineError('SHORT_POOL')
+                        k = 100
+                    else:
+                        try:
+                            k = self.controller.choose(state.context, copy.deepcopy(state.features), budget)
+                        except EngineError:
+                            raise
+                        except Exception as error:
+                            raise EngineError('CONTROLLER_UNAVAILABLE') from error
+                    if type(k) is not int or k not in BUDGET_GRID:
+                        raise EngineError('INVALID_SELECTION')
+                    if len(state.pool) < k:
+                        raise EngineError('SHORT_POOL')
+                    if proposal.action == Action.SELECTIVE_RERANK and not isinstance(self.selector, LearnedCandidateSelector):
+                        raise EngineError('SELECTOR_UNAVAILABLE')
+                    try:
+                        def select_ids() -> list[str]:
+                            protected = tuple(MappingProxyType(copy.deepcopy(row)) for row in state.pool)
+                            return self.selector.select(state.context, protected, copy.deepcopy(state.features), k)
+                        # FULL always uses the entire original pool, independently of candidate selector.
+                        ids = [x['id'] for x in state.pool] if k == 100 else timed('selector', select_ids)
+                        validate_selection(ids, state.pool, k)
+                    except EngineError:
+                        raise
+                    except Exception as error:
+                        raise EngineError('INVALID_SELECTION') from error
+                    transition(Phase.RERANKING, proposal.action, proposal.reason, before, selected=ids, k=k, phase='admitted')
+                    stage_before = state.stage_latencies.get('reranker', 0)
+                    scored = timed('reranker', lambda: self.reranker.score(state.context, ids, state.pool, budget))
+                    state.scores.update(scored)
+                    state.ranking = tiered_ranking(state.pool, state.scores)
+                    state.reranked = True
+                    transition(Phase.ASSESSING, proposal.action, proposal.reason, before, selected=ids, k=k,
+                               elapsed=state.stage_latencies.get('reranker', 0) - stage_before)
+                    assess()
+                elif proposal.action == Action.SKIP_RERANK:
+                    if not self.config.skip_enabled or state.evidence.status != 'SUFFICIENT' or state.skipped:
+                        raise EngineError('ABSTAIN_NO_SUPPORT')
+                    state.skipped = True
+                    transition(Phase.ASSESSING, proposal.action, proposal.reason, before)
+                    assess()
+                elif proposal.action == Action.GENERATE_ANSWER:
+                    if state.evidence.status != 'SUFFICIENT':
+                        raise EngineError('ABSTAIN_NO_SUPPORT')
+                    # AG2 never calls a provider. A supported evidence-only result is explicit.
+                    transition(Phase.GENERATING, proposal.action, proposal.reason, before, phase='admitted')
+                    outcome, reason = 'completed', 'EVIDENCE_SUFFICIENT'
+                    break
+                elif proposal.action == Action.ABSTAIN:
+                    outcome, reason = 'abstained', proposal.reason
+                    break
+                else:
+                    raise EngineError('INVALID_SELECTION')
+        except EngineError as error:
+            import json
+            from ..monitoring.trace import SCHEMA_PATH
+            codes = json.loads(SCHEMA_PATH.read_text())['$defs']['reason']['enum']
+            reason = error.code if error.code in codes else 'PROVIDER_FAILED'
+            if budget.remaining_seconds() == 0:
+                reason = 'DEADLINE_EXCEEDED'
+            outcome = terminal_for(reason)
+        except Exception:
+            reason, outcome = 'RESOURCE_UNAVAILABLE', 'failed'
+        state.reranked_pair_keys = set(budget.unique)
+        state.termination_reason = reason
+        transition({'completed': Phase.COMPLETED, 'abstained': Phase.ABSTAINED, 'failed': Phase.FAILED,
+                    'timed_out': Phase.TIMED_OUT}[outcome], Action.ABSTAIN if outcome != 'completed' else None,
+                   reason, budget.snapshot(), terminal=True, error=outcome in ('failed', 'timed_out'))
+        payload = trace.finish(outcome)
+        if payload['outcome'] == 'failed':
+            outcome, reason = 'failed', payload['termination_reason']
+        return AgentResult('evidence_only' if outcome == 'completed' else outcome, reason,
+                           state.ranking[:self.config.context_top_k] if outcome == 'completed' else [], payload,
+                           usage={**budget.snapshot(), 'cache_hits': budget.cache_hits})

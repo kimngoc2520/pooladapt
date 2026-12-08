@@ -1,0 +1,32 @@
+"""AG1 action and state vocabulary; no external tool dispatch."""
+from enum import Enum
+
+
+class Action(str, Enum):
+    INITIAL_RETRIEVAL = "INITIAL_RETRIEVAL"
+    SKIP_RERANK = "SKIP_RERANK"
+    PREFIX_RERANK = "PREFIX_RERANK"
+    SELECTIVE_RERANK = "SELECTIVE_RERANK"
+    FULL_RERANK = "FULL_RERANK"
+    RETRIEVE_AGAIN = "RETRIEVE_AGAIN"
+    GENERATE_ANSWER = "GENERATE_ANSWER"
+    ABSTAIN = "ABSTAIN"
+
+
+class Phase(str, Enum):
+    NEW = "NEW"
+    RETRIEVING = "RETRIEVING"
+    ASSESSING = "ASSESSING"
+    DECIDING = "DECIDING"
+    RERANKING = "RERANKING"
+    GENERATING = "GENERATING"
+    COMPLETED = "COMPLETED"
+    ABSTAINED = "ABSTAINED"
+    FAILED = "FAILED"
+    TIMED_OUT = "TIMED_OUT"
+
+
+TERMINAL = frozenset((Phase.COMPLETED, Phase.ABSTAINED, Phase.FAILED, Phase.TIMED_OUT))
+RERANK_ACTIONS = frozenset((Action.PREFIX_RERANK, Action.SELECTIVE_RERANK, Action.FULL_RERANK))
+RANKING_RULE = "compatible_ce_tier_then_original_rrf_v1"
+BUDGET_GRID = (10, 20, 30, 50, 100)

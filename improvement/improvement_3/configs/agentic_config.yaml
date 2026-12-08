@@ -1,0 +1,111 @@
+# AG1 design artifact. No runtime loader or runnable policy is implemented.
+design_version: ag1-v1
+implementation_status: DESIGN_ONLY
+source_commit: 328355c1e34f318d0ff0d0c2f0553d6ab6b19913
+strategy:
+  initial: S0
+  budget_mode: fixed
+  fixed_k: 20
+  budget_grid: [10, 20, 30, 50, 100]
+  selector: fixed_rrf_prefix
+  adaptive_controller_enabled: false
+  adaptive_artifact: null
+  learned_selector_enabled: false
+  learned_artifact: null
+  unavailable_model_behavior: reject_capability
+  fallback: abstain
+retrieval:
+  sparse_top_n: 100
+  dense_top_n: 100
+  pool_n: 100
+  rrf_k: 60
+  context_top_k: 10
+  short_pool_behavior: degraded_no_full_n_features
+  retry_enabled: false
+  rewrite_provider: null
+  replace_pool_on_retry: true
+  require_distinct_plan_and_progress: true
+ranking:
+  rule_id: compatible_ce_tier_then_original_rrf_v1
+  ce_ties: [rrf_rank, document_id]
+  combine_score_magnitudes: false
+limits:
+  status: PROPOSED_ENGINEERING_EXAMPLES_NOT_TUNED
+  logical_ce_pairs: 100
+  ce_attempt_pairs: 100
+  retrieval_iterations_including_initial: 2
+  policy_actions: 12
+  request_duration_ms_including_queue: 30000
+  llm_calls: 2
+  llm_token_reservation: 4096
+  max_query_characters: 4096
+  max_concurrent_requests: 1
+  max_queued_requests: 4
+  permit_client_cap_increase: false
+  require_atomic_reservations: true
+  require_deadline_capable_worker: true
+  unmetered_internal_retries: false
+evidence:
+  initial_assessor: provisional_observable_rules
+  rule_version: null
+  thresholds: null
+  thresholds_status: UNAPPROVED_NOT_EVALUATED
+  agreement_is_correctness_probability: false
+  inference_qrels_or_oracles: false
+  skip_rerank_enabled: false
+  answer_requires_status: SUFFICIENT
+  unknown_behavior: retry_if_enabled_and_admitted_else_abstain
+generation:
+  provider: null
+  model_id: null
+  model_revision: null
+  prompt_version: null
+  credential_source: external_secret_resolver
+  validate_citation_ids_and_spans: true
+  unsupported_citation_behavior: abstain
+  prices: null
+  unknown_usage_is_zero: false
+resources:
+  # Machine-local overrides are required; placeholders are not resolved in AG1.
+  shared_artifacts_root_example: 'D:/NAM 4/pooladapt'
+  corpus_path: '${POOLADAPT_CORPUS_PATH}'
+  dense_cache_directory: '${POOLADAPT_DENSE_CACHE_DIRECTORY}'
+  dense_snapshot_directory: '${POOLADAPT_DENSE_SNAPSHOT_DIRECTORY}'
+  ce_snapshot_directory: '${POOLADAPT_CE_SNAPSHOT_DIRECTORY}'
+  corpus_sha256: ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517
+  dense_model_id: sentence-transformers/all-MiniLM-L6-v2
+  dense_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  dense_max_seq_length: 256
+  dense_dimension: 384
+  dense_dtype: float32
+  dense_text_construction: title_plus_single_space_plus_text_without_stripping
+  dense_normalization_floor: 1.0e-12
+  ce_model_id: cross-encoder/ms-marco-MiniLM-L-6-v2
+  ce_revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+  shared_access: read_only
+  dense_open_mode: mmap_r
+  shared_sqlite_access: uri_mode_ro_only
+  shared_cache_miss_behavior: request_owned_overlay_only
+  writes_to_shared_paths: false
+  automatic_embedding_generation: false
+  automatic_bm25_build: false
+  automatic_model_download: false
+  local_override_file: '${POOLADAPT_LOCAL_RESOURCE_CONFIG}'
+  local_override_must_be_outside_tracked_files: true
+  owned_runtime_directory: '${POOLADAPT_OWNED_RUNTIME_DIRECTORY}'
+observability:
+  trace_schema: ../schemas/execution_trace.schema.json
+  proposed_store: sqlite_or_jsonl_not_selected
+  metric_statuses: [measured, illustrative, mock, unavailable]
+  raw_query_document_prompt_answer_logging: false
+  id_encoding: hmac_sha256
+  hmac_key_source: external_secret_resolver
+  retention_days_proposed: 7
+  credentials_or_environment_dump_logging: false
+  trace_write_failure: explicit_503_no_durability_claim
+evaluation:
+  cs4_enabled: false
+  cs5_enabled: false
+  held_out_data_access: false
+  pilot_executed: false
+  threshold_tuning_executed: false

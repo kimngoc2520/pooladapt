@@ -155,3 +155,26 @@ results/cross_domain/fiqa_task_a_release/*
 results/cross_domain/fiqa_task_a_release/kaggle/*
 !results/cross_domain/fiqa_task_a_release/kaggle/preparation_report.md
 !results/cross_domain/fiqa_task_a_release/kaggle/manifest.json
+
+# Improvement 3 AG1/AG2: publish only reviewed lightweight evidence.
+!results/improvement_3/
+results/improvement_3/*
+!results/improvement_3/ag1/
+results/improvement_3/ag1/*
+!results/improvement_3/ag1/ag1_report.md
+!results/improvement_3/ag1/manifest.json
+!results/improvement_3/ag2/
+results/improvement_3/ag2/*
+!results/improvement_3/ag2/ag2_report.md
+!results/improvement_3/ag2/baseline.json
+!results/improvement_3/ag2/manifest.json
+!results/improvement_3/ag2/model_smoke.json
+!results/improvement_3/ag2/model_smoke_final.json
+!results/improvement_3/ag2/model_smoke_final_trace.json
+!results/improvement_3/ag2/real_model_synthetic_trace.json
+!results/improvement_3/ag2/synthetic_example_summary.json
+!results/improvement_3/ag2/synthetic_execution_trace.json
+!results/improvement_3/ag2/unit_tests.xml
+!results/improvement_3/ag2/unit_tests_final.xml
+!results/improvement_3/ag2/unit_tests_release.xml
+!results/improvement_3/ag2/unit_tests_verified.xml
