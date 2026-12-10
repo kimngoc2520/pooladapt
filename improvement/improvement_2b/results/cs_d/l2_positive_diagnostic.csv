@@ -1,0 +1,7 @@
+bin_or_window,qrels_positive_count,unique_query_count,ce_promoted_l1_count,l2_promotion_rate,note
+11-20,62,62,34,0.5483870967741935,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
+21-30,21,20,7,0.3333333333333333,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
+31-50,29,27,11,0.3793103448275862,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
+51-100,17,17,1,0.058823529411764705,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
+W50_all,112,106,52,0.4642857142857143,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
+W100_all,129,122,53,0.4108527131782946,Descriptive only over qrels-positive candidates outside Prefix-10; UNJUDGED never treated as negative
