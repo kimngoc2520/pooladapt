@@ -1,0 +1,1439 @@
+{
+  "protocol_version": "CS-D v4",
+  "frozen_protocol_sha256": "9bfa8f7032280fdc54335560529ed24cfc4f6da725748267c6ce016df7c02d97",
+  "rng_addendum_sha256": "e3d51a97346c748e5f84bb89443bc59fe40de787d2da4c376122be6ece1d6960",
+  "owner_approval_date": "2026-12-09",
+  "owner_confirmations": {
+    "addendum_approval": {
+      "file": "cs_d_rng_addendum.md",
+      "sha256": "e3d51a97346c748e5f84bb89443bc59fe40de787d2da4c376122be6ece1d6960",
+      "owner_approval_date": "2026-12-09",
+      "status": "APPROVED_BY_OWNER",
+      "approval_mechanism": "Approval recorded in execution prompt; addendum file intentionally unchanged to preserve verified SHA-256."
+    },
+    "candidate_identifier": {
+      "confirmation": "candidate_id == doc_id",
+      "actual_schema_column": "doc_id",
+      "identifier_reading": "query_id and doc_id are read as strings; no identifier type coercion."
+    },
+    "proc_3": {
+      "status": "RUN",
+      "purpose": "Descriptive paired query bootstrap CI for delta_vs_random against the per-query Random-mean vector.",
+      "p_value": false,
+      "holm_correction": false,
+      "included_in_decision_criterion_1": false,
+      "included_in_any_hypothesis_test_family": false,
+      "additional_columns": [
+        "delta_vs_random_ci95_lower",
+        "delta_vs_random_ci95_upper"
+      ]
+    }
+  },
+  "split_counts": {
+    "ALL": 809,
+    "TRAIN": 647,
+    "VALIDATION": 162
+  },
+  "candidate_counts": {
+    "total_pairs": 80900,
+    "pool_size": 100,
+    "non_terminal_margin_count": 80091,
+    "terminal_missing_margin_count": 809
+  },
+  "feature_contract": [
+    "rrf_rank",
+    "bm25_rank",
+    "dense_rank",
+    "abs_disp",
+    "signed_disp",
+    "rrf_margin"
+  ],
+  "windows": {
+    "W50": [
+      11,
+      50
+    ],
+    "W100": [
+      11,
+      100
+    ]
+  },
+  "rules": {
+    "R1": "+signed_disp",
+    "R2": "-signed_disp",
+    "R3": "abs_disp",
+    "R4": "-rrf_rank"
+  },
+  "budgets": [
+    10,
+    15,
+    20,
+    30
+  ],
+  "rng_stream_count": 168,
+  "rng_spawn_keys_used": [
+    [
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      2
+    ],
+    [
+      1,
+      2,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      1
+    ],
+    [
+      1,
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      1
+    ],
+    [
+      2,
+      1,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      0,
+      3
+    ],
+    [
+      2,
+      1,
+      0,
+      4
+    ],
+    [
+      2,
+      1,
+      0,
+      5
+    ],
+    [
+      2,
+      1,
+      0,
+      6
+    ],
+    [
+      2,
+      1,
+      0,
+      7
+    ],
+    [
+      2,
+      1,
+      0,
+      8
+    ],
+    [
+      2,
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      1,
+      1,
+      1
+    ],
+    [
+      2,
+      1,
+      1,
+      2
+    ],
+    [
+      2,
+      1,
+      1,
+      3
+    ],
+    [
+      2,
+      1,
+      1,
+      4
+    ],
+    [
+      2,
+      1,
+      1,
+      5
+    ],
+    [
+      2,
+      1,
+      1,
+      6
+    ],
+    [
+      2,
+      1,
+      1,
+      7
+    ],
+    [
+      2,
+      1,
+      1,
+      8
+    ],
+    [
+      2,
+      1,
+      2,
+      0
+    ],
+    [
+      2,
+      1,
+      2,
+      1
+    ],
+    [
+      2,
+      1,
+      2,
+      2
+    ],
+    [
+      2,
+      1,
+      2,
+      3
+    ],
+    [
+      2,
+      1,
+      2,
+      4
+    ],
+    [
+      2,
+      1,
+      2,
+      5
+    ],
+    [
+      2,
+      1,
+      2,
+      6
+    ],
+    [
+      2,
+      1,
+      2,
+      7
+    ],
+    [
+      2,
+      1,
+      2,
+      8
+    ],
+    [
+      2,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      2,
+      0,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      2,
+      0,
+      3
+    ],
+    [
+      2,
+      2,
+      0,
+      4
+    ],
+    [
+      2,
+      2,
+      0,
+      5
+    ],
+    [
+      2,
+      2,
+      0,
+      6
+    ],
+    [
+      2,
+      2,
+      0,
+      7
+    ],
+    [
+      2,
+      2,
+      0,
+      8
+    ],
+    [
+      2,
+      2,
+      1,
+      0
+    ],
+    [
+      2,
+      2,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      1,
+      2
+    ],
+    [
+      2,
+      2,
+      1,
+      3
+    ],
+    [
+      2,
+      2,
+      1,
+      4
+    ],
+    [
+      2,
+      2,
+      1,
+      5
+    ],
+    [
+      2,
+      2,
+      1,
+      6
+    ],
+    [
+      2,
+      2,
+      1,
+      7
+    ],
+    [
+      2,
+      2,
+      1,
+      8
+    ],
+    [
+      2,
+      2,
+      2,
+      0
+    ],
+    [
+      2,
+      2,
+      2,
+      1
+    ],
+    [
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      2,
+      2,
+      2,
+      3
+    ],
+    [
+      2,
+      2,
+      2,
+      4
+    ],
+    [
+      2,
+      2,
+      2,
+      5
+    ],
+    [
+      2,
+      2,
+      2,
+      6
+    ],
+    [
+      2,
+      2,
+      2,
+      7
+    ],
+    [
+      2,
+      2,
+      2,
+      8
+    ],
+    [
+      2,
+      3,
+      0,
+      0
+    ],
+    [
+      2,
+      3,
+      0,
+      1
+    ],
+    [
+      2,
+      3,
+      0,
+      2
+    ],
+    [
+      2,
+      3,
+      0,
+      3
+    ],
+    [
+      2,
+      3,
+      0,
+      4
+    ],
+    [
+      2,
+      3,
+      0,
+      5
+    ],
+    [
+      2,
+      3,
+      0,
+      6
+    ],
+    [
+      2,
+      3,
+      0,
+      7
+    ],
+    [
+      2,
+      3,
+      0,
+      8
+    ],
+    [
+      2,
+      3,
+      1,
+      0
+    ],
+    [
+      2,
+      3,
+      1,
+      1
+    ],
+    [
+      2,
+      3,
+      1,
+      2
+    ],
+    [
+      2,
+      3,
+      1,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      4
+    ],
+    [
+      2,
+      3,
+      1,
+      5
+    ],
+    [
+      2,
+      3,
+      1,
+      6
+    ],
+    [
+      2,
+      3,
+      1,
+      7
+    ],
+    [
+      2,
+      3,
+      1,
+      8
+    ],
+    [
+      2,
+      3,
+      2,
+      0
+    ],
+    [
+      2,
+      3,
+      2,
+      1
+    ],
+    [
+      2,
+      3,
+      2,
+      2
+    ],
+    [
+      2,
+      3,
+      2,
+      3
+    ],
+    [
+      2,
+      3,
+      2,
+      4
+    ],
+    [
+      2,
+      3,
+      2,
+      5
+    ],
+    [
+      2,
+      3,
+      2,
+      6
+    ],
+    [
+      2,
+      3,
+      2,
+      7
+    ],
+    [
+      2,
+      3,
+      2,
+      8
+    ],
+    [
+      3,
+      1,
+      0,
+      0
+    ],
+    [
+      3,
+      1,
+      0,
+      1
+    ],
+    [
+      3,
+      1,
+      0,
+      2
+    ],
+    [
+      3,
+      1,
+      0,
+      3
+    ],
+    [
+      3,
+      1,
+      0,
+      4
+    ],
+    [
+      3,
+      1,
+      0,
+      5
+    ],
+    [
+      3,
+      1,
+      0,
+      6
+    ],
+    [
+      3,
+      1,
+      0,
+      7
+    ],
+    [
+      3,
+      1,
+      0,
+      8
+    ],
+    [
+      3,
+      1,
+      1,
+      0
+    ],
+    [
+      3,
+      1,
+      1,
+      1
+    ],
+    [
+      3,
+      1,
+      1,
+      2
+    ],
+    [
+      3,
+      1,
+      1,
+      3
+    ],
+    [
+      3,
+      1,
+      1,
+      4
+    ],
+    [
+      3,
+      1,
+      1,
+      5
+    ],
+    [
+      3,
+      1,
+      1,
+      6
+    ],
+    [
+      3,
+      1,
+      1,
+      7
+    ],
+    [
+      3,
+      1,
+      1,
+      8
+    ],
+    [
+      3,
+      1,
+      2,
+      0
+    ],
+    [
+      3,
+      1,
+      2,
+      1
+    ],
+    [
+      3,
+      1,
+      2,
+      2
+    ],
+    [
+      3,
+      1,
+      2,
+      3
+    ],
+    [
+      3,
+      1,
+      2,
+      4
+    ],
+    [
+      3,
+      1,
+      2,
+      5
+    ],
+    [
+      3,
+      1,
+      2,
+      6
+    ],
+    [
+      3,
+      1,
+      2,
+      7
+    ],
+    [
+      3,
+      1,
+      2,
+      8
+    ],
+    [
+      3,
+      2,
+      0,
+      0
+    ],
+    [
+      3,
+      2,
+      0,
+      1
+    ],
+    [
+      3,
+      2,
+      0,
+      2
+    ],
+    [
+      3,
+      2,
+      0,
+      3
+    ],
+    [
+      3,
+      2,
+      0,
+      4
+    ],
+    [
+      3,
+      2,
+      0,
+      5
+    ],
+    [
+      3,
+      2,
+      0,
+      6
+    ],
+    [
+      3,
+      2,
+      0,
+      7
+    ],
+    [
+      3,
+      2,
+      0,
+      8
+    ],
+    [
+      3,
+      2,
+      1,
+      0
+    ],
+    [
+      3,
+      2,
+      1,
+      1
+    ],
+    [
+      3,
+      2,
+      1,
+      2
+    ],
+    [
+      3,
+      2,
+      1,
+      3
+    ],
+    [
+      3,
+      2,
+      1,
+      4
+    ],
+    [
+      3,
+      2,
+      1,
+      5
+    ],
+    [
+      3,
+      2,
+      1,
+      6
+    ],
+    [
+      3,
+      2,
+      1,
+      7
+    ],
+    [
+      3,
+      2,
+      1,
+      8
+    ],
+    [
+      3,
+      2,
+      2,
+      0
+    ],
+    [
+      3,
+      2,
+      2,
+      1
+    ],
+    [
+      3,
+      2,
+      2,
+      2
+    ],
+    [
+      3,
+      2,
+      2,
+      3
+    ],
+    [
+      3,
+      2,
+      2,
+      4
+    ],
+    [
+      3,
+      2,
+      2,
+      5
+    ],
+    [
+      3,
+      2,
+      2,
+      6
+    ],
+    [
+      3,
+      2,
+      2,
+      7
+    ],
+    [
+      3,
+      2,
+      2,
+      8
+    ],
+    [
+      3,
+      3,
+      0,
+      0
+    ],
+    [
+      3,
+      3,
+      0,
+      1
+    ],
+    [
+      3,
+      3,
+      0,
+      2
+    ],
+    [
+      3,
+      3,
+      0,
+      3
+    ],
+    [
+      3,
+      3,
+      0,
+      4
+    ],
+    [
+      3,
+      3,
+      0,
+      5
+    ],
+    [
+      3,
+      3,
+      0,
+      6
+    ],
+    [
+      3,
+      3,
+      0,
+      7
+    ],
+    [
+      3,
+      3,
+      0,
+      8
+    ],
+    [
+      3,
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      3,
+      1,
+      1
+    ],
+    [
+      3,
+      3,
+      1,
+      2
+    ],
+    [
+      3,
+      3,
+      1,
+      3
+    ],
+    [
+      3,
+      3,
+      1,
+      4
+    ],
+    [
+      3,
+      3,
+      1,
+      5
+    ],
+    [
+      3,
+      3,
+      1,
+      6
+    ],
+    [
+      3,
+      3,
+      1,
+      7
+    ],
+    [
+      3,
+      3,
+      1,
+      8
+    ],
+    [
+      3,
+      3,
+      2,
+      0
+    ],
+    [
+      3,
+      3,
+      2,
+      1
+    ],
+    [
+      3,
+      3,
+      2,
+      2
+    ],
+    [
+      3,
+      3,
+      2,
+      3
+    ],
+    [
+      3,
+      3,
+      2,
+      4
+    ],
+    [
+      3,
+      3,
+      2,
+      5
+    ],
+    [
+      3,
+      3,
+      2,
+      6
+    ],
+    [
+      3,
+      3,
+      2,
+      7
+    ],
+    [
+      3,
+      3,
+      2,
+      8
+    ]
+  ],
+  "holm_families": {
+    "level1_primary_W50": {
+      "size": 3,
+      "features": [
+        "abs_disp",
+        "signed_disp",
+        "rrf_margin"
+      ]
+    },
+    "level2_primary_W50_ALL": {
+      "size": 9,
+      "note": "R1..R3 x T=15,20,30 including DEGENERATE cells"
+    },
+    "level2_exploratory_W100_ALL": {
+      "size": 9,
+      "note": "separate exploratory family"
+    }
+  },
+  "level1_results": [
+    {
+      "feature": "abs_disp",
+      "window": "W50",
+      "eligible_query_count": 633,
+      "eligible_pair_count": 11258,
+      "auc_strat_feature_macro": 0.5478274460116387,
+      "auc_strat_rrf_reference_macro": 0.5908013957648197,
+      "mean_delta_auc": -0.04297394975318108,
+      "ci95_lower": -0.07191737819346625,
+      "ci95_upper": -0.014078377867910365,
+      "raw_p": 0.0034996500349965005,
+      "spawn_key_bootstrap": "(1, 1, 0, 0)",
+      "spawn_key_permutation": "(1, 2, 0, 0)",
+      "holm_p": 0.0034996500349965005,
+      "status": "SIGNIFICANT_NEGATIVE"
+    },
+    {
+      "feature": "signed_disp",
+      "window": "W50",
+      "eligible_query_count": 633,
+      "eligible_pair_count": 11258,
+      "auc_strat_feature_macro": 0.44066212688687834,
+      "auc_strat_rrf_reference_macro": 0.5908013957648197,
+      "mean_delta_auc": -0.1501392688779414,
+      "ci95_lower": -0.17928759197784339,
+      "ci95_upper": -0.1210039325664564,
+      "raw_p": 9.999000099990002e-05,
+      "spawn_key_bootstrap": "(1, 1, 0, 1)",
+      "spawn_key_permutation": "(1, 2, 0, 1)",
+      "holm_p": 0.00029997000299970003,
+      "status": "SIGNIFICANT_NEGATIVE"
+    },
+    {
+      "feature": "rrf_margin",
+      "window": "W50",
+      "eligible_query_count": 804,
+      "eligible_pair_count": 33416,
+      "auc_strat_feature_macro": 0.5170790726937438,
+      "auc_strat_rrf_reference_macro": 0.5667955950856436,
+      "mean_delta_auc": -0.049716522391899845,
+      "ci95_lower": -0.06659738423317936,
+      "ci95_upper": -0.033344119649264856,
+      "raw_p": 9.999000099990002e-05,
+      "spawn_key_bootstrap": "(1, 1, 0, 2)",
+      "spawn_key_permutation": "(1, 2, 0, 2)",
+      "holm_p": 0.00029997000299970003,
+      "status": "SIGNIFICANT_NEGATIVE"
+    }
+  ],
+  "level2_w50_all_results": [
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R1",
+      "budget_T": 15,
+      "mean_ndcg10": 0.7072301236092562,
+      "mean_recall10": 0.8262463947259993,
+      "mean_reranked_pairs": 15,
+      "fallback_count": 381,
+      "overall_fallback_rate": 0.09419035846724351,
+      "mean_query_fallback_rate": 0.09419035846724351,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.004910630321998738,
+      "ci95_lower": -0.011493527110811997,
+      "ci95_upper": 0.0010981887497501642,
+      "raw_p": 0.1257874212578742,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.003094365783774012,
+      "delta_vs_random_ci95_lower": -0.001519508616982859,
+      "delta_vs_random_ci95_upper": 0.00794100759477271,
+      "mde_preliminary": 0.008979387338865408,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R1",
+      "budget_T": 20,
+      "mean_ndcg10": 0.7085888446155233,
+      "mean_recall10": 0.830366707869798,
+      "mean_reranked_pairs": 20,
+      "fallback_count": 1259,
+      "overall_fallback_rate": 0.15562422744128554,
+      "mean_query_fallback_rate": 0.15562422744128554,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.003807909258800471,
+      "ci95_lower": -0.0103830556026729,
+      "ci95_upper": 0.00186183424840446,
+      "raw_p": 0.2151784821517848,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.004810738988229188,
+      "delta_vs_random_ci95_lower": -0.0008038327908699164,
+      "delta_vs_random_ci95_upper": 0.010693292656741647,
+      "mde_preliminary": 0.008629267005855597,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R1",
+      "budget_T": 30,
+      "mean_ndcg10": 0.708605086430149,
+      "mean_recall10": 0.8338689740420271,
+      "mean_reranked_pairs": 30,
+      "fallback_count": 4705,
+      "overall_fallback_rate": 0.29079110012360937,
+      "mean_query_fallback_rate": 0.29079110012360937,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.0027259643745562393,
+      "ci95_lower": -0.008061558500741464,
+      "ci95_upper": 0.0016173107419786194,
+      "raw_p": 0.2763723627637236,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.003993316228100589,
+      "delta_vs_random_ci95_lower": -0.0015797643758247838,
+      "delta_vs_random_ci95_upper": 0.009272685592581587,
+      "mde_preliminary": 0.006864893753781771,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R2",
+      "budget_T": 15,
+      "mean_ndcg10": 0.7087482164060963,
+      "mean_recall10": 0.8243922538112898,
+      "mean_reranked_pairs": 15,
+      "fallback_count": 381,
+      "overall_fallback_rate": 0.09419035846724351,
+      "mean_query_fallback_rate": 0.09419035846724351,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.003392537525158653,
+      "ci95_lower": -0.008574338301646105,
+      "ci95_upper": 0.0014038638773824128,
+      "raw_p": 0.18588141185881413,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.004612458580614097,
+      "delta_vs_random_ci95_lower": -0.0007812490841564363,
+      "delta_vs_random_ci95_upper": 0.010517259415991236,
+      "mde_preliminary": 0.007152636071820605,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R2",
+      "budget_T": 20,
+      "mean_ndcg10": 0.7089074146541926,
+      "mean_recall10": 0.8247012772970747,
+      "mean_reranked_pairs": 20,
+      "fallback_count": 1259,
+      "overall_fallback_rate": 0.15562422744128554,
+      "mean_query_fallback_rate": 0.15562422744128554,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.003489339220131246,
+      "ci95_lower": -0.007946593323344148,
+      "ci95_upper": 0.0006692104178112734,
+      "raw_p": 0.11228877112288771,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.005129309026898413,
+      "delta_vs_random_ci95_lower": -0.0007617897531173346,
+      "delta_vs_random_ci95_upper": 0.011237981341346601,
+      "mde_preliminary": 0.00617027993243173,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R2",
+      "budget_T": 30,
+      "mean_ndcg10": 0.7070211737290308,
+      "mean_recall10": 0.8298516687268231,
+      "mean_reranked_pairs": 30,
+      "fallback_count": 4705,
+      "overall_fallback_rate": 0.29079110012360937,
+      "mean_query_fallback_rate": 0.29079110012360937,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.004309877075674172,
+      "ci95_lower": -0.008149630013576777,
+      "ci95_upper": -0.0010061844763791094,
+      "raw_p": 0.013798620137986202,
+      "holm_p": 0.12418758124187582,
+      "delta_vs_random": 0.0024094035269826572,
+      "delta_vs_random_ci95_lower": -0.002158009850658835,
+      "delta_vs_random_ci95_upper": 0.007125401509130958,
+      "mde_preliminary": 0.0050750350034526924,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R3",
+      "budget_T": 15,
+      "mean_ndcg10": 0.7070086923568358,
+      "mean_recall10": 0.8217140502678203,
+      "mean_reranked_pairs": 15,
+      "fallback_count": 381,
+      "overall_fallback_rate": 0.09419035846724351,
+      "mean_query_fallback_rate": 0.09419035846724351,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.005132061574419154,
+      "ci95_lower": -0.010836487896287515,
+      "ci95_upper": 0.0001579402760849736,
+      "raw_p": 0.06319368063193681,
+      "holm_p": 0.5055494450554945,
+      "delta_vs_random": 0.002872934531353594,
+      "delta_vs_random_ci95_lower": -0.002250037777871623,
+      "delta_vs_random_ci95_upper": 0.008430716812617207,
+      "mde_preliminary": 0.0077778265407354675,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R3",
+      "budget_T": 20,
+      "mean_ndcg10": 0.7081304727515118,
+      "mean_recall10": 0.8281005356407087,
+      "mean_reranked_pairs": 20,
+      "fallback_count": 1259,
+      "overall_fallback_rate": 0.15562422744128554,
+      "mean_query_fallback_rate": 0.15562422744128554,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.004266281122812037,
+      "ci95_lower": -0.009202682408973714,
+      "ci95_upper": 0.00016593004827016044,
+      "raw_p": 0.0761923807619238,
+      "holm_p": 0.5333466653334666,
+      "delta_vs_random": 0.0043523671242176225,
+      "delta_vs_random_ci95_lower": -0.0016730194592528172,
+      "delta_vs_random_ci95_upper": 0.010667984745391101,
+      "mde_preliminary": 0.006658061975856727,
+      "decision_status": "REJECTED"
+    },
+    {
+      "split": "ALL",
+      "window": "W50",
+      "rule": "R3",
+      "budget_T": 30,
+      "mean_ndcg10": 0.7090912667899082,
+      "mean_recall10": 0.833971981870622,
+      "mean_reranked_pairs": 30,
+      "fallback_count": 4705,
+      "overall_fallback_rate": 0.29079110012360937,
+      "mean_query_fallback_rate": 0.29079110012360937,
+      "degenerate_flag": false,
+      "delta_vs_fixed_prefix": -0.0022397840147968476,
+      "ci95_lower": -0.005621553903450115,
+      "ci95_upper": 0.0006072057569758664,
+      "raw_p": 0.16058394160583941,
+      "holm_p": 0.6737326267373263,
+      "delta_vs_random": 0.0044794965878599815,
+      "delta_vs_random_ci95_lower": -9.320142888804057e-05,
+      "delta_vs_random_ci95_upper": 0.00913230184281764,
+      "mde_preliminary": 0.00441662880319718,
+      "decision_status": "REJECTED"
+    }
+  ],
+  "decision_criteria_by_cell": {
+    "R1_T15": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R1_T20": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R1_T30": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R2_T15": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R2_T20": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R2_T30": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R3_T15": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R3_T20": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    },
+    "R3_T30": {
+      "c1_non_degenerate_pos_holm_lt_005": false,
+      "c2_pos_vs_random_mean": true,
+      "c3_pos_train_and_validation": false,
+      "c4_ge_mde_preliminary": false,
+      "retained": false,
+      "degenerate": false
+    }
+  },
+  "any_rule_retained": false,
+  "registered_conclusion": "Within SciFact Development, the registered sparse\u2013dense features and candidate-level rules did not identify candidates that outperform Fixed Prefix under the same reranking budget.",
+  "execution_status": "COMPLETED_WITH_DEVIATIONS",
+  "research_acceptance": "Exploratory diagnostic study on SciFact Development; not learned selector validation or external generalization"
+}

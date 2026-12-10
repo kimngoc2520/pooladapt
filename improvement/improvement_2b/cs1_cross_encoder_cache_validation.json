@@ -1,0 +1,52 @@
+{
+  "data_integrity": {
+    "unique_queries": 809,
+    "queries_with_exactly_100_candidates": 809,
+    "unique_pairs": 80900,
+    "expected_pairs": 80900,
+    "all_cache_pairs_match_source": true,
+    "split_counts": {
+      "TRAIN": 64700,
+      "VALIDATION": 16200
+    },
+    "finite_scores": true
+  },
+  "baseline_parity": {
+    "compared_queries": 809,
+    "exact_set_and_order": 809,
+    "same_set_different_order": 0,
+    "different_set": 0,
+    "examples_for_different_set": [],
+    "status": "PASSED"
+  },
+  "numerical_stability": {
+    "sample_seed": 42,
+    "sample_pairs": 1000,
+    "sample_split_counts": {
+      "TRAIN": 500,
+      "VALIDATION": 500
+    },
+    "absolute_tolerance": 0.0001,
+    "same_configuration": {
+      "max_abs_delta": 4.038214683532715e-06,
+      "mean_abs_delta": 4.656948149204254e-07,
+      "pairs_exceeding_absolute_tolerance": 0,
+      "sample_queries_top10_order_changed": 0,
+      "sample_queries_top10_set_changed": 0,
+      "device": "cpu",
+      "batch_size": 32,
+      "dtype": "torch.float32"
+    },
+    "batch_size_sensitivity": {
+      "max_abs_delta": 2.6226043701171875e-06,
+      "mean_abs_delta": 3.6716461181640625e-08,
+      "pairs_exceeding_absolute_tolerance": 0,
+      "sample_queries_top10_order_changed": 0,
+      "sample_queries_top10_set_changed": 0,
+      "device": "cpu",
+      "reference_batch_size": 32,
+      "rerun_batch_size": 16,
+      "dtype": "torch.float32"
+    }
+  }
+}

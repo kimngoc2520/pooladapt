@@ -1,0 +1,172 @@
+{
+  "mode": "postprocess_only",
+  "inputs": {
+    "candidate_features": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\01_candidate_logging\\candidate_features.csv",
+    "ce_scores_cache": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_scores.csv",
+    "canonical_table": "D:\\Seminar KHDL\\pooladapt\\results\\baseline_verification\\query_level_table.csv",
+    "cs1_stage1_metadata": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_metadata.json",
+    "cs1_stage1_validation": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_validation.json",
+    "cs1_stage1_checkpoint_manifest": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_checkpoints\\manifest.json",
+    "train_query_ids": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\splits\\train_query_ids.txt",
+    "validation_query_ids": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\splits\\validation_query_ids.txt",
+    "train_qrels": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\qrels\\train_split.tsv",
+    "validation_qrels": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\qrels\\validation.tsv",
+    "train_reranking_results": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\development_reranking\\train\\reranking_results.json",
+    "validation_reranking_results": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\development_reranking\\validation\\reranking_results.json"
+  },
+  "hashes": {
+    "candidate_features": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\01_candidate_logging\\candidate_features.csv",
+      "expected_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+      "raw_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+      "lf_normalized_sha256": "ad95504553098f5db357606c39bbfcaa2b95ae6063986015bc5d2b8718ef10cc",
+      "match": "raw"
+    },
+    "ce_scores_cache": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_scores.csv",
+      "reference_status": "NO RECORDED REFERENCE HASH",
+      "raw_sha256_observed_not_verified_against_reference": "17537af31c665e7b97f270c1eb2ed73416a5fa7933c38e9aa30d4e103bedbb37",
+      "lf_normalized_sha256_observed_not_verified_against_reference": "283484f13efe716115bba98c686140a51458066f6362a29bb6a82c94327b52f6"
+    },
+    "canonical_table": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\baseline_verification\\query_level_table.csv",
+      "expected_lf_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+      "match": "lf_normalized"
+    },
+    "cs1_stage1_metadata": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_metadata.json",
+      "raw_sha256": "68995635df4330a5814c5699281a198bad0af5989f973bea9cf8933aaaaff0e9",
+      "lf_normalized_sha256": "68995635df4330a5814c5699281a198bad0af5989f973bea9cf8933aaaaff0e9"
+    },
+    "cs1_stage1_validation": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_validation.json",
+      "raw_sha256": "9416c5507c694da9b65d99e64c40d1db4fb89796a9827f20b46753c0f3b0d137",
+      "lf_normalized_sha256": "5b7b60285b19afa1d6ef483886eb49195ebb6f3e55f6c4cce4e1cd1771bfeed7"
+    },
+    "cs1_stage1_checkpoint_manifest": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_checkpoints\\manifest.json",
+      "raw_sha256": "66f037858eadb1f4653876d88e7e331503a7c55f73e8ef9745ed70eb883f427b",
+      "lf_normalized_sha256": "a003a786bd5958037c3f2e6673c579814918f25f1a9403f1c527319660660026"
+    },
+    "train_query_ids": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\splits\\train_query_ids.txt",
+      "raw_sha256": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5",
+      "lf_normalized_sha256": "f1b518b9edd241689bf8de41fec194769c1d3866b7eb03e98e2e9597b8c98bbb"
+    },
+    "validation_query_ids": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\splits\\validation_query_ids.txt",
+      "raw_sha256": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126",
+      "lf_normalized_sha256": "2aead36e98d75630440b2b350e4685425f14194c22d876d90ff9183071b02dc8"
+    },
+    "train_qrels": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\qrels\\train_split.tsv",
+      "raw_sha256": "6e6c26aa9c320c5b4e922b83dc76e728e5dc3b71ce58906d6327d9eed683413e",
+      "lf_normalized_sha256": "569f8377b2a972aea8d14e340ade2318c3d22f0bd4d6e54b7f0012cdaefb5ce0"
+    },
+    "validation_qrels": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\data\\scifact\\qrels\\validation.tsv",
+      "raw_sha256": "24e37902c9fd900049a5014b85372e7de871e511950fc00ac93df7844384f230",
+      "lf_normalized_sha256": "5f1fbe63cba22fdbe917c336ce09bf959c20e459c7f021de99e8258f90b1c578"
+    },
+    "train_reranking_results": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\development_reranking\\train\\reranking_results.json",
+      "raw_sha256": "06d898c0bb0ae329ad392332c5480563663ce5ad15d0325d237c9cf569a8d22d",
+      "lf_normalized_sha256": "06d898c0bb0ae329ad392332c5480563663ce5ad15d0325d237c9cf569a8d22d"
+    },
+    "validation_reranking_results": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\development_reranking\\validation\\reranking_results.json",
+      "raw_sha256": "cbacaa2b8f923b1b2624bdb6554cc8cf13fa7ad6242d7256ce2384dae7d2f701",
+      "lf_normalized_sha256": "cbacaa2b8f923b1b2624bdb6554cc8cf13fa7ad6242d7256ce2384dae7d2f701"
+    }
+  },
+  "candidate_features_hash_match": "raw",
+  "canonical_table_raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+  "canonical_table_lf_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+  "ce_cache_reference_status": "NO RECORDED REFERENCE HASH",
+  "script_sha256": "adad722be7cea6500b9da1377f1f4518ce3cf803dc033c11a3b879ae9f5e8a82",
+  "seeds": {
+    "bootstrap": 42,
+    "random": 42,
+    "dp_verification": 42,
+    "convention_check": 42
+  },
+  "K_grid": [
+    10,
+    20,
+    30,
+    50,
+    100
+  ],
+  "tie_break": "ce_score desc, rrf_rank asc, doc_id asc",
+  "query_order": "sorted by int(query_id)",
+  "head_before": "13b8af728abf85fb9c4bfce9eb72d2cff9d4218b",
+  "pre_existing_worktree_changes": [
+    "?? improvement/improvement_2b/"
+  ],
+  "git_dirty_before": true,
+  "outputs": {
+    "cs1_promotion_summary.csv": "581143bca91f31e43823b675973a7d49396b4beffdfa461c8961cd6dde31ab89",
+    "cs1_promotion_by_query.csv": "54a10b857913dab516e7133313229e6d7268417c02b458ff4ed114302394bbd9",
+    "cs1_teacher_recall.csv": "73ebc130ffa6f503792c534babd3c71bb9947571ffb93516aeeabc867543bc56",
+    "cs1_candidate_characteristics.csv": "00841f4d2ea38558be2f69813865969fc3ede0bbbb45f297a18966c7a3c9d4e5",
+    "cs1_oracle_by_query.csv": "76c031008559d63be5f078b00bcc56a0d3362ccba0772c6421b9d2db71910548",
+    "cs1_preliminary_mde.csv": "4c712839df4a030154d80e996a594a2be4027e623e4856016bb3437cf138ff1b",
+    "cs1_analysis_parity_checks.json": "de52093cbf069e0c32103a9f4088dc5778ceefcc27644d33c4c2b2d65a511776",
+    "cs1_analysis_report.md": "363a6e4397545c42f1777c76241d1fa5162f74ade58eb1b4689ad4cd5956193f",
+    "cs1_analysis.py": "adad722be7cea6500b9da1377f1f4518ce3cf803dc033c11a3b879ae9f5e8a82",
+    "cs1_oracle_headroom.csv": "a64ba04c11d5e3576d72d3520d69262fcb5b925724716a90069d0688f2cef667"
+  },
+  "head_after": "13b8af728abf85fb9c4bfce9eb72d2cff9d4218b",
+  "worktree_changes_after": [
+    "?? improvement/improvement_2b/"
+  ],
+  "git_dirty_after": true,
+  "command": "improvement/improvement_2b/cs1_analysis.py --postprocess-only --backup-dir C:\\Users\\User\\.gemini\\antigravity\\brain\\2a52d5bf-b489-4e93-a384-330e649fc7c1\\scratch\\2b_backup",
+  "in_process_return_code": 0,
+  "external_exit_code_status": "not_observable_from_within_exiting_process",
+  "exit_code_limitation": "This manifest is written by the Python process prior to exiting and records in_process_return_code passed to SystemExit(...); the external OS exit code after process termination is observed only by the caller.",
+  "timestamp_utc": "2026-12-08T14:26:01.323201+00:00",
+  "refactoring_history": {
+    "date": "2026-12-10",
+    "renamed_files": {
+      "cs1_step12_analysis.py": "cs1_analysis.py",
+      "cs1_step12_manifest.json": "cs1_analysis_manifest.json",
+      "cs1_step12_parity_checks.json": "cs1_analysis_parity_checks.json",
+      "cs1_step12_report.md": "cs1_analysis_report.md",
+      "cs1_step1_candidate_characteristics.csv": "cs1_candidate_characteristics.csv",
+      "cs1_step1_promotion_by_query.csv": "cs1_promotion_by_query.csv",
+      "cs1_step1_promotion_summary.csv": "cs1_promotion_summary.csv",
+      "cs1_step1_teacher_recall.csv": "cs1_teacher_recall.csv",
+      "cs1_step2_oracle_by_query.csv": "cs1_oracle_by_query.csv",
+      "cs1_step2_preliminary_mde.csv": "cs1_preliminary_mde.csv"
+    },
+    "pre_refactor_script_sha256": "95a8085e46f405f6c09c7d83b0ac8956dd8feab56f913ad035e0d4f650702c9d",
+    "pre_refactor_report_sha256": "72ee0eac8eb41c49b4e9fe69cb2e9c45e93755ba996255fb5319d5c007e343c2",
+    "pre_refactor_manifest_sha256": "2f16d1d1d0382dd94160e53cefcc39e2d4d76539436d6c229074dcab7c761d0c",
+    "csv_hashes_unchanged": true,
+    "stage_step_cleanup_2026_12_10": {
+      "renamed_files": {
+        "cs1_stage0_selection_recall.py": "cs1_initial_selection_recall.py",
+        "cs1_stage0_selection_recall.csv": "cs1_initial_selection_recall.csv",
+        "cs1_stage05_promotion_check.py": "cs1_intermediate_promotion_check.py",
+        "cs1_stage05_promotion_summary.csv": "cs1_intermediate_promotion_summary.csv",
+        "cs1_stage05_promotion_by_query.csv": "cs1_intermediate_promotion_by_query.csv",
+        "cs1_stage1_build_ce_cache.py": "cs1_build_cross_encoder_cache.py",
+        "cs1_stage1_ce_scores.csv": "cs1_cross_encoder_cache_scores.csv",
+        "cs1_stage1_metadata.json": "cs1_cross_encoder_cache_metadata.json",
+        "cs1_stage1_validation.json": "cs1_cross_encoder_cache_validation.json",
+        "cs1_stage1_checkpoints": "cs1_cross_encoder_cache_checkpoints",
+        "cs1_step2_oracle_headroom.csv": "cs1_oracle_headroom.csv"
+      },
+      "pre_refactor_hashes": {
+        "cs1_analysis.py": "43a7c2e77e4ca4eca0acef7731458af98dfe2a09c62fbaa3835393c5dbe59f9e",
+        "cs1_analysis_report.md": "614b35950e7f3819e1dc82197aa00210f538cac7ac0c62ab8e666d69301b8138",
+        "cs1_analysis_parity_checks.json": "3afce61e30d8fdf389feb48455e22769c74367777a5ce123ba1ec0bfeeb93855",
+        "cs1_analysis_manifest.json": "eae9146e40291275e292a8a2f9097ba09e5df3cb5dbb6b8461e14eee49eeb8c5"
+      },
+      "all_csv_hashes_unchanged": true
+    }
+  }
+}

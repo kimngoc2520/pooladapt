@@ -1,0 +1,171 @@
+{
+  "hashes": {
+    "candidate_features": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\phase2\\01_candidate_logging\\candidate_features.csv",
+      "expected_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+      "raw_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+      "lf_normalized_sha256": "ad95504553098f5db357606c39bbfcaa2b95ae6063986015bc5d2b8718ef10cc",
+      "match": "raw"
+    },
+    "ce_scores_cache": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\improvement\\improvement_2b\\cs1_cross_encoder_cache_scores.csv",
+      "reference_status": "NO RECORDED REFERENCE HASH",
+      "checkpoint_manifest_has_chunk_hashes_or_counts": false,
+      "raw_sha256_observed_not_verified_against_reference": "17537af31c665e7b97f270c1eb2ed73416a5fa7933c38e9aa30d4e103bedbb37",
+      "lf_normalized_sha256_observed_not_verified_against_reference": "283484f13efe716115bba98c686140a51458066f6362a29bb6a82c94327b52f6"
+    },
+    "canonical_table": {
+      "path": "D:\\Seminar KHDL\\pooladapt\\results\\baseline_verification\\query_level_table.csv",
+      "raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+      "lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+      "expected_lf_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+      "pass": true
+    }
+  },
+  "integrity": {
+    "rows": 80900,
+    "unique_queries": 809,
+    "pool_size": 100,
+    "unique_pairs": 80900,
+    "split_row_counts": {
+      "TRAIN": 64700,
+      "VALIDATION": 16200
+    },
+    "train_queries": 647,
+    "validation_queries": 162,
+    "qrel_positive_pairs_all": 919,
+    "qrel_positive_pairs_in_pool": 875,
+    "query_order_convention": "sorted by int(query_id)"
+  },
+  "parity": {
+    "fixed_prefix_10": {
+      "K": 10,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    },
+    "fixed_prefix_20": {
+      "K": 20,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    },
+    "fixed_prefix_30": {
+      "K": 30,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    },
+    "fixed_prefix_50": {
+      "K": 50,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    },
+    "fixed_prefix_100": {
+      "K": 100,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    },
+    "full_rerank": {
+      "K": 100,
+      "same_set_and_order": 809,
+      "same_set_different_order": 0,
+      "different_set": 0,
+      "non_exact_queries": []
+    }
+  },
+  "canonical_ndcg_check": {
+    "per_query_tol": 1e-09,
+    "mean_tol": 1e-06,
+    "by_K": {
+      "10": {
+        "observed_mean": 0.7052675070605492,
+        "expected_mean": 0.705268,
+        "mean_abs_diff": 4.929394508135232e-07,
+        "max_per_query_abs_diff": 0.0,
+        "per_query_pass": true,
+        "mean_pass": true,
+        "failed_queries": []
+      },
+      "20": {
+        "observed_mean": 0.7123967538743238,
+        "expected_mean": 0.712397,
+        "mean_abs_diff": 2.4612567617321446e-07,
+        "max_per_query_abs_diff": 0.0,
+        "per_query_pass": true,
+        "mean_pass": true,
+        "failed_queries": []
+      },
+      "30": {
+        "observed_mean": 0.7113310508047052,
+        "expected_mean": 0.711331,
+        "mean_abs_diff": 5.0804705109541715e-08,
+        "max_per_query_abs_diff": 1.1102230246251565e-16,
+        "per_query_pass": true,
+        "mean_pass": true,
+        "failed_queries": []
+      },
+      "50": {
+        "observed_mean": 0.709589053618579,
+        "expected_mean": 0.709589,
+        "mean_abs_diff": 5.361857902119738e-08,
+        "max_per_query_abs_diff": 2.220446049250313e-16,
+        "per_query_pass": true,
+        "mean_pass": true,
+        "failed_queries": []
+      },
+      "100": {
+        "observed_mean": 0.7063278408413673,
+        "expected_mean": 0.706328,
+        "mean_abs_diff": 1.5915863260662633e-07,
+        "max_per_query_abs_diff": 2.220446049250313e-16,
+        "per_query_pass": true,
+        "mean_pass": true,
+        "failed_queries": []
+      }
+    }
+  },
+  "boundary": {
+    "n_queries": 809,
+    "min_gap": 0.0005581378936767578,
+    "p05_gap": 0.007979488372802738,
+    "q1_gap": 0.06197464466094971,
+    "median_gap": 0.13952302932739258,
+    "q3_gap": 0.2727217674255371,
+    "p95_gap": 0.6408771991729734,
+    "max_gap": 3.9555208683013916,
+    "mean_gap": 0.21733861623794687,
+    "below_1e4": 0,
+    "below_1e4_queries": [],
+    "below_1e3": 4,
+    "below_1e3_queries": [
+      "377",
+      "916",
+      "1036",
+      "1265"
+    ],
+    "top11_exact_tie_queries": 0,
+    "top11_exact_tie_query_ids": []
+  },
+  "dp_bruteforce": {
+    "n3_pools": 200,
+    "n4_pools": 50,
+    "disagreements": 0,
+    "passed": true,
+    "first_5_disagreements": []
+  },
+  "metric_convention_passed": true,
+  "invariants": {
+    "oracle_100_equals_full_max_abs_diff": 2.220446049250313e-16,
+    "oracle_ge_max_full_rrf_min_margin": 0.0,
+    "oracle_non_increasing_max_increase": 0.0,
+    "passed": true
+  }
+}

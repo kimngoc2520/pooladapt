@@ -1,0 +1,8 @@
+{
+  "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "candidate_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+  "candidate_rows": 80900,
+  "chunk_queries": 10,
+  "started_at": "2026-12-08T08:57:48.368276+00:00"
+}

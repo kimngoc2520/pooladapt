@@ -1,0 +1,4 @@
+population,total_queries,no_positive_qrels_at_all,no_positive_in_pool_100,at_least_one_positive_in_pool_100,no_positive_in_rrf_prefix_10,no_positive_in_rrf_prefix_20,no_positive_in_rrf_prefix_30,no_positive_in_rrf_prefix_50
+TRAIN,647,0,29,618,114,77,63,42
+VALIDATION,162,0,6,156,22,9,8,8
+ALL_DEVELOPMENT,809,0,35,774,136,86,71,50
