@@ -1,4 +1,4 @@
-"""Generation seam only. AG2 never calls external LLMs or invents answers."""
+"""Shared provider-independent generation contract; AG3 providers are opt-in."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,16 +10,21 @@ from ..agent.state import QueryContext
 
 @dataclass(frozen=True)
 class GenerationResult:
-    answer: str
+    answer: str | None
     citation_document_ids: tuple[str, ...]
     model_id: str
     input_tokens: int | None
     output_tokens: int | None
+    provider: str | None = None
+    latency_ms: float | None = None
+    status: str = 'answered'
+    error_code: str | None = None
+    dispatched: bool = False
 
 
 class AnswerGenerator(Protocol):
     def generate(self, context: QueryContext, evidence: list[dict[str, Any]], allowance: object) -> GenerationResult:
-        """Future provider-independent implementation, outside AG2."""
+        """Generate from supplied evidence within an explicit remaining allowance."""
 
 
 class UnavailableAnswerGenerator:

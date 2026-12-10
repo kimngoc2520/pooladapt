@@ -47,6 +47,22 @@ class DeterministicPolicy:
             return ActionProposal(Action.PREFIX_RERANK, 'PREFIX_SELECTED')
         if state.evidence.status == 'SUFFICIENT':
             return ActionProposal(Action.GENERATE_ANSWER, 'EVIDENCE_SUFFICIENT')
+        if self.config.incremental_enabled and strategy in ('S3', 'S4'):
+            remaining = len(state.pool) - len(state.scores)
+            if remaining:
+                if state.selection_rounds >= self.config.selection_rounds:
+                    return ActionProposal(Action.ABSTAIN, 'SELECTION_ROUND_LIMIT')
+                available = self.config.logical_ce_pairs - allowance.logical
+                if available <= 0:
+                    return ActionProposal(Action.ABSTAIN, 'LOGICAL_BUDGET_EXHAUSTED')
+                if self.config.full_fallback_enabled and len(state.pool) == 100 and available >= remaining:
+                    return ActionProposal(Action.FULL_RERANK, 'FULL_FALLBACK')
+                if min(remaining, available) >= 10:
+                    action = Action.SELECTIVE_RERANK if strategy == 'S4' else Action.PREFIX_RERANK
+                    return ActionProposal(action, 'MORE_CANDIDATES')
+                return ActionProposal(Action.ABSTAIN, 'NO_ADMISSIBLE_K')
+            if not (self.config.retry_enabled and self.reformulations is not None):
+                return ActionProposal(Action.ABSTAIN, 'POOL_EXHAUSTED')
         if strategy in ('S3', 'S4') and self.config.retry_enabled and self.reformulations is not None:
             if allowance.iterations >= self.config.retrieval_iterations:
                 return ActionProposal(Action.ABSTAIN, 'ITERATION_LIMIT')

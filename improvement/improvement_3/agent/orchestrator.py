@@ -1,6 +1,6 @@
-"""Bounded AG2 execution: static/prefix/full and optional distinct retrieval retry.
+"""Bounded execution: static/full, opt-in same-pool expansion and retrieval retry.
 
-No hard cancellation, external LLM, API, benchmark data loading or UI is present.
+The core never loads benchmark data, calls external LLMs or claims hard cancellation.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ class AgentEngine:
             self.models['budget_controller'] = {**model(type(self.controller).__name__), 'identity_status': 'config_declared'}
             self.models['candidate_selector'] = {**model(type(self.selector).__name__), 'identity_status': 'config_declared'}
         evidence_settings = asdict(self.evaluator) if type(self.evaluator) is ObservableEvidenceEvaluator else {'version': type(self.evaluator).__name__}
-        self.config_hash = digest({'config': asdict(self.config), 'implementation': 'AG2 uncommitted working tree',
+        self.config_hash = digest({'config': asdict(self.config), 'implementation': 'AG3 working tree on 13a24d1',
                                    'selector': type(self.selector).__name__, 'controller': type(self.controller).__name__,
                                    'evidence': evidence_settings, 'ce_namespace': reranker.namespace_id})
 
@@ -158,10 +158,17 @@ class AgentEngine:
                 budget.begin_action()
                 state.history.append((proposal.action.value, proposal.reason))
                 if proposal.action in RERANK_ACTIONS:
+                    incremental = self.config.incremental_enabled and strategy in ('S3', 'S4')
+                    if incremental and state.selection_rounds >= self.config.selection_rounds:
+                        raise EngineError('SELECTION_ROUND_LIMIT')
+                    eligible = [row for row in state.pool if not incremental or row['id'] not in state.scores]
+                    selection_features = copy.deepcopy(state.features)
+                    eligible_ids = {row['id'] for row in eligible}
+                    selection_features.candidates = [row for row in selection_features.candidates if row['doc_id'] in eligible_ids]
                     if proposal.action == Action.FULL_RERANK:
                         if len(state.pool) != 100:
                             raise EngineError('SHORT_POOL')
-                        k = 100
+                        k = len(eligible)
                     else:
                         try:
                             k = self.controller.choose(state.context, copy.deepcopy(state.features), budget)
@@ -169,23 +176,32 @@ class AgentEngine:
                             raise
                         except Exception as error:
                             raise EngineError('CONTROLLER_UNAVAILABLE') from error
-                    if type(k) is not int or k not in BUDGET_GRID:
+                    if type(k) is not int or (proposal.action != Action.FULL_RERANK and k not in BUDGET_GRID):
                         raise EngineError('INVALID_SELECTION')
+                    if incremental and proposal.action != Action.FULL_RERANK:
+                        limit = min(k, len(eligible), self.config.logical_ce_pairs - budget.logical)
+                        choices = [n for n in BUDGET_GRID if n <= limit]
+                        if not choices:
+                            raise EngineError('NO_ADMISSIBLE_K')
+                        k = max(choices)
                     if len(state.pool) < k:
                         raise EngineError('SHORT_POOL')
                     if proposal.action == Action.SELECTIVE_RERANK and not isinstance(self.selector, LearnedCandidateSelector):
                         raise EngineError('SELECTOR_UNAVAILABLE')
                     try:
                         def select_ids() -> list[str]:
-                            protected = tuple(MappingProxyType(copy.deepcopy(row)) for row in state.pool)
-                            return self.selector.select(state.context, protected, copy.deepcopy(state.features), k)
-                        # FULL always uses the entire original pool, independently of candidate selector.
-                        ids = [x['id'] for x in state.pool] if k == 100 else timed('selector', select_ids)
-                        validate_selection(ids, state.pool, k)
+                            protected = tuple(MappingProxyType(copy.deepcopy(row)) for row in eligible)
+                            return self.selector.select(state.context, protected, copy.deepcopy(selection_features), k)
+                        # FULL uses all remaining eligible rows, independently of the selector.
+                        ids = timed('selector', lambda: [x['id'] for x in eligible]) if proposal.action == Action.FULL_RERANK else timed('selector', select_ids)
+                        validate_selection(ids, eligible, k, require_grid=proposal.action != Action.FULL_RERANK)
                     except EngineError:
                         raise
                     except Exception as error:
                         raise EngineError('INVALID_SELECTION') from error
+                    state.selection_rounds += 1
+                    state.selection_history.append({'round': state.selection_rounds, 'action': proposal.action.value,
+                                                    'reason': proposal.reason, 'document_ids': ids})
                     transition(Phase.RERANKING, proposal.action, proposal.reason, before, selected=ids, k=k, phase='admitted')
                     stage_before = state.stage_latencies.get('reranker', 0)
                     scored = timed('reranker', lambda: self.reranker.score(state.context, ids, state.pool, budget))
@@ -214,9 +230,8 @@ class AgentEngine:
                 else:
                     raise EngineError('INVALID_SELECTION')
         except EngineError as error:
-            import json
-            from ..monitoring.trace import SCHEMA_PATH
-            codes = json.loads(SCHEMA_PATH.read_text())['$defs']['reason']['enum']
+            from ..monitoring.trace import trace_schema
+            codes = trace_schema('ag3-trace-v1')['$defs']['reason']['enum']
             reason = error.code if error.code in codes else 'PROVIDER_FAILED'
             if budget.remaining_seconds() == 0:
                 reason = 'DEADLINE_EXCEEDED'
@@ -233,4 +248,9 @@ class AgentEngine:
             outcome, reason = 'failed', payload['termination_reason']
         return AgentResult('evidence_only' if outcome == 'completed' else outcome, reason,
                            state.ranking[:self.config.context_top_k] if outcome == 'completed' else [], payload,
-                           usage={**budget.snapshot(), 'cache_hits': budget.cache_hits})
+                           usage={**budget.snapshot(), 'cache_hits': budget.cache_hits,
+                                  'selection_rounds': state.selection_rounds,
+                                  'stage_latency_ms': {key: value * 1000 for key, value in state.stage_latencies.items()}},
+                           assessment=state.evidence,
+                           candidates=[{key: row[key] for key in ('id', 'rank', 'rrf_score', 'reranker_score') if key in row}
+                                       for row in state.ranking], selection_history=state.selection_history)

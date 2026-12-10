@@ -10,9 +10,9 @@ from ..agent.fallback import EngineError
 from ..agent.state import FeatureBundle, QueryContext
 
 
-def validate_selection(ids: list[str], pool: list[dict[str, Any]], k: int) -> None:
+def validate_selection(ids: list[str], pool: list[dict[str, Any]], k: int, *, require_grid: bool = True) -> None:
     """Reject partial, foreign or duplicate IDs before any CE budget spend."""
-    if (type(k) is not int or k not in BUDGET_GRID or len(ids) != k or len(set(ids)) != k
+    if (type(k) is not int or not 1 <= k <= 100 or (require_grid and k not in BUDGET_GRID) or len(ids) != k or len(set(ids)) != k
             or any(type(x) is not str for x in ids) or not set(ids) <= {row['id'] for row in pool}):
         raise EngineError("INVALID_SELECTION")
 

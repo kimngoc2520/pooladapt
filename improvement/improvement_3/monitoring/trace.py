@@ -17,6 +17,21 @@ from ..agent.fallback import EngineError
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas/execution_trace.schema.json'
 
 
+def trace_schema(version: str = 'ag1-trace-v1') -> dict[str, Any]:
+    """Resolve the additive AG3 vocabulary without changing the AG1 artifact."""
+    schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
+    if version == 'ag3-trace-v1':
+        extra = json.loads(SCHEMA_PATH.with_name('ag3_trace_extension.json').read_text(encoding='utf-8'))
+        schema['properties']['schema_version']['const'] = extra['schema_version']
+        schema['$defs']['reason']['enum'].extend(extra['additional_reason_codes'])
+        # FULL fallback records newly selected remainder size (e.g. 90), not
+        # the already-scored prefix plus remainder as a fictitious new 100 pairs.
+        schema['$defs']['event']['properties']['requested_k'] = {'type': ['integer', 'null'], 'minimum': 1, 'maximum': 100}
+    elif version != 'ag1-trace-v1':
+        raise ValueError('Unknown trace version')
+    return schema
+
+
 def _shape(value: Any, rule: dict[str, Any], root: dict[str, Any]) -> None:
     """Check the finite AG1 schema vocabulary, not a general JSON Schema engine."""
     if '$ref' in rule:
@@ -59,6 +74,8 @@ def _shape(value: Any, rule: dict[str, Any], root: dict[str, Any]) -> None:
             raise ValueError('Trace pattern mismatch')
     if type(value) in (int, float) and value < rule.get('minimum', float('-inf')):
         raise ValueError('Negative trace counter')
+    if type(value) in (int, float) and value > rule.get('maximum', float('inf')):
+        raise ValueError('Trace bound exceeded')
     for child in rule.get('allOf', []):
         _shape(value, child, root)
     if 'anyOf' in rule:
@@ -82,7 +99,7 @@ def _shape(value: Any, rule: dict[str, Any], root: dict[str, Any]) -> None:
 def validate_trace(trace: dict[str, Any]) -> str:
     """Validate available schema structure plus ledger/sequence/privacy semantics."""
     json.dumps(trace, allow_nan=False)
-    schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
+    schema = trace_schema(trace.get('schema_version', ''))
     _shape(trace, schema, schema)
     method = 'AG1 schema-vocabulary structural checks (jsonschema unavailable)'
     try:
@@ -234,8 +251,8 @@ class TraceSession:
         state = self.state
         total = max(0, (self.budget.clock() - self.budget.started) * 1000)
         unavailable = lambda unit: self.metric(None, unit, 'not collected / no LLM provider in AG2')
-        trace = {'schema_version': 'ag1-trace-v1', 'request_id': state.context.request_id, 'record_kind': self.kind,
-                 'id_encoding': 'hmac_sha256', 'source_commit': '328355c1e34f318d0ff0d0c2f0553d6ab6b19913',
+        trace = {'schema_version': 'ag3-trace-v1', 'request_id': state.context.request_id, 'record_kind': self.kind,
+                 'id_encoding': 'hmac_sha256', 'source_commit': '13a24d1be0d1d13fec65e1c373a8b9c5be225871',
                  'config_sha256': self.config_hash, 'corpus_sha256': self.corpus_hash,
                  'requested_strategy_id': self.strategy, 'effective_strategy_id': None if self.strategy in ('S2', 'S4') else self.strategy,
                  'models': self.models, 'state': state.phase.value, 'outcome': outcome,

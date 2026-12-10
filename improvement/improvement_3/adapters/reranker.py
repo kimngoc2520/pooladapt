@@ -52,7 +52,8 @@ class CrossEncoderAdapter:
     def score(self, context: QueryContext, selected_ids: list[str], pool: list[dict[str, Any]],
               allowance: BudgetManager) -> dict[str, float]:
         """Charge before dispatch, validate atomically, discard late/partial output."""
-        validate_selection(selected_ids, pool, len(selected_ids))
+        # A full fallback can have e.g. 90 previously unscored pairs, not grid K.
+        validate_selection(selected_ids, pool, len(selected_ids), require_grid=False)
         by_id = {x['id']: x for x in pool}
         selected = [by_id[x] for x in selected_ids]
         if not self._lock.acquire(timeout=allowance.remaining_seconds()):

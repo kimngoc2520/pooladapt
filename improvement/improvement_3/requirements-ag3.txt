@@ -1,0 +1,6 @@
+# Isolated AG3 API layer; keep the existing research environment unchanged.
+fastapi==0.115.12
+pydantic==2.11.7
+starlette==0.46.2
+uvicorn==0.34.3
+httpx==0.28.1

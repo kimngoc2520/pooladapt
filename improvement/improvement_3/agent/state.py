@@ -31,16 +31,21 @@ class EngineConfig:
     retry_enabled: bool = False
     skip_enabled: bool = False
     deadline_mode: str = "cooperative"
+    incremental_enabled: bool = False
+    selection_rounds: int = 5
+    full_fallback_enabled: bool = False
 
     def __post_init__(self) -> None:
         if self.fixed_k not in BUDGET_GRID or isinstance(self.fixed_k, bool):
             raise ValueError("Unsupported fixed K")
-        for name in ("logical_ce_pairs", "ce_attempt_pairs", "retrieval_iterations", "policy_actions", "context_top_k"):
+        for name in ("logical_ce_pairs", "ce_attempt_pairs", "retrieval_iterations", "policy_actions", "context_top_k", "selection_rounds"):
             value = getattr(self, name)
             if type(value) is not int or value < 0:
                 raise ValueError(f"Invalid {name}")
         if self.retrieval_iterations < 1 or self.policy_actions < 1 or self.context_top_k < 1:
             raise ValueError("Iteration/action/context limits must be positive")
+        if self.selection_rounds < 1:
+            raise ValueError("Selection rounds must be positive")
         if not math.isfinite(self.duration_ms) or self.duration_ms <= 0:
             raise ValueError("Invalid duration")
         if self.deadline_mode != "cooperative":
@@ -110,6 +115,8 @@ class AgentState:
     reranked_pair_keys: set[str] = field(default_factory=set)
     termination_reason: str | None = None
     stage_latencies: dict[str, float] = field(default_factory=dict)
+    selection_rounds: int = 0
+    selection_history: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -122,3 +129,6 @@ class AgentResult:
     answer: str | None = None
     generation_status: str = "unavailable_ag2"
     usage: dict[str, Any] = field(default_factory=dict)
+    assessment: EvidenceAssessment = field(default_factory=EvidenceAssessment)
+    candidates: list[dict[str, Any]] = field(default_factory=list)
+    selection_history: list[dict[str, Any]] = field(default_factory=list)

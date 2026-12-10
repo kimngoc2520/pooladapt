@@ -1,0 +1,13 @@
+{
+  "bind": "127.0.0.1",
+  "workers": 1,
+  "resource_factory": "your_local_resources:create_registry",
+  "corpus_id": "local",
+  "dense_snapshot": "<local-pinned-snapshot>",
+  "cross_encoder_snapshot": "<local-pinned-snapshot>",
+  "document_embedding_cache": "<verified-read-only-cache>",
+  "storage_path": "results/improvement_3/ag3/service/traces.sqlite3",
+  "full_fallback_enabled": false,
+  "external_generation_authorized": false,
+  "note": "Illustrative owner settings, not automatically executed. Construct CorpusResources once with preloaded retrievers and verified embeddings; never fall back to re-embedding. Default create_app has no registered corpus."
+}
