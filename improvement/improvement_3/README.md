@@ -1,10 +1,43 @@
-# Improvement 3: AG1 architecture and integration contract
+# Improvement 3: PoolAdapt agentic system and PoolAdapt Studio planning
 
-**AG1 design preserved; AG2 decision engine implemented. AG3–AG5 are not implemented.**
+**AG1 design preserved; AG2 engine and AG3 local backend implemented.
+AG4.0 web planning COMPLETE; AG4.1–AG4.7 frontend implementation NOT STARTED;
+AG5 pending research integration.**
 Research: candidate-level selective reranking for large candidate pools in
 Agentic Hybrid RAG. The question is whether bounded orchestration can control
 cost, latency and output quality in practical usage, not whether an agent or
 adaptive allocation has already demonstrated superiority.
+
+## AG4.0: PoolAdapt Studio specification
+
+The approved frontend direction is **Next.js App Router + TypeScript + Tailwind
+CSS + shadcn/ui**, replacing the provisional AG1 Streamlit/Plotly proposal.
+Use Lucide React, Recharts, TanStack Table/Query, React Flow and Zod, with
+Vitest/Playwright; retain FastAPI, the existing Python state machine and local
+AG3 trace store. No frontend project or dependencies have been initialized.
+The planned root is `improvement/improvement_3/ui/` in this repository.
+
+Planning documents (authoritative for future frontend work):
+
+- [Product specification: six pages and all 17 visualizations](docs/web_product_specification.md).
+- [Frontend architecture, environment and dependency recommendations](docs/frontend_architecture.md).
+- [Verified AG3 API contract and proposed minimal extensions](docs/frontend_api_contract.md).
+- [AG4.1–AG4.7 file-level roadmap and acceptance plan](docs/ag4_implementation_plan.md).
+- [AG4.0 completion report](../../results/improvement_3/ag4/ag4_planning_report.md).
+
+Pages: Overview, Playground, Candidate Inspector, Agent Trace, Experiments and
+Execution Logs. Completed traces/budget/latency can use existing APIs; complete
+durable candidate inspection, request history and richer operational metrics
+need proposed additive metadata extensions. Offline charts wait for approved
+verified aggregates. S2/S4 and genuine learned scores remain unavailable pending
+Improvement 2B integration. Evidence-only mode never implies a generated answer.
+
+Node 24.18.0 and npm 11.16.0 are available; use `npm.cmd` under the current
+PowerShell policy. AG4.0 changed documentation only, preserved uncommitted AG3
+work and performed no inference, installations, benchmark access or deployment.
+The specifications await review and implementation approval. **Stop at AG4.0.**
+Historical AG1 source references below remain historical; frontend planning
+supersedes only their provisional UI/stack proposals, without rewriting them.
 
 Source inspected: `328355c1e34f318d0ff0d0c2f0553d6ab6b19913`, branch
 `mth/imp3_agentic_system`. The requested `D:/NAM 4/pooladapt-3` did not exist;
@@ -112,3 +145,134 @@ and 100 handcrafted documents only, never dataset files. See repository-root
 model-smoke outcomes, deviations, examples and remaining limitations. No AG2
 benchmark quality/cost improvement, API/UI readiness or learned-model completion
 is claimed.
+
+## AG3 local backend
+
+AG3 adds opt-in **same-pool incremental selection**. S3 starts with Prefix-K,
+assesses intermediate CE results, then selects only previously unreranked rows.
+The original selector interface receives aligned remaining rows/features with
+original RRF ranks; a future genuine 2B selector can implement that interface.
+Compatible CE scores merge across rounds into one CE tier, sorted by CE score,
+then original RRF rank and ID. The unscored tail stays in RRF order. No CE/RRF
+score-domain mixing, duplicate pair selection or unnecessary CE recomputation.
+Rewritten queries reset the active score view and use distinct pair keys.
+
+Incremental behavior is disabled in `EngineConfig()` for AG2 compatibility and
+explicitly enabled by the AG3 service. Selection, retrieval, action, logical-pair,
+new-attempt and monotonic deadline limits are cumulative across the request.
+Optional owner-enabled/client-permitted full fallback scores only the remaining
+pool (e.g. 10+90), subject to actual cache-aware admission. A non-grid remainder
+is recorded as its actual size. AG1 design/config/schema and AG1/AG2 historical
+reports remain untouched; `ag3_trace_extension.json` documents the additive trace
+version/reasons. This is an engineering capability, not evidence of quality gains.
+
+The five endpoints are `POST /query`, `GET /trace/{request_id}`, `GET /metrics`,
+`GET /strategies` and `GET /health`. S0, S1 (100 rows and adequate budget), and S3
+are available for registered resources. S2/S4 explicitly reject absent genuine
+learned artifacts. Default evidence rules remain UNKNOWN until the owner supplies
+an explicit evaluator. No evidence threshold was tuned or approved by AG3.
+
+Install the isolated API layer only after approval. For the current checkout the
+approved installation used `uv` because `.task-report-env` has no pip:
+
+```powershell
+uv pip install --python .task-report-env/Scripts/python.exe --target results/improvement_3/ag3/runtime_deps -r improvement/improvement_3/requirements-ag3.lock.txt
+$env:PYTHONPATH='results/improvement_3/ag3/runtime_deps;.venv/Lib/site-packages'
+$env:PYTHONDONTWRITEBYTECODE='1'
+& .task-report-env/Scripts/python.exe -B -m improvement.improvement_3.api.serve
+```
+
+The same lock can be installed with `python -m pip install --target ... -r ...`
+using an existing compatible interpreter with pip. The research environment's
+model packages are reused, not replaced. No Streamlit/Plotly is installed.
+Pinned API versions are recorded in `requirements-ag3.txt`; exact isolated
+transitive versions are in `requirements-ag3.lock.txt`.
+
+The default application has no corpus: `/health` is live but not ready and
+`/query` rejects unavailable resources. No benchmark loader or synthetic demo is
+silently substituted. Register owner-initialized resources once with a trusted
+local factory, then start with `--resource-factory your_local_resources:create_registry`:
+
+```python
+from improvement.improvement_3.api.dependencies import CorpusResources, ResourceRegistry
+
+def create_registry():
+    # Obtain preinitialized owner resources here, once per lifespan.
+    # Their construction/cache verification is explicit, never a /query action.
+    return ResourceRegistry({'local': CorpusResources(preloaded_hybrid, preloaded_ce)})
+```
+
+`api/local_resources.from_verified_cache` also accepts an already initialized
+BM25 object/corpus, owner-supplied pinned model specifications and cache path.
+It reuses Task A's `verify_dense_cache`, `dense_model` and `hydrate_dense` without
+document re-encoding. Missing/incompatible caches raise; they never start
+preparation. Supply shared resource roots to `create_app(..., shared_roots=...)`
+to guard deployment storage. The example local settings file contains placeholders,
+not private paths or credentials. It is documentation, not an automatic loader.
+The full FiQA index/cache route was not executed in AG3; use an appropriately
+provisioned environment and separate authorization for benchmark work.
+
+Example request (engineering caps may only reduce server limits):
+
+```json
+{"query":"a permitted user question","corpus_id":"local","strategy_id":"S3",
+ "limits":{"logical_ce_pairs":30,"ce_attempt_pairs":30,"selection_rounds":3},
+ "generation_mode":"evidence_only","allow_fallback":false}
+```
+
+The response includes evidence, candidate score columns, round selections,
+actions/reasons, actual usage, timings, evidence verdict and identity/provenance.
+`evidence_only`, `answered`, `abstained`, `failed` and `timed_out` are distinct.
+Validation errors are 422; inactive capabilities 409; resource/admission failures
+503; cooperative timeouts 504. Unknown/insufficient evidence never generates an answer.
+
+Evidence-only mode requires no LLM. The optional provider-neutral structured JSON
+gateway requires both explicit owner authorization and a configured generator;
+API clients cannot enable it. Credentials come from an environment variable name,
+never source, query bodies or traces. Retrieved text is untrusted data; no tools
+are executed. Output is bounded, late/error/invalid responses are discarded, and
+citation IDs must belong to supplied evidence. Membership is not factual or
+faithfulness verification. Unknown tokens/cost stay null; there are no invented
+usage estimates. External answer generation remains **PENDING, not called**.
+
+Models/retrievers/cache live across requests. A process-wide single-flight limiter
+rejects excess work immediately, covering retrieval and CE/GPU use. The slot is
+held until an uncancellable synchronous call really returns. Deadlines are
+cooperative, not hard cancellation; HTTP timeout does not cancel remote compute.
+Run one worker on **127.0.0.1**. This localhost development service has no multi-user
+authentication; request IDs and host/origin checks are not authentication. Remote
+deployment needs authorization, process isolation/cancellation, distributed
+admission, durable secret/key management, quotas and retention controls.
+
+SQLite stores AG2-style privacy-filtered engine traces plus a separate AG3 service
+envelope. The engine trace describes evidence completion; the envelope records
+generation and service outcome. Raw queries, passages, answers, citation text,
+keys and provider exception strings are not persisted. Trace IDs/documents are
+HMAC-filtered; ephemeral per-engine keys do not provide stable cross-request/raw
+content recovery. Default raw evidence is returned only in the live response.
+Storage rejects foreign SQLite files/shared resource roots; persistence failures
+never report durable success. Trace retention/quotas remain deployment work.
+
+Metrics report observed pairs/cache hits/rounds/retries/fallbacks/errors, budget
+utilization and latency P50/P95 with sample/missing counts. Populations separate
+mock, illustrative and measured records and can filter by strategy. The window
+is the last 10,000 persisted service observations; pre-admission rejections are
+separate process-local counters. Unlabeled quality and monetary cost are unavailable.
+End-to-end timing covers admission through engine persistence and generation,
+excluding final metrics commit, response serialization and transport. Unexecuted
+stages stay null. These are service observations, not RQ6 performance conclusions.
+
+Run regression/API tests in the approved environment with:
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+& .task-report-env/Scripts/python.exe -B -m pytest improvement/improvement_3/tests -q -p no:cacheprovider
+```
+
+The optional real-model API smoke is
+`python -B -m improvement.improvement_3.tests.smoke_api_local_models`.
+It uses existing offline weights, 100 handcrafted documents and an invented query,
+with a disclosed smoke-only observable evidence gate. It is an in-process ASGI
+check, not benchmark evaluation or external answer generation. Actual outcomes,
+test counts, examples, file hashes and AG4 prerequisites are recorded in
+`results/improvement_3/ag3/ag3_report.md` and `manifest.json`.
