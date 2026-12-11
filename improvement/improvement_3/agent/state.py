@@ -119,6 +119,7 @@ class AgentState:
     selection_history: list[dict[str, Any]] = field(default_factory=list)
 
 
+
 @dataclass
 class AgentResult:
     """An evidence-only completion is explicitly not a generated answer."""
@@ -132,3 +133,4 @@ class AgentResult:
     assessment: EvidenceAssessment = field(default_factory=EvidenceAssessment)
     candidates: list[dict[str, Any]] = field(default_factory=list)
     selection_history: list[dict[str, Any]] = field(default_factory=list)
+    inspection: dict[str, Any] | None = None

@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "scope": "Browser → Next proxy → real offline models → owned SQLite → saved views",
+  "fictional_fixture": true,
+  "benchmark_evaluation": false,
+  "external_llm_called": false,
+  "scenarios": [
+    {
+      "scenario": "S0 prefix",
+      "request_id": "1ecb090344c44a19182fb5f897af3bc1",
+      "status": "abstained",
+      "usage": {
+        "logical_spent": 10,
+        "actual_attempts": 0,
+        "cache_hits": 10,
+        "rounds": 1
+      },
+      "termination_reason": "ABSTAIN_NO_SUPPORT"
+    },
+    {
+      "scenario": "S3 multi-round",
+      "request_id": "23b9c2f02f797705c9a35850587c9336",
+      "status": "evidence_only",
+      "usage": {
+        "logical_spent": 20,
+        "actual_attempts": 20,
+        "cache_hits": 0,
+        "rounds": 2
+      },
+      "termination_reason": "EVIDENCE_SUFFICIENT"
+    },
+    {
+      "scenario": "budget-limited",
+      "request_id": "72b8fbb4092394448227f32c0b6be3ef",
+      "status": "abstained",
+      "usage": {
+        "logical_spent": 10,
+        "actual_attempts": 0,
+        "cache_hits": 10,
+        "rounds": 1
+      },
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED"
+    },
+    {
+      "scenario": "warm reuse",
+      "request_id": "fd791723afeacdd07edaaa8e9238696d",
+      "status": "evidence_only",
+      "usage": {
+        "logical_spent": 20,
+        "actual_attempts": 0,
+        "cache_hits": 20,
+        "rounds": 2
+      },
+      "termination_reason": "EVIDENCE_SUFFICIENT"
+    },
+    {
+      "scenario": "full fallback",
+      "request_id": "da51b69ea986f6f899d333dae8508dac",
+      "status": "evidence_only",
+      "usage": {
+        "logical_spent": 100,
+        "actual_attempts": 80,
+        "cache_hits": 20,
+        "rounds": 2
+      },
+      "termination_reason": "EVIDENCE_SUFFICIENT"
+    }
+  ],
+  "navigation_post_count": 1,
+  "page_errors": [],
+  "recorded_executions": 5,
+  "model_identities": {
+    "dense": {
+      "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "identity_status": "verified_loaded",
+      "feature_schema_id": null
+    },
+    "cross_encoder": {
+      "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+      "identity_status": "verified_loaded",
+      "feature_schema_id": null
+    },
+    "budget_controller": null,
+    "candidate_selector": null,
+    "generator": null
+  }
+}

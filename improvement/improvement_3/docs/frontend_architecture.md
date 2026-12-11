@@ -1,5 +1,21 @@
 # PoolAdapt Studio frontend architecture
 
+Implementation note (2026-12-11): the design below is the preserved AG4.0 baseline.
+The scoped `ui/` now exists and is verified locally; see `../ui/README.md` and
+the AG4 completion report for exact installed versions/commands. No shadcn CLI
+was needed: the selected Button/Slot/CVA source pattern is owned locally, with
+components.json retaining the standard shadcn configuration. Native panels/grid
+and accessible controls cover the remaining small component surface.
+
+Actual deviations: npm/lockfile pins are in package.json; ESLint 9.39.5 is needed
+by Next's transitive plugin peer ranges (10 was tested then removed). TypeScript
+5.9.3 also respects Next config's actual <6.1 peer bound. Playwright uses installed
+Chrome after bundled Chromium DLL extraction failed. The local proxy deliberately
+rejects non-loopback targets; remote authenticated configuration remains AG6.
+Origin checks use the validated inbound Host, since Next normalizes 127.0.0.1 in
+nextUrl. No browser Origin is forwarded to FastAPI. These adjustments were checked
+through a real production-build browser → proxy → FastAPI execution.
+
 AG4.0 design freeze, 2026-12-10. Planning only; every `ui/` file below is proposed,
 not created. Product behavior lives in [product specification](web_product_specification.md),
 wire shapes and extension contracts in [API contract](frontend_api_contract.md),

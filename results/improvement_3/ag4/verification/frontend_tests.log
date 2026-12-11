@@ -1,0 +1,31 @@
+> pooladapt-studio@0.1.0 test
+
+> vitest run
+
+
+
+
+
+ RUN  v5.1.2 <REPOSITORY>/improvement/improvement_3/ui
+
+
+
+ ✓ tests/response.test.ts (4 tests) 57ms
+
+ ✓ tests/contract.test.ts (8 tests) 414ms
+
+ ✓ tests/components.test.tsx (2 tests) 193ms
+
+
+
+ Test Files  3 passed (3)
+
+      Tests  14 passed (14)
+
+   Start at  01:18:53
+
+   Duration  6.27s (environment 60%, import 32%, tests 5%, transform 2%)
+
+
+
+JUNIT report written to <REPOSITORY>/results/improvement_3/ag4/frontend_tests.xml

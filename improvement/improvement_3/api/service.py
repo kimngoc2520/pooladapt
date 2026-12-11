@@ -49,6 +49,8 @@ class QueryService:
     def execute(self, request: QueryRequest) -> QueryResponse:
         """Apply caps before compute; reuse models/cache, never call external by default."""
         started = time.monotonic()
+        from datetime import datetime, timezone
+        created_at = datetime.now(timezone.utc).isoformat()
         if request.corpus_id not in self.registry.corpora:
             self.reject(409, 'CORPUS_UNAVAILABLE')
         if request.strategy_id in ('S2', 'S4'):
@@ -67,7 +69,7 @@ class QueryService:
         if not self.slots.acquire(blocking=False):
             self.reject(503, 'ADMISSION_LIMIT')
         try:
-            return self._execute_admitted(request, resource, started)
+            return self._execute_admitted(request, resource, started, created_at)
         except ServiceError:
             raise
         except Exception:
@@ -77,7 +79,7 @@ class QueryService:
             # or cooperative deadline; no new work overlaps late inference.
             self.slots.release()
 
-    def _execute_admitted(self, request: QueryRequest, resource: Any, started: float) -> QueryResponse:
+    def _execute_admitted(self, request: QueryRequest, resource: Any, started: float, created_at: str) -> QueryResponse:
         limits = request.limits.model_copy(update={name: getattr(self.limits, name)
             for name in type(request.limits).model_fields if name not in request.limits.model_fields_set})
         deadline = started + limits.duration_ms/1000
@@ -90,7 +92,7 @@ class QueryService:
                               full_fallback_enabled=request.allow_fallback and self.limits.full_fallback_enabled)
         engine = AgentEngine(resource.retriever, resource.reranker, evaluator=resource.evaluator,
                              config=config, store=self.store, record_kind=resource.record_kind, models=resource.models,
-                             reformulations=resource.reformulations)
+                             reformulations=resource.reformulations, capture_inspection=True)
         result = engine.run(request.query, request.strategy_id)
         request_id = result.trace['request_id']
         if not result.trace['trace_complete']:
@@ -149,6 +151,22 @@ class QueryService:
                        'generation_status': generation['status']}
         try:
             self.store.finish(request_id, observation)
+            from collections import Counter
+            actions = Counter(event['action'] for event in result.trace['events']
+                              if event['phase'] == 'admitted' and event['action'] is not None)
+            self.store.save_metadata(request_id, {
+                'request_id': request_id, 'trace_id': request_id, 'created_at': created_at,
+                'requested_strategy_id': request.strategy_id,
+                'effective_strategy_id': result.trace['effective_strategy_id'], 'status': status,
+                'logical_limit': limits.logical_ce_pairs, 'ce_attempt_limit': limits.ce_attempt_pairs,
+                'logical_spent': used['logical_spent'], 'ce_attempts_dispatched': used['ce_attempts_dispatched'],
+                'cache_hits': used['cache_hits'], 'latency_ms': latency['end_to_end'],
+                'termination_reason': reason, 'record_kind': resource.record_kind, 'action_counts': dict(actions),
+                'budget_violation': used['logical_spent'] > limits.logical_ce_pairs or used['ce_attempts_dispatched'] > limits.ce_attempt_pairs,
+                'cache_regime': ('unknown' if not used['logical_spent'] else 'no_reuse' if not used['cache_hits']
+                                 else 'all_reused' if not used['ce_attempts_dispatched'] else 'mixed'),
+                'execution_regime': 'unknown',
+            }, result.inspection)
         except Exception:
             raise ServiceError(503, 'TRACE_WRITE_FAILED') from None
         response = QueryResponse(request_id=request_id, trace_id=request_id, status=status, answer=answer,

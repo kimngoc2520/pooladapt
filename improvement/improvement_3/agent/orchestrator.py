@@ -33,8 +33,10 @@ class AgentEngine:
                  selector: CandidateSelector | None = None, evaluator: EvidenceEvaluator | None = None,
                  reformulations: ApprovedReformulations | None = None, store: MemoryTraceStore | None = None,
                  clock: Callable[[], float] = time.monotonic, record_kind: str = 'measured',
-                 models: dict[str, Any] | None = None, corpus_sha256: str | None = None) -> None:
+                 models: dict[str, Any] | None = None, corpus_sha256: str | None = None,
+                 capture_inspection: bool = False) -> None:
         self.config = config or EngineConfig()
+        self.capture_inspection = capture_inspection
         self.retriever, self.reranker = retriever, reranker
         self.controller = controller or FixedBudgetController(self.config.fixed_k)
         self.selector = selector or FixedPrefixSelector()
@@ -72,6 +74,8 @@ class AgentEngine:
         budget = BudgetManager(self.config, self.clock)
         trace = TraceSession(state, budget, self.store, self.record_kind, self._hmac_key,
                              self.config_hash, self.models, self.corpus_sha, strategy)
+        from ..monitoring.inspection import InspectionRecorder
+        inspection = InspectionRecorder(state, trace, self.reranker.namespace_id) if self.capture_inspection else None
 
         def timed(stage: str, function: Callable[[], Any]) -> Any:
             start = self.clock()
@@ -89,6 +93,8 @@ class AgentEngine:
             previous = state.phase.value
             state.phase = target
             trace.emit(previous, action.value if action else None, reason, before, **kwargs)
+            if inspection is not None:
+                inspection.capture()
 
         def assess() -> None:
             before = budget.snapshot()
@@ -204,7 +210,9 @@ class AgentEngine:
                                                     'reason': proposal.reason, 'document_ids': ids})
                     transition(Phase.RERANKING, proposal.action, proposal.reason, before, selected=ids, k=k, phase='admitted')
                     stage_before = state.stage_latencies.get('reranker', 0)
-                    scored = timed('reranker', lambda: self.reranker.score(state.context, ids, state.pool, budget))
+                    scored = timed('reranker', lambda: self.reranker.score(
+                        state.context, ids, state.pool, budget,
+                        **({'outcomes': inspection.outcomes} if inspection is not None else {})))
                     state.scores.update(scored)
                     state.ranking = tiered_ranking(state.pool, state.scores)
                     state.reranked = True
@@ -253,4 +261,5 @@ class AgentEngine:
                                   'stage_latency_ms': {key: value * 1000 for key, value in state.stage_latencies.items()}},
                            assessment=state.evidence,
                            candidates=[{key: row[key] for key in ('id', 'rank', 'rrf_score', 'reranker_score') if key in row}
-                                       for row in state.ranking], selection_history=state.selection_history)
+                                       for row in state.ranking], selection_history=state.selection_history,
+                           inspection=inspection.finish(payload) if inspection is not None else None)

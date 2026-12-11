@@ -1,0 +1,71 @@
+{
+  "schema_version": "ag4-local-lifecycle-verification-v1",
+  "status": "PASS",
+  "date_client": "2026-12-11",
+  "timezone": "Asia/Saigon",
+  "evidence_origin": "Existing completed local_lifecycle_report.json; no lifecycle or tests rerun for Git finalization",
+  "completed": true,
+  "manual_shutdown": {
+    "frontend_already_stopped": true,
+    "ports_free": true
+  },
+  "checkpoints": [
+    {
+      "stage": "first_start",
+      "unrelated_preserved": true,
+      "overview_http_status": 200,
+      "endpoints": [
+        {
+          "path": "health",
+          "direct_and_proxy_match": true
+        },
+        {
+          "path": "strategies",
+          "direct_and_proxy_match": true
+        },
+        {
+          "path": "metrics",
+          "direct_and_proxy_match": true
+        }
+      ],
+      "backend_ready": true,
+      "backend_live": true,
+      "local_corpus_registered": true,
+      "managed_process_count": 12
+    },
+    {
+      "stage": "stop",
+      "ports_free": [
+        3000,
+        8000
+      ],
+      "all_owned_processes_stopped": true,
+      "unrelated_preserved": true
+    },
+    {
+      "stage": "second_start_left_running",
+      "unrelated_preserved": true,
+      "overview_http_status": 200,
+      "endpoints": [
+        {
+          "path": "health",
+          "direct_and_proxy_match": true
+        },
+        {
+          "path": "strategies",
+          "direct_and_proxy_match": true
+        },
+        {
+          "path": "metrics",
+          "direct_and_proxy_match": true
+        }
+      ],
+      "backend_ready": true,
+      "backend_live": true,
+      "local_corpus_registered": true,
+      "managed_process_count": 10
+    }
+  ],
+  "unrelated_processes_checked": 5,
+  "sanitization": "Process IDs, creation ticks, executable paths, hostnames and full endpoint payloads omitted. Raw lifecycle attempts and process state remain ignored locally."
+}

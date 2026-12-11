@@ -1,0 +1,79 @@
+> pooladapt-studio@0.1.0 build
+
+> next build --webpack
+
+
+
+▲ Next.js 16.5.1 (webpack)
+
+✓ Running next.config.ts took 204ms
+
+
+
+  Creating an optimized production build ...
+
+✓ Compiled successfully in 30.7s
+
+  Running TypeScript ...
+
+  Finished TypeScript in 19.8s ...
+
+  Collecting page data using 7 workers ...
+
+  Generating static pages using 7 workers (0/8) ...
+
+  Generating static pages using 7 workers (2/8)
+
+  Generating static pages using 7 workers (4/8)
+
+  Generating static pages using 7 workers (6/8)
+
+✓ Generating static pages using 7 workers (8/8) in 2.3s
+
+  Finalizing page optimization ...
+
+  Collecting build traces ...
+
+
+
+Route (app)
+
+┌ ○ /
+
+├ ○ /_not-found
+
+├ ○ /agent-trace
+
+├ ƒ /api/pooladapt/experiments
+
+├ ƒ /api/pooladapt/experiments/[id]
+
+├ ƒ /api/pooladapt/health
+
+├ ƒ /api/pooladapt/inspection/[id]
+
+├ ƒ /api/pooladapt/metrics
+
+├ ƒ /api/pooladapt/query
+
+├ ƒ /api/pooladapt/requests
+
+├ ƒ /api/pooladapt/strategies
+
+├ ƒ /api/pooladapt/trace/[id]
+
+├ ○ /experiments
+
+├ ○ /inspector
+
+├ ○ /logs
+
+└ ○ /playground
+
+
+
+
+
+○  (Static)   prerendered as static content
+
+ƒ  (Dynamic)  server-rendered on demand

@@ -1,5 +1,13 @@
 # AG4 implementation milestones and acceptance plan
 
+Implementation status (2026-12-11): AG4.0 was approved by the subsequent user
+request, and AG4.1–AG4.7 were executed continuously. The plan below is preserved
+as the original baseline; its approval/STOP statements are historical. See
+`../ui/README.md` and repository-root results/improvement_3/ag4/ag4_report.md for
+actual source files, tests and remaining data/deployment dependencies. No AG5/AG6
+or external generation was performed. Functional demonstrations used the existing
+fictional corpus/pinned offline models and an owned AG4 SQLite store only.
+
 AG4.0 planning is COMPLETE. AG4.1-AG4.7 remain NOT STARTED and require review and
 approval of this specification before implementation. This file is the actionable
 roadmap, not authorization to continue. Product/visualization definitions are in

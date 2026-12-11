@@ -1,0 +1,30 @@
+import { test,expect } from '@playwright/test';
+import path from 'node:path';
+import { readFile,writeFile } from 'node:fs/promises';
+test('saved-view visual review, theme, bounded table and no additional inference',async({page,request,browserName})=>{
+  const out=path.resolve('../../../results/improvement_3/ag4');
+  const smoke=JSON.parse(await readFile(path.join(out,'end_to_end_smoke.json'),'utf8'));
+  const before=await (await request.get('/api/pooladapt/metrics')).json();
+  let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});
+  const first=smoke.scenarios.find((s:{scenario:string})=>s.scenario==='S3 multi-round').request_id;
+  const warm=smoke.scenarios.find((s:{scenario:string})=>s.scenario==='warm reuse').request_id;
+  await page.goto(`/inspector?request_id=${first}`);
+  await expect(page.getByRole('group',{name:'Candidate pool grid'}).getByRole('button')).toHaveCount(100);
+  await expect(page.locator('.chart svg').first()).toBeVisible();
+  await page.getByRole('group',{name:'Candidate pool grid'}).getByRole('button').nth(14).click();
+  await page.screenshot({path:path.join(out,'screenshots/inspector.png'),fullPage:true});
+  const bounded=await page.locator('.table-scroll').first().evaluate(el=>el.clientHeight<=520);expect(bounded).toBe(true);
+  await page.setViewportSize({width:375,height:812});await page.goto(`/inspector?request_id=${warm}`);
+  await expect(page.locator('.chart svg').first()).toBeVisible();
+  await page.screenshot({path:path.join(out,'screenshots/inspector-mobile.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  await page.setViewportSize({width:1440,height:1000});await page.goto('/');await expect(page.getByText('Recorded executions',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Toggle color theme'}).click();
+  await expect(page.locator('.studio')).toHaveAttribute('data-theme','light');
+  await page.screenshot({path:path.join(out,'screenshots/overview-light.png'),fullPage:true});
+  await page.getByRole('button',{name:'Toggle sidebar'}).click();await expect(page.locator('.studio')).toHaveClass(/collapsed/);
+  expect(posts).toBe(0);
+  expect((await (await request.get('/api/pooladapt/metrics')).json()).population.n).toBe(before.population.n);
+  await writeFile(path.join(out,'visual_review.json'),JSON.stringify({status:'PASS',browserName,viewport_widths:[1440,375],
+    light_theme:true,sidebar_collapse:true,bounded_table:true,additional_posts:posts,observations_unchanged:true},null,2));
+});

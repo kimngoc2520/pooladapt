@@ -1,5 +1,55 @@
 # Frontend API contract and gap register
 
+## AG4 implementation addendum (2026-12-11)
+
+The original AG4.0 inspection/gap register below is preserved as baseline evidence.
+E0–E3 and an empty E4 read-only catalog are now implemented within Improvement 3.
+Actual nested shapes are mirrored by `../ui/lib/api/schemas.ts`; Python sidecar
+validation is `../api/inspection_schema.py`. No original trace schema was changed.
+
+Implemented GET additions: `/inspection/{request_id}`, `/requests`, `/experiments`,
+`/experiments/{id}`. Health adds corpus_capabilities; metrics adds
+`extensions.schema_version="ag4-metrics-v1"`. Old traces receive an empty pools
+array and SNAPSHOT_NOT_RECORDED_OR_EXPIRED; no retrospective computation occurs.
+
+Sidecar differences from the proposal: actual ranking rows expose score_status
+available/unavailable/unselected and cache_status hit/miss/unknown/not_applicable;
+unavailable never claims a particular pair failed when only the batch is known.
+score_context_id binds the HMAC query/pool references and CE namespace. Candidate
+selector_score/selector_identity remain null. Query features use only registered
+ct2.4-p2-a1-v1 schema keys; all candidate-eight-v1 values are copied, not recalculated.
+local_rrf_margin is this row's RRF score minus the next row's (last row null);
+rank_displacement is absolute sparse/dense rank gap, null if a source is absent.
+Ranks retain 1-based and native-score semantics from existing producers.
+
+History query keys: limit (1..100, default25), opaque cursor, strategy_id, status,
+from_time/to_time (ISO dates normalized UTC), exact request_id and logical budget.
+Rows are newest insertion first (single-flight service), rather than the proposed
+timestamp/ID cursor. The index covers new AG4 admitted executions, not rejected
+requests or backfilled legacy history. Stored limits/service reason/created_at
+come from actual execution. Sidecars capped at 4 MiB each/latest100; metadata index
+latest10,000. Existing AG3 traces are preserved; time-based trace retention is not
+introduced. Request IDs remain identifiers, not authentication.
+
+Metrics extensions contain action_counts/action_denominator/action_definition,
+metadata_n/missing_metadata, budget_violations n/count/missing, cache regimes and
+UTC hourly time_buckets (start_utc/n/status_counts/retry_count). The same latest
+10,000 service observations are selected before strategy/record-kind filtering.
+Legacy metadata is counted missing. Cache cohorts are no_reuse/all_reused/mixed/
+unknown based on observed logical pairs/hits/attempts; execution_regime stays
+unknown, not inferred cold/warm startup. Only observed buckets are returned;
+missing periods are not zero-event periods. No live retrieval-quality calculation.
+
+E4's catalog is intentionally empty, with NO_APPROVED_AGGREGATES and 404 for an
+unknown ID. It has no arbitrary path reader or benchmark loader. The backend
+Pareto helper is tested for metric direction/ties/invalid values; no frontier has
+been calculated for unavailable real research results. Any future approved record
+must satisfy the typed provenance/cohort schema before charts can use it.
+
+The engine trace's source_commit continues to describe its legacy AG3 baseline;
+the AG4 checkpoint manifest identifies the instrumented implementation included
+in this commit. Existing config/model hashes preserve their original semantics.
+
 AG4.0 freeze, 2026-12-10. Verified from the local uncommitted AG3 implementation
 on `mth/imp3_agentic_system`, HEAD
 `13a24d1be0d1d13fec65e1c373a8b9c5be225871`. This is documentation, not an API change.

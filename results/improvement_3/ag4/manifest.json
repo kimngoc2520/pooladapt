@@ -1,0 +1,484 @@
+{
+  "status": "COMPLETE_LOCAL_AG4_ACCEPTED",
+  "date_client": "2026-12-11",
+  "timezone": "Asia/Saigon",
+  "branch": "mth/imp3_agentic_system",
+  "checkpoints": {
+    "AG3": "b83aa1c6a81d83806dea628480edf92ec3852154",
+    "AG4.0": "02b62337f8b39fc1e5dbbc228befa04de7bf5727"
+  },
+  "deployed": false,
+  "validation": {
+    "typecheck_exit": 0,
+    "lint_exit": 0,
+    "production_build_exit": 0,
+    "frontend_tests": 14,
+    "unique_backend_tests": 112,
+    "original_regressions": 106,
+    "new_backend_tests": 6,
+    "browser_flow_tests": 2,
+    "saved_view_visual_tests": 1,
+    "local_start_stop_start": "PASS (existing completed evidence; not rerun)"
+  },
+  "stack": {
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "dependencies": {
+      "@radix-ui/react-slot": "1.5.3",
+      "@tailwindcss/postcss": "4.3.5",
+      "@tanstack/react-query": "5.108.7",
+      "@tanstack/react-table": "8.21.3",
+      "@xyflow/react": "12.12.1",
+      "class-variance-authority": "0.7.1",
+      "clsx": "2.1.1",
+      "lucide-react": "0.577.0",
+      "next": "16.5.1",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "recharts": "3.11.3",
+      "server-only": "0.0.1",
+      "tailwind-merge": "3.7.3",
+      "tailwindcss": "4.3.5",
+      "zod": "4.6.7"
+    },
+    "devDependencies": {
+      "@playwright/test": "1.65.2",
+      "@testing-library/jest-dom": "8.0.0",
+      "@testing-library/react": "16.3.3",
+      "@types/node": "24.19.5",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      "eslint": "9.39.5",
+      "eslint-config-next": "16.5.1",
+      "jsdom": "31.1.0",
+      "typescript": "5.9.3",
+      "vite": "8.4.2",
+      "vitest": "5.1.2"
+    }
+  },
+  "data_scope": {
+    "fictional_corpus_only": true,
+    "external_llm_called": false,
+    "benchmark_evaluation": false,
+    "benchmark_queries_or_qrels_accessed": false,
+    "shared_research_caches_modified": false,
+    "research_corpus_embeddings_regenerated": false,
+    "fixture_vectors": "100 handcrafted documents, RAM only"
+  },
+  "source_files": {
+    "improvement/improvement_3/README.md": {
+      "bytes": 20639,
+      "sha256": "89da1a4aaf9cc9a4160dc299093b7692900b675ad212615a44b80e3fa6ac35b1"
+    },
+    "improvement/improvement_3/adapters/reranker.py": {
+      "bytes": 5143,
+      "sha256": "c6eaa215dd4d476c1114a40638e27d6ed34eb74fe94a4e4bfddd3fec5744ca2d"
+    },
+    "improvement/improvement_3/agent/orchestrator.py": {
+      "bytes": 17597,
+      "sha256": "a1319b0c83e9728467c521d2c8fc5f8d51dcf01655882b244b2388728cbfd3a2"
+    },
+    "improvement/improvement_3/agent/state.py": {
+      "bytes": 5528,
+      "sha256": "b3e8bede1c01099cd100a6c6cb0203c171bc41177bc23ac869e4ccd6795ad45a"
+    },
+    "improvement/improvement_3/api/experiments.py": {
+      "bytes": 706,
+      "sha256": "ddab0743fd05f81b2f3e2d6f8dcf4c4cc6d58fd6477c5d0cabadd3ea0460a152"
+    },
+    "improvement/improvement_3/api/inspection_schema.py": {
+      "bytes": 4992,
+      "sha256": "827c3c03fb4079e5c88119675299045336a65e443f911de6bb1ea3fc88f7f465"
+    },
+    "improvement/improvement_3/api/routes.py": {
+      "bytes": 4710,
+      "sha256": "61d64f3ebcfeec11434a1bfe3c60f7d2fa08a4050698ba8678644ab679a7a425"
+    },
+    "improvement/improvement_3/api/service.py": {
+      "bytes": 12632,
+      "sha256": "7a025d79306fa96986cfe99c995310039bc88e00f0a5e0f65ddf2ca6bac8f712"
+    },
+    "improvement/improvement_3/docs/ag4_implementation_plan.md": {
+      "bytes": 17613,
+      "sha256": "689ae2515c3fa1a61f23e05cf5b2715fac27ba937edaf75e62bd868378dea099"
+    },
+    "improvement/improvement_3/docs/frontend_api_contract.md": {
+      "bytes": 35407,
+      "sha256": "214017a7405fbf98060ffe95cefe333c16783c657c2220b01dffc3775046daa6"
+    },
+    "improvement/improvement_3/docs/frontend_architecture.md": {
+      "bytes": 17568,
+      "sha256": "da1ec5967039d7cb6d54afa8dc5697feeba2f781236ac41ce478936137984b49"
+    },
+    "improvement/improvement_3/monitoring/inspection.py": {
+      "bytes": 4950,
+      "sha256": "95aa2936ba7ba08244e8fc302ba08766335c9365104eb00dbd099bd6f7248a6a"
+    },
+    "improvement/improvement_3/monitoring/storage.py": {
+      "bytes": 11418,
+      "sha256": "886e75ea6f47ec97145b1b7df5d797f69b41d00bed197b21372c7ec056babad2"
+    },
+    "improvement/improvement_3/start_local.ps1": {
+      "bytes": 6773,
+      "sha256": "da2e89dd1b5e8694f6ba8fd706e3b58f67ce74f3e16c6f8d1b245ac3442c364a"
+    },
+    "improvement/improvement_3/stop_local.ps1": {
+      "bytes": 6167,
+      "sha256": "f58ccba5ade329f03d5f6590154ccd055a39b2c3c22b783f42ce9c5bbbbd922e"
+    },
+    "improvement/improvement_3/tests/studio_local_models.py": {
+      "bytes": 4300,
+      "sha256": "319ff4df2409427ef911089eb175b8a794f139cad11a989e8fa4d211e40625ba"
+    },
+    "improvement/improvement_3/tests/test_studio.py": {
+      "bytes": 8114,
+      "sha256": "e71adeba5304eb8620c684e857a1ad3b5ebbb0abee9b66b4a4d6adec0cb2eead"
+    },
+    "improvement/improvement_3/ui/.env.example": {
+      "bytes": 161,
+      "sha256": "378324d6edddc65726da522b00699028b8447f914c6ed50eb93d9afee54a33b5"
+    },
+    "improvement/improvement_3/ui/.gitignore": {
+      "bytes": 93,
+      "sha256": "bc78a8cfe77c852692c0e23bf1baaad8e914d597b9813b559f78fd5f2f5773cd"
+    },
+    "improvement/improvement_3/ui/AGENTS.md": {
+      "bytes": 1028,
+      "sha256": "a88ee6ff03e0224bf7fbd2c8047bddea8500b0f4bc8cd367bf7ba2378308cc75"
+    },
+    "improvement/improvement_3/ui/README.md": {
+      "bytes": 7207,
+      "sha256": "7d4504d9915dca52fdbe383ee3be02933da2576d7df62eb3d48c4acb25abfbcc"
+    },
+    "improvement/improvement_3/ui/app/agent-trace/page.tsx": {
+      "bytes": 179,
+      "sha256": "87ec3440c58f64d7d6a563fda90dd574351d2c68eed32bc87dc304a268e33947"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/experiments/[id]/route.ts": {
+      "bytes": 279,
+      "sha256": "44adcb0a971e57f3a3dc961d460bb7dfc90988648189e96f755e740aea0d5853"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/experiments/route.ts": {
+      "bytes": 206,
+      "sha256": "2aaa5876c07b30a57f186c014867b5eb37440f8f76ffe52732fe053f2a551d01"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/health/route.ts": {
+      "bytes": 201,
+      "sha256": "7e3002186f38fe12374efe7e47cf346e2f96ce05c4e8e4d487128feaa3438157"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/inspection/[id]/route.ts": {
+      "bytes": 278,
+      "sha256": "1a33f89980f780fabcfdc7d5a2ba6561531cb0d3e7b007ecb04e646e27a7aabe"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/metrics/route.ts": {
+      "bytes": 202,
+      "sha256": "5a5a4e21e741bc39ddb4399d47b0e84e7ef1492767695e4fc3a89fa41731895e"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/query/route.ts": {
+      "bytes": 201,
+      "sha256": "d6346b8ad785499746364bbcbdb34eb8f150d3738909cf012b2ec945d6b92214"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/requests/route.ts": {
+      "bytes": 203,
+      "sha256": "4f31884269d43373b2b0d79904aac6c687b85e72b04360c4f471ce640dfb6312"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/strategies/route.ts": {
+      "bytes": 205,
+      "sha256": "781838adabd7326eab19bbbda2c0d9f400fad43e1c09a337b9fab00cd3a5b5fc"
+    },
+    "improvement/improvement_3/ui/app/api/pooladapt/trace/[id]/route.ts": {
+      "bytes": 273,
+      "sha256": "c85962132b054c9bd9cae3c746ca22fcd9829d2ede6c53807bacc7afdca193c6"
+    },
+    "improvement/improvement_3/ui/app/error.tsx": {
+      "bytes": 254,
+      "sha256": "e2e4d055277256282e5fe0fe87425d5a5b9533245738398ede81b0a96ff6df4a"
+    },
+    "improvement/improvement_3/ui/app/experiments/page.tsx": {
+      "bytes": 185,
+      "sha256": "6b58c86d2649c9a69aff7367bb6185892b2f8273cdfbe12d4a7e0b9393dc8349"
+    },
+    "improvement/improvement_3/ui/app/globals.css": {
+      "bytes": 12663,
+      "sha256": "e36d28c9a1c26f182e22940b5e6676bc8268275bf7531a4faa99cb9a871fe9f3"
+    },
+    "improvement/improvement_3/ui/app/inspector/page.tsx": {
+      "bytes": 183,
+      "sha256": "33b1abec95bc78bbbed89ca11ac483c23987c193546f819ddd3e8c0efa2f3a43"
+    },
+    "improvement/improvement_3/ui/app/layout.tsx": {
+      "bytes": 517,
+      "sha256": "6f7928803a1f0c11e91bd3b60e07b5e14030ec2efb48065ea838b0fd36a02ba0"
+    },
+    "improvement/improvement_3/ui/app/logs/page.tsx": {
+      "bytes": 178,
+      "sha256": "a02b3277573e15d4d8479efb5acd5aa7219f2400ab654fb960dd6a2422942e75"
+    },
+    "improvement/improvement_3/ui/app/not-found.tsx": {
+      "bytes": 143,
+      "sha256": "99c4893d774ffc047ef98467e1239444de317e5a90c455aabe63b4583e7239f1"
+    },
+    "improvement/improvement_3/ui/app/page.tsx": {
+      "bytes": 182,
+      "sha256": "127390e442e3359853d4b2d1540de33d868590d417ed2f4015b836d6fad055e0"
+    },
+    "improvement/improvement_3/ui/app/playground/page.tsx": {
+      "bytes": 184,
+      "sha256": "23ec9ff3994709b39e855a4ee8e6d1930813c84f5de088070808dde9737960dc"
+    },
+    "improvement/improvement_3/ui/components.json": {
+      "bytes": 274,
+      "sha256": "6a83d3d39d63af3fd7a668cd88d75dfcf21cd6b1837500f166bda16da0114a69"
+    },
+    "improvement/improvement_3/ui/components/charts.tsx": {
+      "bytes": 3595,
+      "sha256": "6618697513780ef85fbef4c808603828ca7e3b3223f6effc5a221c3cf64d2888"
+    },
+    "improvement/improvement_3/ui/components/providers.tsx": {
+      "bytes": 1530,
+      "sha256": "3e61b3f78c80b024cfd499a9487023636459006c220b27f1293bd6feb0089a65"
+    },
+    "improvement/improvement_3/ui/components/shared.tsx": {
+      "bytes": 3497,
+      "sha256": "01194e9f85c8ec79e562cd9b97d221551bb6f67f9ee48466f430d5da9580605f"
+    },
+    "improvement/improvement_3/ui/components/shell.tsx": {
+      "bytes": 2802,
+      "sha256": "1a98e98aeebe981430145e7f2bf794b8f1e2522748f8e9cc5160729400d35b1b"
+    },
+    "improvement/improvement_3/ui/components/ui/button.tsx": {
+      "bytes": 845,
+      "sha256": "867315a0df0aceb0e0d13dc5b4a6bacc7ebcb2e162d17ac1091023159f4cb016"
+    },
+    "improvement/improvement_3/ui/eslint.config.mjs": {
+      "bytes": 292,
+      "sha256": "e92c5d775a63aac6964f22ee78694ab0bc64a534787574a627592432ced6e388"
+    },
+    "improvement/improvement_3/ui/features/experiments/page.tsx": {
+      "bytes": 7535,
+      "sha256": "9f70d69804b87bb6c0a201aa61fc983df07ffd0e1a16a7503d894772d29e9d92"
+    },
+    "improvement/improvement_3/ui/features/inspector/page.tsx": {
+      "bytes": 14300,
+      "sha256": "3135ac41536397ffaff04aa6091944d2d514ab46492558c7fecc66fcb533e44c"
+    },
+    "improvement/improvement_3/ui/features/logs/page.tsx": {
+      "bytes": 4161,
+      "sha256": "ed29ce344b6e1ebd83ff8f9b0864b328b18113fa3487b81a598bbc1847246469"
+    },
+    "improvement/improvement_3/ui/features/overview/metrics.tsx": {
+      "bytes": 4065,
+      "sha256": "f975319cf06a38708f47720426e4de6033a370254374f8be619c0e699d5befc9"
+    },
+    "improvement/improvement_3/ui/features/overview/page.tsx": {
+      "bytes": 3948,
+      "sha256": "13392da30d7678f78eebe56f6a304554404be37a266e0c96c5e65be1e9f5f65e"
+    },
+    "improvement/improvement_3/ui/features/playground/page.tsx": {
+      "bytes": 9087,
+      "sha256": "da6a462754be2df1ad0e6c28867738c981e2d62f705714c425e6d8353e182a0a"
+    },
+    "improvement/improvement_3/ui/features/trace/graph.tsx": {
+      "bytes": 1351,
+      "sha256": "484d96cbab9b720cb85990a5a988420191574c86edff1a81775b431ae9bae2a9"
+    },
+    "improvement/improvement_3/ui/features/trace/page.tsx": {
+      "bytes": 5233,
+      "sha256": "f04b63a015505233e2e810bd88b8d69bb204af5d64087f2e4844d6dfe7d5ed35"
+    },
+    "improvement/improvement_3/ui/lib/api/client.ts": {
+      "bytes": 1342,
+      "sha256": "19ce6e54fd7263c8ae3fa9cb78129686317462f4726ff53be19e1d1c3e488470"
+    },
+    "improvement/improvement_3/ui/lib/api/schemas.ts": {
+      "bytes": 10124,
+      "sha256": "fc629e35e6854396715aad3cd2f68f0537627eb3843961ab9f46da6e10e78c01"
+    },
+    "improvement/improvement_3/ui/lib/display.ts": {
+      "bytes": 1440,
+      "sha256": "46b7e285a5c2ca568b3df9c3cfe1b916346b99c93c512767d48e7aef53819f4d"
+    },
+    "improvement/improvement_3/ui/lib/server/backend.ts": {
+      "bytes": 3014,
+      "sha256": "8c78c3c8087b5881b9ede8476f4b1f5f4290febb9ad5755277be71075edfb4f9"
+    },
+    "improvement/improvement_3/ui/lib/server/policy.ts": {
+      "bytes": 1043,
+      "sha256": "64df0d9f2d6c0e3184e429a331823a96356b719e453f1ef14d96c5d48ecbce22"
+    },
+    "improvement/improvement_3/ui/lib/utils.ts": {
+      "bytes": 166,
+      "sha256": "0c97f5ec0478867d5369a4369f811e1b779c7f2548f671ef252f1503a6392d9d"
+    },
+    "improvement/improvement_3/ui/next-env.d.ts": {
+      "bytes": 296,
+      "sha256": "0f70629890b72a0a82e91972cc032c04b658b26c265373cb711cf576bfbf8fcc"
+    },
+    "improvement/improvement_3/ui/next.config.ts": {
+      "bytes": 140,
+      "sha256": "a229ed5b1b9c5324ad55a4f571c5e4edbd3723f68f5534cb6dadaed33f94674d"
+    },
+    "improvement/improvement_3/ui/package-lock.json": {
+      "bytes": 321051,
+      "sha256": "b6c82c56b13791bf3179ab9082ceef3f2cc55f3561e94e04c91dae3628a60d8a"
+    },
+    "improvement/improvement_3/ui/package.json": {
+      "bytes": 1420,
+      "sha256": "d7a19b6a98098149404d4bb2f7cd08f1edb96b71324f9f41afff5950c1657e34"
+    },
+    "improvement/improvement_3/ui/playwright.config.ts": {
+      "bytes": 501,
+      "sha256": "7cc821518dca617dc2d004083362381e3c888c520ab4ca64fa6abb9213a9ea1c"
+    },
+    "improvement/improvement_3/ui/postcss.config.mjs": {
+      "bytes": 83,
+      "sha256": "258faa39968594a46c2cf72ba120fb353e788ef2acc3265ddbfbc6400dd80761"
+    },
+    "improvement/improvement_3/ui/tests/components.test.tsx": {
+      "bytes": 1001,
+      "sha256": "2e593d784292d91f460c0955a2aae9380e25ccfda52a987b5bac2bc562ad28c3"
+    },
+    "improvement/improvement_3/ui/tests/contract.test.ts": {
+      "bytes": 3633,
+      "sha256": "c4f775039bc7901fb3f6f0fb1873fd5a2002cbfcde6e1e5c2b7c5e1b95c2c0ef"
+    },
+    "improvement/improvement_3/ui/tests/e2e/review.spec.ts": {
+      "bytes": 2564,
+      "sha256": "383cd074b2d395d120568c99f834dc43e73ebeb3dac71c4c0eb49f12648f3053"
+    },
+    "improvement/improvement_3/ui/tests/e2e/studio.spec.ts": {
+      "bytes": 7205,
+      "sha256": "11e717723d5c3aac7292ef3bca1b1b29a3df4bcfcf796c9ac3c15b7030fc0e11"
+    },
+    "improvement/improvement_3/ui/tests/response.test.ts": {
+      "bytes": 2862,
+      "sha256": "f042387a5c9ee6d11975416b783d7e09951e4bee75de877ec477c63af8214477"
+    },
+    "improvement/improvement_3/ui/tsconfig.json": {
+      "bytes": 700,
+      "sha256": "6d5d2c00de2d7f7548eeb79aaf0714fabecb6d8bf80df8791bd9d806640a9d5c"
+    },
+    "improvement/improvement_3/ui/vitest.config.ts": {
+      "bytes": 337,
+      "sha256": "39fd6a8c1796510f90bb5b8e71c57d25bf15c810d0c041860a8a16a6d5658d58"
+    }
+  },
+  "artifacts": {
+    "results/improvement_3/ag4/ag4_report.md": {
+      "bytes": 20249,
+      "sha256": "0349e7d1a5814d4447b415e911323af4f1565869eb3bebe49b810bd66debb23f"
+    },
+    "results/improvement_3/ag4/verification/backend_all_tests.xml": {
+      "bytes": 15725,
+      "sha256": "9324f11a7737f7ccd272c7e09a3286b5f290ccab7b464556451d318427f497f2"
+    },
+    "results/improvement_3/ag4/verification/backend_extensions_final.xml": {
+      "bytes": 1038,
+      "sha256": "f5802b009d941405187b7e2fd7a10d60ac70fcfeaff33a88a0f0ed299b2c4de3"
+    },
+    "results/improvement_3/ag4/verification/backend_regression.xml": {
+      "bytes": 15075,
+      "sha256": "0ffc6b9817574cf0860bbcb2cb684349a406b02fd87d6802da4ecaad0a3a1a2b"
+    },
+    "results/improvement_3/ag4/verification/browser_tests.xml": {
+      "bytes": 592,
+      "sha256": "fb6baecbd29d4cc9c740a502315aa23511df301d0d499d764b84552b5e0c6a8d"
+    },
+    "results/improvement_3/ag4/verification/build.log": {
+      "bytes": 1186,
+      "sha256": "6d0aadcffa437b8bdf7b285978f71dd2a4b80d58fae76e6848a88cd5e56e23de"
+    },
+    "results/improvement_3/ag4/verification/dependencies.json": {
+      "bytes": 4867,
+      "sha256": "66ba8cd51d5138a7e6433f9651a1816296ec3bd72d5f9e0aff791bfc4f23102b"
+    },
+    "results/improvement_3/ag4/verification/end_to_end_smoke.json": {
+      "bytes": 2638,
+      "sha256": "7287d8ae990e763a7335444db62487575e6a3c3f8b564c551bf474efca4700d7"
+    },
+    "results/improvement_3/ag4/verification/frontend_tests.log": {
+      "bytes": 483,
+      "sha256": "c71545a47a841a9be68d999b07fb9b1fa7c2863666119a008519ce38c524d4a2"
+    },
+    "results/improvement_3/ag4/verification/frontend_tests.xml": {
+      "bytes": 3237,
+      "sha256": "debd25dbf8d94b91c1b6cf193a4f5990ab70ee922a74bd316eaab35f2a2f84d0"
+    },
+    "results/improvement_3/ag4/verification/lint.log": {
+      "bytes": 42,
+      "sha256": "dff0ea255391f0f6f45e90e343563c28047417140246663f0a079677853f1029"
+    },
+    "results/improvement_3/ag4/verification/local_lifecycle_summary.json": {
+      "bytes": 1890,
+      "sha256": "c4c61ee911da983a2823d797896af3006c26c331f5092e369aa2d9d6a69f95e8"
+    },
+    "results/improvement_3/ag4/verification/typecheck.log": {
+      "bytes": 130,
+      "sha256": "a1a462663bafee0869d9e45e1b45f47550bc459a6a0ffab81e877bb22d86387b"
+    },
+    "results/improvement_3/ag4/verification/visual_review.json": {
+      "bytes": 233,
+      "sha256": "ca18537dd79b25c348d1a822894ae450a78fcf3c8a77f3ab1bc1c2e666ef0cdc"
+    },
+    "results/improvement_3/ag4/verification/visual_review_tests.xml": {
+      "bytes": 433,
+      "sha256": "6f705f0571ee599b6cc1dcba409fc258afd4c88af005cda161d2c4ddef95b934"
+    }
+  },
+  "limitations": [
+    "S2/S4 pending genuine 2B",
+    "Approved research catalog empty",
+    "External generation validation pending",
+    "Model/index cold-warm lifecycle unknown",
+    "Local-only authentication/concurrency boundary",
+    "Legacy or expired candidate snapshots unavailable"
+  ],
+  "results_ignored_by_existing_rules": true,
+  "runtime_databases_dependencies_and_cache_excluded": true,
+  "release": "PoolAdapt Studio v0.1 (Functional MVP)",
+  "parent_commit": "02b62337f8b39fc1e5dbbc228befa04de7bf5727",
+  "git_checkpoint": {
+    "commit_identity": "The Git commit containing this manifest; self hash intentionally omitted",
+    "commit_message": "feat(imp3): complete PoolAdapt Studio v0.1 and local lifecycle management",
+    "push_target": "origin/mth/imp3_agentic_system",
+    "preserved_checkpoints": {
+      "AG3": "b83aa1c6a81d83806dea628480edf92ec3852154",
+      "AG4.0": "02b62337f8b39fc1e5dbbc228befa04de7bf5727"
+    },
+    "scope": "Reviewed Improvement 3 files only; no merge, force-push, AG5 or deployment"
+  },
+  "local_lifecycle": {
+    "scripts": [
+      "improvement/improvement_3/start_local.ps1",
+      "improvement/improvement_3/stop_local.ps1"
+    ],
+    "verification": "results/improvement_3/ag4/verification/local_lifecycle_summary.json",
+    "fixes": [
+      "Wait for executable identity after launch",
+      "Discover child ownership around listener readiness",
+      "Handle child-exit/taskkill stderr races",
+      "Match snapshot and live creation identity"
+    ],
+    "duplicate_start_checked": true,
+    "unrelated_processes_preserved": true,
+    "ports_released_on_stop": [
+      3000,
+      8000
+    ]
+  },
+  "artifact_publication_policy": "Explicit reviewed report, manifest and verification allowlist added from ignored results; .gitignore unchanged. Manifest excludes its own hash. Existing Execution Logs page source is explicitly included despite the broad logs/ rule.",
+  "excluded_artifacts": [
+    "node_modules",
+    ".next",
+    "Python/runtime dependencies",
+    "datasets",
+    "model weights",
+    "embedding caches",
+    "runtime databases",
+    "credentials",
+    "temporary files",
+    "raw lifecycle/PID reports",
+    "machine-specific one-time verification scripts",
+    "local screenshots"
+  ]
+}

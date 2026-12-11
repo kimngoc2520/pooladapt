@@ -50,7 +50,7 @@ class CrossEncoderAdapter:
                        'document': CrossEncoderReranker._document_text(row)})
 
     def score(self, context: QueryContext, selected_ids: list[str], pool: list[dict[str, Any]],
-              allowance: BudgetManager) -> dict[str, float]:
+              allowance: BudgetManager, *, outcomes: dict[str, str] | None = None) -> dict[str, float]:
         """Charge before dispatch, validate atomically, discard late/partial output."""
         # A full fallback can have e.g. 90 previously unscored pairs, not grid K.
         validate_selection(selected_ids, pool, len(selected_ids), require_grid=False)
@@ -80,6 +80,9 @@ class CrossEncoderAdapter:
                     raise EngineError("RERANK_FAILED") from error
                 allowance.finish_pairs(len(missing), success=True)
             allowance.check_deadline()  # Synchronous calls may finish late; never publish their output.
+            if outcomes is not None:
+                outcomes.update({row['id']: 'hit' if value is not None else 'miss'
+                                 for row, value in zip(selected, found)})
             for key, row, value in zip(keys, selected, found):
                 if value is None:
                     self._owned[key] = scores[row['id']]

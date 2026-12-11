@@ -1,7 +1,9 @@
 # Improvement 3: PoolAdapt agentic system and PoolAdapt Studio planning
 
+**PoolAdapt Studio v0.1 (Functional MVP), accepted COMPLETE for local development.**
+
 **AG1 design preserved; AG2 engine and AG3 local backend implemented.
-AG4.0 web planning COMPLETE; AG4.1–AG4.7 frontend implementation NOT STARTED;
+AG4.0 web planning COMPLETE; AG4.1–AG4.7 implemented and verified locally;
 AG5 pending research integration.**
 Research: candidate-level selective reranking for large candidate pools in
 Agentic Hybrid RAG. The question is whether bounded orchestration can control
@@ -14,8 +16,8 @@ The approved frontend direction is **Next.js App Router + TypeScript + Tailwind
 CSS + shadcn/ui**, replacing the provisional AG1 Streamlit/Plotly proposal.
 Use Lucide React, Recharts, TanStack Table/Query, React Flow and Zod, with
 Vitest/Playwright; retain FastAPI, the existing Python state machine and local
-AG3 trace store. No frontend project or dependencies have been initialized.
-The planned root is `improvement/improvement_3/ui/` in this repository.
+AG3 trace store. At AG4.0 no frontend project or dependencies had been initialized.
+The approved root, now implemented, is `improvement/improvement_3/ui/` in this repository.
 
 Planning documents (authoritative for future frontend work):
 
@@ -35,9 +37,71 @@ Improvement 2B integration. Evidence-only mode never implies a generated answer.
 Node 24.18.0 and npm 11.16.0 are available; use `npm.cmd` under the current
 PowerShell policy. AG4.0 changed documentation only, preserved uncommitted AG3
 work and performed no inference, installations, benchmark access or deployment.
-The specifications await review and implementation approval. **Stop at AG4.0.**
+The AG4.0 baseline was subsequently approved and implemented. See the current
+AG4 status below; the planning statements above describe the historical freeze.
 Historical AG1 source references below remain historical; frontend planning
 supersedes only their provisional UI/stack proposals, without rewriting them.
+
+## AG4: local PoolAdapt Studio application
+
+From the repository root in PowerShell, start the existing authorized fictional
+demo and frontend (installed dependencies and pinned local models are required):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\improvement\improvement_3\start_local.ps1
+```
+
+The script waits for FastAPI readiness on port 8000, starts Next.js on port 3000,
+verifies the frontend health proxy, then opens the default browser. It downloads
+nothing and installs nothing. Use `-NoBrowser` to skip opening the browser, or
+`-TimeoutSeconds 600` for slower model startup (default: 300 seconds per service).
+Scripts resolve paths relative to themselves, so they also work from other directories.
+
+To shut down the processes started by these scripts, including their children:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\improvement\improvement_3\stop_local.ps1
+```
+
+Process identities (PID, creation time and executable), logs and the lifecycle lock
+live in `results/improvement_3/ag4/local_dev/`. Keep `processes.json` until shutdown.
+`-ExecutionPolicy Bypass` applies only to the launched PowerShell process; it
+allows these local scripts under this machine's existing restrictive policy
+without changing the user or machine execution policy.
+Duplicate starts leave managed processes running; use stop then start to restart.
+Startup failures clean up owned processes. Concurrent start/stop operations are
+rejected. Process-tree and port inspection must be available to the current user.
+An existing manually started server is not adopted: occupied ports are reported
+as conflicts, and unrelated Python/Node processes are never stopped. Stop those
+manual servers from their original terminal before switching to these scripts.
+Successful shutdown releases ports 3000/8000; any unrelated listener is reported
+and left running. The scripts use the same offline demo environment and commands
+documented in [the UI README](ui/README.md), with no research-policy changes.
+
+All six routes are implemented in `ui/`: Overview, Playground, Candidate Inspector,
+Agent Trace, Experiments and Execution Logs. All 17 visualization components exist;
+V01–V08 and V14–V17 consume recorded execution metadata, with unknown/missing values
+preserved. V09–V13 have functional chart components and honest empty states because
+the approved aggregate catalog is empty. No benchmark result is fabricated.
+
+Additive backend capabilities: per-corpus readiness; HMAC candidate sidecars captured
+during execution; GET `/inspection/{request_id}`; bounded GET `/requests`; operational
+action/budget/cache/timestamp metadata; read-only GET `/experiments` and
+`/experiments/{id}`. Existing five AG3 endpoints and strict trace schema remain
+compatible. No raw query, passage or answer was added to durable logs.
+
+The frontend uses app-root submission protection, no POST retry, GET-only navigation,
+runtime Zod validation, a server-side local route allowlist, bounded polling and
+transient result caching. S2/S4 and real external generation remain unavailable.
+Pair-cache reuse is measured; model/index cold-warm lifecycle remains unknown.
+
+Use [UI startup and dependency instructions](ui/README.md). Actual tests, five-case
+real offline-model browser smoke, screenshots, source hashes and limitations are
+in [AG4 report](../../results/improvement_3/ag4/ag4_report.md) and
+[manifest](../../results/improvement_3/ag4/manifest.json). The checkpoint includes
+reviewed lightweight sanitized verification copies; runtime artifacts remain ignored.
+AG3 and AG4.0 checkpoints are preserved in history. AG5 and cloud deployment were not
+started. No benchmark queries/qrels, shared research caches or external LLMs used.
 
 Source inspected: `328355c1e34f318d0ff0d0c2f0553d6ab6b19913`, branch
 `mth/imp3_agentic_system`. The requested `D:/NAM 4/pooladapt-3` did not exist;
