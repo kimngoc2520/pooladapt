@@ -1,0 +1,5 @@
+analysis_label,method,outside,promoted,retained,lost,net,net_positive,net_zero,net_negative,baseline_top10_positive,promotion_rate
+"exploratory, Development-only",prefix-20,62,43,719,27,16,43,740,26,746,0.6935483870967742
+"exploratory, Development-only",prefix-30,83,51,713,33,18,50,727,32,746,0.6144578313253012
+"exploratory, Development-only",prefix-50,112,56,705,41,15,54,715,40,746,0.5
+"exploratory, Development-only",full,129,53,703,43,10,52,715,42,746,0.4108527131782946

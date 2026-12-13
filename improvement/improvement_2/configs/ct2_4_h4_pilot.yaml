@@ -1,0 +1,117 @@
+{
+  "config_version": "ct2.4-h4-pilot-v1",
+  "approval": {
+    "source": "User task: H4 Implementation, Training, Feasibility Pilot and Evaluation",
+    "date": "2026-12-08",
+    "task_text_sha256": "42867221d67c708c6ddc49fb5a204630365c9195142ce3f1d07a75153c068987",
+    "scope": "One bounded Development-only H4 feasibility pilot; staged Gate E dependency exception",
+    "candidate_design": "improvement/improvement_2/docs/ct2_4_candidate_design.md",
+    "candidate_design_sha256": "f33e9a5855b77b16ea9470b49c97cd819f4eb5b51c2d92405494b7d34085e8f7",
+    "formal_gate_e_activation": false,
+    "independent_confirmatory_ct2_4": false
+  },
+  "statistical_configuration": {
+    "path": "improvement/improvement_2/configs/statistical_analysis_config.yaml",
+    "raw_sha256": "386b655906ecada022327fdc03eb676b29ce1f3f8d108d855a20a19c2248c21d"
+  },
+  "data": {
+    "scope": "SciFact Development only",
+    "n_queries": 809,
+    "split_counts": {"TRAIN": 647, "VALIDATION": 162},
+    "canonical_table": "results/baseline_verification/query_level_table.csv",
+    "canonical_raw_sha256": "a8f482350d3c9764df14ab84fd765c247105cd3e8af41a25f31db1f4eaf50e99",
+    "canonical_lf_normalized_sha256": "645b7b37a65aa073e324c624bb0f201b46695a0d5199a85bcc670724bc517b9f",
+    "current_run": "results/runs/a1_development_20261204T075823Z",
+    "feature_schema": "improvement/improvement_2/configs/query_level_schema.yaml",
+    "k_grid": [10, 20, 30, 50, 100],
+    "candidate_pool_n": 100,
+    "candidate_selection": "Unchanged RRF prefix-K"
+  },
+  "model": {
+    "family": "multi_output_ridge",
+    "output_budgets": [20, 30, 50, 100],
+    "target": "Q(q,K) - Q(q,10)",
+    "gain_k10": 0.0,
+    "signed_targets": true,
+    "target_clipping": false,
+    "monotonicity_constraints": false,
+    "alpha_grid": [0.001, 0.01, 0.1, 1, 10, 100, 1000],
+    "shared_alpha": true,
+    "fit_intercept": true,
+    "solver": "svd",
+    "preprocessing": ["training_fold_median_imputation", "training_fold_StandardScaler"],
+    "incomplete_targets": "reject",
+    "entirely_missing_training_feature": "reject",
+    "feature_order_source": "data.feature_schema:feature_columns"
+  },
+  "cv": {
+    "outer_folds": 5,
+    "outer_repetitions": 10,
+    "outer_shuffle_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "inner_folds": 3,
+    "inner_seed": "repeat*100+fold",
+    "stratification_groups": [[10], [20, 30], [50, 100]],
+    "selection_objective": "Unweighted mean inner-fold MSE over queries and four budget outputs",
+    "alpha_tie_break": "Smallest alpha on an exact minimum-MSE tie",
+    "aggregation": "Mean of ten outer-held-out gain vectors per query",
+    "expected_real_pipeline_fits": 1100,
+    "require_saved_current_outer_membership_match": true
+  },
+  "calibration": {
+    "rule": "argmax_K(predicted_gain(q,K) - lambda*(K-10))",
+    "utility_tie_break": "smaller_K",
+    "lambda_bounds": [-100, 100],
+    "iterations": 80,
+    "allow_negative_lambda": true,
+    "require_bracketing": true,
+    "objective": "cost_only",
+    "selection_key": ["absolute_target_deviation", "mean_k", "abs_lambda", "lambda"],
+    "population": "Same pooled-OOF 809-query Development batch as saved Current",
+    "online_updates": false,
+    "random_budget_mixing": false,
+    "require_each_policy_target_tolerance": true,
+    "require_pairwise_mean_k_tolerance": true,
+    "tolerance_source": "statistical_configuration:cost.tolerance"
+  },
+  "evaluation": {
+    "primary": "OP1",
+    "secondary_exploratory": "OP2",
+    "targets_source": "statistical_configuration:cost.targets",
+    "delta_imp": 0.005,
+    "bootstrap_source": "statistical_configuration:research",
+    "bootstrap_stream": 3203859712,
+    "common_query_draws_across_ops": true,
+    "resample_policy_refitting": false,
+    "resample_lambda_recalibration": false,
+    "relative_gain_definition": "(mean_Q_candidate - mean_Q_current) / mean_Q_current; unavailable if denominator zero",
+    "decision_rules": {
+      "SUCCESS": "L > delta_imp",
+      "BELOW_REQUIREMENT": "U < delta_imp",
+      "INCONCLUSIVE": "otherwise, including boundary equality",
+      "INVALID/UNAVAILABLE": "Integrity, protocol or cost-matching failure"
+    },
+    "secondary_cannot_rescue_primary": true,
+    "evidence_status": "Exploratory Development evaluation conditional on saved pooled-OOF protocol"
+  },
+  "feasibility": {
+    "method": "Normal-approximation paired MDE_0 with ddof=1; not a bootstrap-power guarantee",
+    "alpha_power_source": "statistical_configuration:research",
+    "planning_effect": 0.01,
+    "sensitivity_effects": [0.0075, 0.01, 0.015],
+    "planning_margin_definition": "planning_effect - evaluation.delta_imp",
+    "screen": "MDE_0 <= planning_margin for a valid matched OP1 comparison",
+    "unmatched_op1": "NOT_ASSESSABLE"
+  },
+  "execution": {
+    "development_pilot_authorized": true,
+    "current_a1_rerun": false,
+    "gate_c_rerun": false,
+    "test_access": false,
+    "retrieval_or_cross_encoder_inference": false,
+    "improvement_2b": false,
+    "dependency_installation": false,
+    "additional_model_search": false,
+    "commit_merge_push": false
+  },
+  "output_directory": "results/ct2_4/h4_pilot"
+}

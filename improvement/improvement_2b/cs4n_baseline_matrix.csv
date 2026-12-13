@@ -1,0 +1,301 @@
+population,N,K,method,source_policy,metric,mean,sd_ddof1,k100_identity_status
+all_development,809,10,RRF,RRF,ndcg10,0.7052675070605492,0.3847882909571108,informative
+all_development,809,10,RRF,RRF,recall10,0.819447878038731,0.37613710628819724,informative
+all_development,809,10,RRF,RRF,mrr10,0.6740228971687563,0.4124235361697301,informative
+all_development,809,10,BM25,BM25,ndcg10,0.6874399684400698,0.40242267878254095,informative
+all_development,809,10,BM25,BM25,recall10,0.7836629583848372,0.4028295152860222,informative
+all_development,809,10,BM25,BM25,mrr10,0.6630746365295191,0.4233154757207269,informative
+all_development,809,10,Dense,Dense,ndcg10,0.6943958241176651,0.4018319234011119,informative
+all_development,809,10,Dense,Dense,recall10,0.7855583024309848,0.40417478224995146,informative
+all_development,809,10,Dense,Dense,mrr10,0.6717812506131419,0.42410595531742884,informative
+all_development,809,10,Random,Random,ndcg10,0.08966235014200072,0.03280291409112303,informative
+all_development,809,10,Random,Random,recall10,0.09567974866089823,0.029702123600428714,informative
+all_development,809,10,Random,Random,mrr10,0.09419565356014677,0.04810283523607186,informative
+all_development,809,20,RRF,RRF,ndcg10,0.7123967538743238,0.37524606676650263,informative
+all_development,809,20,RRF,RRF,recall10,0.8374742480428513,0.3599716273926462,informative
+all_development,809,20,RRF,RRF,mrr10,0.6781790177958287,0.40764634333488214,informative
+all_development,809,20,BM25,BM25,ndcg10,0.6910922716094289,0.3974146198260247,informative
+all_development,809,20,BM25,BM25,recall10,0.7944169756901525,0.3946798897271479,informative
+all_development,809,20,BM25,BM25,mrr10,0.6641155061117978,0.42027802069089903,informative
+all_development,809,20,Dense,Dense,ndcg10,0.7008971600303505,0.3887394582381836,informative
+all_development,809,20,Dense,Dense,recall10,0.8127523691800577,0.3832011973656797,informative
+all_development,809,20,Dense,Dense,mrr10,0.67097877057704,0.4161100530654049,informative
+all_development,809,20,Random,Random,ndcg10,0.16932296670688066,0.06369401184882269,informative
+all_development,809,20,Random,Random,recall10,0.18626256695508858,0.055458138344636684,informative
+all_development,809,20,Random,Random,mrr10,0.17399542841446425,0.08720793857935198,informative
+all_development,809,30,RRF,RRF,ndcg10,0.7113310508047052,0.3735604138483022,informative
+all_development,809,30,RRF,RRF,recall10,0.8395344046147507,0.35802667852354875,informative
+all_development,809,30,RRF,RRF,mrr10,0.6767236643318225,0.406866138376727,informative
+all_development,809,30,BM25,BM25,ndcg10,0.6916220408638347,0.395639462210865,informative
+all_development,809,30,BM25,BM25,recall10,0.7974042027194067,0.39213526834331663,informative
+all_development,809,30,BM25,BM25,mrr10,0.6637981438970314,0.4187212634463608,informative
+all_development,809,30,Dense,Dense,ndcg10,0.7003468181948589,0.3869119218235334,informative
+all_development,809,30,Dense,Dense,recall10,0.815636588380717,0.3808260798344512,informative
+all_development,809,30,Dense,Dense,mrr10,0.6695033060607845,0.41509935409621285,informative
+all_development,809,30,Random,Random,ndcg10,0.24221858798903287,0.09846004412663222,informative
+all_development,809,30,Random,Random,recall10,0.2693255047383601,0.08764566860891346,informative
+all_development,809,30,Random,Random,mrr10,0.24537372221241197,0.12310117345287531,informative
+all_development,809,50,RRF,RRF,ndcg10,0.709589053618579,0.37613247073180545,informative
+all_development,809,50,RRF,RRF,recall10,0.8334569427276473,0.36359440629988615,informative
+all_development,809,50,RRF,RRF,mrr10,0.6768639511840995,0.40784708285737287,informative
+all_development,809,50,BM25,BM25,ndcg10,0.6918087351475631,0.39474309839210037,informative
+all_development,809,50,BM25,BM25,recall10,0.8001854140914709,0.3920408032739098,informative
+all_development,809,50,BM25,BM25,mrr10,0.6627008652657602,0.41892391770160375,informative
+all_development,809,50,Dense,Dense,ndcg10,0.7048182779273376,0.383520273283887,informative
+all_development,809,50,Dense,Dense,recall10,0.8211990111248455,0.37499641227342806,informative
+all_development,809,50,Dense,Dense,mrr10,0.6738747621009673,0.4127012600389606,informative
+all_development,809,50,Random,Random,ndcg10,0.3853626085466236,0.1751008559237925,informative
+all_development,809,50,Random,Random,recall10,0.4372008652657602,0.1612228627822721,informative
+all_development,809,50,Random,Random,mrr10,0.3814222805933251,0.2006574645639615,informative
+all_development,809,100,Full_Rerank,RRF,ndcg10,0.7063278408413673,0.3788292456769998,Full Rerank reference (K=100)
+all_development,809,100,Full_Rerank,RRF,recall10,0.8287185826122785,0.36746836006822936,Full Rerank reference (K=100)
+all_development,809,100,Full_Rerank,RRF,mrr10,0.6743912727843506,0.4099385847492949,Full Rerank reference (K=100)
+all_development,809,100,BM25,BM25,ndcg10,0.7063278408413673,0.3788292456769998,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,BM25,BM25,recall10,0.8287185826122785,0.36746836006822936,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,BM25,BM25,mrr10,0.6743912727843506,0.4099385847492949,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Dense,Dense,ndcg10,0.7063278408413673,0.3788292456769998,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Dense,Dense,recall10,0.8287185826122785,0.36746836006822936,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Dense,Dense,mrr10,0.6743912727843506,0.4099385847492949,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Random,Random,ndcg10,0.7063278408413673,0.3788292456769998,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Random,Random,recall10,0.8287185826122785,0.36746836006822936,identical by construction to Full Rerank (RRF K=100)
+all_development,809,100,Random,Random,mrr10,0.6743912727843506,0.4099385847492949,identical by construction to Full Rerank (RRF K=100)
+train,647,10,RRF,RRF,ndcg10,0.6973919316965203,0.3895039437759315,informative
+train,647,10,RRF,RRF,recall10,0.8094023699124163,0.38322287641051744,informative
+train,647,10,RRF,RRF,mrr10,0.6675253305856088,0.4156012129034067,informative
+train,647,10,BM25,BM25,ndcg10,0.6767615429153456,0.4070940110490772,informative
+train,647,10,BM25,BM25,recall10,0.7723853683668213,0.40962776176049953,informative
+train,647,10,BM25,BM25,mrr10,0.6531795098255686,0.4266168351575686,informative
+train,647,10,Dense,Dense,ndcg10,0.6846630766218268,0.4047254543628877,informative
+train,647,10,Dense,Dense,recall10,0.7782328696548171,0.40864276437993324,informative
+train,647,10,Dense,Dense,mrr10,0.6621911876548662,0.42725345496060524,informative
+train,647,10,Random,Random,ndcg10,0.08884445500863694,0.03306868971764136,informative
+train,647,10,Random,Random,recall10,0.09540816589386913,0.030066319823944504,informative
+train,647,10,Random,Random,mrr10,0.09265203871347612,0.04731504606942636,informative
+train,647,20,RRF,RRF,ndcg10,0.7018923994571848,0.38200742483573275,informative
+train,647,20,RRF,RRF,recall10,0.8265327150953117,0.37021124129090377,informative
+train,647,20,RRF,RRF,mrr10,0.6678467162238414,0.41311402384820467,informative
+train,647,20,BM25,BM25,ndcg10,0.6806500211524085,0.4028514989468369,informative
+train,647,20,BM25,BM25,recall10,0.7831272539927873,0.40244025867192973,informative
+train,647,20,BM25,BM25,mrr10,0.6541498000539732,0.4242287910029433,informative
+train,647,20,Dense,Dense,ndcg10,0.6915984510924572,0.39254422985621856,informative
+train,647,20,Dense,Dense,recall10,0.8056671818650181,0.3890282281943503,informative
+train,647,20,Dense,Dense,mrr10,0.6612460440126592,0.4195523235000986,informative
+train,647,20,Random,Random,ndcg10,0.16773166800062206,0.06431233478170982,informative
+train,647,20,Random,Random,recall10,0.18571831530139105,0.05643428480001999,informative
+train,647,20,Random,Random,mrr10,0.17124819680577022,0.08636888614078812,informative
+train,647,30,RRF,RRF,ndcg10,0.702392245521146,0.3780552026329014,informative
+train,647,30,RRF,RRF,recall10,0.8321998969603297,0.36512659008022835,informative
+train,647,30,RRF,RRF,mrr10,0.667478104070067,0.41069996936885655,informative
+train,647,30,BM25,BM25,ndcg10,0.6817717185347172,0.4006726308827924,informative
+train,647,30,BM25,BM25,recall10,0.7860896445131376,0.3994897548008503,informative
+train,647,30,BM25,BM25,mrr10,0.6549998773337259,0.42221178027785466,informative
+train,647,30,Dense,Dense,ndcg10,0.6919423961871761,0.38983817701563667,informative
+train,647,30,Dense,Dense,recall10,0.8108191653786708,0.3849180669033488,informative
+train,647,30,Dense,Dense,mrr10,0.6602358872451608,0.4182926829549804,informative
+train,647,30,Random,Random,ndcg10,0.2404858590810792,0.10013323222325962,informative
+train,647,30,Random,Random,recall10,0.26867362184441007,0.0900523789724767,informative
+train,647,30,Random,Random,mrr10,0.2422596477024607,0.12266445776884181,informative
+train,647,50,RRF,RRF,ndcg10,0.7015916917094905,0.38077332083824184,informative
+train,647,50,RRF,RRF,recall10,0.8253735188047399,0.3705799159841533,informative
+train,647,50,RRF,RRF,mrr10,0.6690555923554378,0.41145751818524984,informative
+train,647,50,BM25,BM25,ndcg10,0.6808183249116603,0.4015769877179949,informative
+train,647,50,BM25,BM25,recall10,0.7860896445131376,0.40185077958735455,informative
+train,647,50,BM25,BM25,mrr10,0.6531126567061653,0.423942000031681,informative
+train,647,50,Dense,Dense,ndcg10,0.6968610629611053,0.3875241319250224,informative
+train,647,50,Dense,Dense,recall10,0.8146831530139104,0.38035017052942105,informative
+train,647,50,Dense,Dense,mrr10,0.6657558695812174,0.4165235119031067,informative
+train,647,50,Random,Random,ndcg10,0.3804354945579199,0.17746311633505465,informative
+train,647,50,Random,Random,recall10,0.4327609479649665,0.16438172822392694,informative
+train,647,50,Random,Random,mrr10,0.3753488751502662,0.20093874994786592,informative
+train,647,100,Full_Rerank,RRF,ndcg10,0.6980072495859766,0.3836835102380152,Full Rerank reference (K=100)
+train,647,100,Full_Rerank,RRF,recall10,0.8194487377640391,0.3751917135099324,Full Rerank reference (K=100)
+train,647,100,Full_Rerank,RRF,mrr10,0.6665280537768946,0.4134636001644198,Full Rerank reference (K=100)
+train,647,100,BM25,BM25,ndcg10,0.6980072495859766,0.3836835102380152,identical by construction to Full Rerank (RRF K=100)
+train,647,100,BM25,BM25,recall10,0.8194487377640391,0.3751917135099324,identical by construction to Full Rerank (RRF K=100)
+train,647,100,BM25,BM25,mrr10,0.6665280537768946,0.4134636001644198,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Dense,Dense,ndcg10,0.6980072495859766,0.3836835102380152,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Dense,Dense,recall10,0.8194487377640391,0.3751917135099324,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Dense,Dense,mrr10,0.6665280537768946,0.4134636001644198,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Random,Random,ndcg10,0.6980072495859766,0.3836835102380152,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Random,Random,recall10,0.8194487377640391,0.3751917135099324,identical by construction to Full Rerank (RRF K=100)
+train,647,100,Random,Random,mrr10,0.6665280537768946,0.4134636001644198,identical by construction to Full Rerank (RRF K=100)
+validation,162,10,RRF,RRF,ndcg10,0.736721193853924,0.3648100928344162,informative
+validation,162,10,RRF,RRF,recall10,0.8595679012345679,0.3445914833420018,informative
+validation,162,10,RRF,RRF,mrr10,0.6999730550656477,0.3996810396021975,informative
+validation,162,10,BM25,BM25,ndcg10,0.730087754332024,0.38142947458563,informative
+validation,162,10,BM25,BM25,recall10,0.8287037037037037,0.37224372382094717,informative
+validation,162,10,BM25,BM25,mrr10,0.7025940623162845,0.4087608859719261,informative
+validation,162,10,Dense,Dense,ndcg10,0.7332667354127725,0.3888529512401401,informative
+validation,162,10,Dense,Dense,recall10,0.8148148148148148,0.38564654467388865,informative
+validation,162,10,Dense,Dense,mrr10,0.7100823045267489,0.4103479815031514,informative
+validation,162,10,Random,Random,ndcg10,0.09292888194006468,0.031607658417979856,informative
+validation,162,10,Random,Random,recall10,0.09676440329218107,0.028264383862404808,informative
+validation,162,10,Random,Random,mrr10,0.1003605844601215,0.05081384996299017,informative
+validation,162,20,RRF,RRF,ndcg10,0.7543493298489465,0.3448564641667669,informative
+validation,162,20,RRF,RRF,recall10,0.8811728395061729,0.3130205196426473,informative
+validation,162,20,RRF,RRF,mrr10,0.7194444444444444,0.38348258264141016,informative
+validation,162,20,BM25,BM25,ndcg10,0.7327968151013562,0.373193311901404,informative
+validation,162,20,BM25,BM25,recall10,0.8395061728395061,0.35966824339003617,informative
+validation,162,20,BM25,BM25,mrr10,0.7039168136390359,0.4029272468187961,informative
+validation,162,20,Dense,Dense,ndcg10,0.7380345963440352,0.37201398939631586,informative
+validation,162,20,Dense,Dense,recall10,0.8410493827160493,0.35873762107704027,informative
+validation,162,20,Dense,Dense,mrr10,0.7098495982755242,0.40097380799191645,informative
+validation,162,20,Random,Random,ndcg10,0.17567833870039498,0.06094035980510837,informative
+validation,162,20,Random,Random,recall10,0.18843621399176955,0.05148313722133977,informative
+validation,162,20,Random,Random,mrr10,0.18496739662943368,0.08991868450973703,informative
+validation,162,30,RRF,RRF,ndcg10,0.7470310941285494,0.35391418282903336,informative
+validation,162,30,RRF,RRF,recall10,0.8688271604938271,0.3275646743830726,informative
+validation,162,30,RRF,RRF,mrr10,0.7136488340192044,0.3902258634552633,informative
+validation,162,30,BM25,BM25,ndcg10,0.7309625257214832,0.37346209029193783,informative
+validation,162,30,BM25,BM25,recall10,0.8425925925925926,0.35888120762590164,informative
+validation,162,30,BM25,BM25,mrr10,0.6989368998628258,0.4038383072505214,informative
+validation,162,30,Dense,Dense,ndcg10,0.7339126270773946,0.37429003136950295,informative
+validation,162,30,Dense,Dense,recall10,0.8348765432098766,0.3645421490754843,informative
+validation,162,30,Dense,Dense,mrr10,0.7065157750342935,0.4012180147352555,informative
+validation,162,30,Random,Random,ndcg10,0.2491388077633911,0.09143893165943844,informative
+validation,162,30,Random,Random,recall10,0.271929012345679,0.0774917053054776,informative
+validation,162,30,Random,Random,mrr10,0.2578107975700568,0.12443497289819781,informative
+validation,162,50,RRF,RRF,ndcg10,0.7415291348233958,0.3563375602658471,informative
+validation,162,50,RRF,RRF,recall10,0.8657407407407407,0.3333656816601923,informative
+validation,162,50,RRF,RRF,mrr10,0.7080491867528904,0.39278479807837924,informative
+validation,162,50,BM25,BM25,ndcg10,0.7357025340526809,0.36404732923374494,informative
+validation,162,50,BM25,BM25,recall10,0.8564814814814815,0.3455636717129413,informative
+validation,162,50,BM25,BM25,mrr10,0.70099451303155,0.3972046207478204,informative
+validation,162,50,Dense,Dense,ndcg10,0.7365980191813646,0.36652933585843783,informative
+validation,162,50,Dense,Dense,recall10,0.8472222222222222,0.35272893539282263,informative
+validation,162,50,Dense,Dense,mrr10,0.7063002155594749,0.39666106664838996,informative
+validation,162,50,Random,Random,ndcg10,0.40504065021755714,0.16438315072712015,informative
+validation,162,50,Random,Random,recall10,0.4549331275720165,0.14707722916485672,informative
+validation,162,50,Random,Random,mrr10,0.4056784122085048,0.1982927101797269,informative
+validation,162,100,Full_Rerank,RRF,ndcg10,0.7395588441885145,0.35799701252876714,Full Rerank reference (K=100)
+validation,162,100,Full_Rerank,RRF,recall10,0.8657407407407407,0.3333656816601923,Full Rerank reference (K=100)
+validation,162,100,Full_Rerank,RRF,mrr10,0.7057956104252401,0.3952297069626592,Full Rerank reference (K=100)
+validation,162,100,BM25,BM25,ndcg10,0.7395588441885145,0.35799701252876714,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,BM25,BM25,recall10,0.8657407407407407,0.3333656816601923,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,BM25,BM25,mrr10,0.7057956104252401,0.3952297069626592,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Dense,Dense,ndcg10,0.7395588441885145,0.35799701252876714,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Dense,Dense,recall10,0.8657407407407407,0.3333656816601923,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Dense,Dense,mrr10,0.7057956104252401,0.3952297069626592,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Random,Random,ndcg10,0.7395588441885145,0.35799701252876714,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Random,Random,recall10,0.8657407407407407,0.3333656816601923,identical by construction to Full Rerank (RRF K=100)
+validation,162,100,Random,Random,mrr10,0.7057956104252401,0.3952297069626592,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,10,RRF,RRF,ndcg10,0.7371594485942949,0.3622514905604374,informative
+positive_in_pool,774,10,RRF,RRF,recall10,0.8565030146425495,0.3407435100400662,informative
+positive_in_pool,774,10,RRF,RRF,mrr10,0.7045019687461548,0.3953407783831429,informative
+positive_in_pool,774,10,BM25,BM25,ndcg10,0.7185257551266363,0.3832906235646684,informative
+positive_in_pool,774,10,BM25,BM25,recall10,0.8190999138673557,0.37490667833297836,informative
+positive_in_pool,774,10,BM25,BM25,mrr10,0.6930586317214225,0.40804669201208177,informative
+positive_in_pool,774,10,Dense,Dense,ndcg10,0.7257961520816422,0.38204736010861406,informative
+positive_in_pool,774,10,Dense,Dense,recall10,0.8210809646856159,0.3762300530272775,informative
+positive_in_pool,774,10,Dense,Dense,mrr10,0.702158955744227,0.40823067130677776,informative
+positive_in_pool,774,10,Random,Random,ndcg10,0.09371684917942968,0.02728159501166302,informative
+positive_in_pool,774,10,Random,Random,recall10,0.10000635228251507,0.0221113919199874,informative
+positive_in_pool,774,10,Random,Random,mrr10,0.09845514693818957,0.04470726440668672,informative
+positive_in_pool,774,20,RRF,RRF,ndcg10,0.7446110773699328,0.3509516122287609,informative
+positive_in_pool,774,20,RRF,RRF,recall10,0.8753445305770887,0.3197722083276111,informative
+positive_in_pool,774,20,RRF,RRF,mrr10,0.7088460276444772,0.3897862878799083,informative
+positive_in_pool,774,20,BM25,BM25,ndcg10,0.7223432141240672,0.37747374271235073,informative
+positive_in_pool,774,20,BM25,BM25,recall10,0.830340223944875,0.3646343169392177,informative
+positive_in_pool,774,20,BM25,BM25,mrr10,0.6941465690496699,0.4046706423667477,informative
+positive_in_pool,774,20,Dense,Dense,ndcg10,0.7325914760523947,0.3670309268338938,informative
+positive_in_pool,774,20,Dense,Dense,recall10,0.849504737295435,0.34961441857643283,informative
+positive_in_pool,774,20,Dense,Dense,mrr10,0.7013201878511957,0.3996008003303967,informative
+positive_in_pool,774,20,Random,Random,ndcg10,0.1769796900075794,0.05370083530729923,informative
+positive_in_pool,774,20,Random,Random,recall10,0.19468529285099054,0.0396605673209949,informative
+positive_in_pool,774,20,Random,Random,mrr10,0.1818634387432837,0.08072682598049993,informative
+positive_in_pool,774,30,RRF,RRF,ndcg10,0.7434971835930316,0.34916967327350135,informative
+positive_in_pool,774,30,RRF,RRF,recall10,0.8774978466838932,0.3172239909560385,informative
+positive_in_pool,774,30,RRF,RRF,mrr10,0.7073248636233133,0.3890532218770246,informative
+positive_in_pool,774,30,BM25,BM25,ndcg10,0.7228969393525094,0.3754733294648093,informative
+positive_in_pool,774,30,BM25,BM25,recall10,0.8334625322997417,0.361442036170573,informative
+positive_in_pool,774,30,BM25,BM25,mrr10,0.6938148558303597,0.4030049830819349,informative
+positive_in_pool,774,30,Dense,Dense,ndcg10,0.7320162479581923,0.3650568211934227,informative
+positive_in_pool,774,30,Dense,Dense,recall10,0.8525193798449613,0.3465705585596254,informative
+positive_in_pool,774,30,Dense,Dense,mrr10,0.6997780033632747,0.39861793866125844,informative
+positive_in_pool,774,30,Random,Random,ndcg10,0.2531716249136015,0.08577143052244494,informative
+positive_in_pool,774,30,Random,Random,recall10,0.2815043066322136,0.0677994012029506,informative
+positive_in_pool,774,30,Random,Random,mrr10,0.2564694331651696,0.11397652010130203,informative
+positive_in_pool,774,50,RRF,RRF,ndcg10,0.7416764139243288,0.35221039639423796,informative
+positive_in_pool,774,50,RRF,RRF,recall10,0.8711455641688199,0.3245180321614201,informative
+positive_in_pool,774,50,RRF,RRF,mrr10,0.7074714941963004,0.39011382565936614,informative
+positive_in_pool,774,50,BM25,BM25,ndcg10,0.72309207588421,0.37446955737716314,informative
+positive_in_pool,774,50,BM25,BM25,recall10,0.8363695090439276,0.361043813765514,informative
+positive_in_pool,774,50,BM25,BM25,mrr10,0.6926679586563308,0.40331047478886767,informative
+positive_in_pool,774,50,Dense,Dense,ndcg10,0.7366899054821914,0.36088471952265266,informative
+positive_in_pool,774,50,Dense,Dense,recall10,0.8583333333333333,0.33922642170995976,informative
+positive_in_pool,774,50,Dense,Dense,mrr10,0.7043471350641893,0.3956555487342596,informative
+positive_in_pool,774,50,Random,Random,ndcg10,0.40278856629743987,0.15817867978597208,informative
+positive_in_pool,774,50,Random,Random,recall10,0.45697093023255814,0.1346242370729375,informative
+positive_in_pool,774,50,Random,Random,mrr10,0.3986700581395349,0.18762036866193263,informative
+positive_in_pool,774,100,Full_Rerank,RRF,ndcg10,0.7382677302850985,0.35552614630638907,Full Rerank reference (K=100)
+positive_in_pool,774,100,Full_Rerank,RRF,recall10,0.8661929371231697,0.329613447357812,Full Rerank reference (K=100)
+positive_in_pool,774,100,Full_Rerank,RRF,mrr10,0.7048870021738238,0.3926000078907288,Full Rerank reference (K=100)
+positive_in_pool,774,100,BM25,BM25,ndcg10,0.7382677302850985,0.35552614630638907,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,BM25,BM25,recall10,0.8661929371231697,0.329613447357812,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,BM25,BM25,mrr10,0.7048870021738238,0.3926000078907288,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Dense,Dense,ndcg10,0.7382677302850985,0.35552614630638907,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Dense,Dense,recall10,0.8661929371231697,0.329613447357812,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Dense,Dense,mrr10,0.7048870021738238,0.3926000078907288,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Random,Random,ndcg10,0.7382677302850985,0.35552614630638907,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Random,Random,recall10,0.8661929371231697,0.329613447357812,identical by construction to Full Rerank (RRF K=100)
+positive_in_pool,774,100,Random,Random,mrr10,0.7048870021738238,0.3926000078907288,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,10,RRF,RRF,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,10,RRF,RRF,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,10,RRF,RRF,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,10,BM25,BM25,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,10,BM25,BM25,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,10,BM25,BM25,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Dense,Dense,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Dense,Dense,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Dense,Dense,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Random,Random,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Random,Random,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,10,Random,Random,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,20,RRF,RRF,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,20,RRF,RRF,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,20,RRF,RRF,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,20,BM25,BM25,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,20,BM25,BM25,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,20,BM25,BM25,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Dense,Dense,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Dense,Dense,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Dense,Dense,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Random,Random,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Random,Random,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,20,Random,Random,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,30,RRF,RRF,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,30,RRF,RRF,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,30,RRF,RRF,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,30,BM25,BM25,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,30,BM25,BM25,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,30,BM25,BM25,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Dense,Dense,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Dense,Dense,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Dense,Dense,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Random,Random,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Random,Random,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,30,Random,Random,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,50,RRF,RRF,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,50,RRF,RRF,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,50,RRF,RRF,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,50,BM25,BM25,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,50,BM25,BM25,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,50,BM25,BM25,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Dense,Dense,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Dense,Dense,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Dense,Dense,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Random,Random,ndcg10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Random,Random,recall10,0.0,0.0,informative
+zero_positive_in_pool,35,50,Random,Random,mrr10,0.0,0.0,informative
+zero_positive_in_pool,35,100,Full_Rerank,RRF,ndcg10,0.0,0.0,Full Rerank reference (K=100)
+zero_positive_in_pool,35,100,Full_Rerank,RRF,recall10,0.0,0.0,Full Rerank reference (K=100)
+zero_positive_in_pool,35,100,Full_Rerank,RRF,mrr10,0.0,0.0,Full Rerank reference (K=100)
+zero_positive_in_pool,35,100,BM25,BM25,ndcg10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,BM25,BM25,recall10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,BM25,BM25,mrr10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Dense,Dense,ndcg10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Dense,Dense,recall10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Dense,Dense,mrr10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Random,Random,ndcg10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Random,Random,recall10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)
+zero_positive_in_pool,35,100,Random,Random,mrr10,0.0,0.0,identical by construction to Full Rerank (RRF K=100)

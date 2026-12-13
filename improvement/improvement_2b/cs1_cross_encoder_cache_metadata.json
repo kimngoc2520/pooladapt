@@ -1,0 +1,142 @@
+{
+  "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "tokenizer_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "activation_function": "unavailable",
+  "input_construction": "CrossEncoderReranker._document_text: candidate['text'] when present; otherwise contents; otherwise title + newline + document",
+  "max_length": null,
+  "truncation": "SentenceTransformers CrossEncoder tokenizer/model default; baseline does not override it",
+  "device": "cpu",
+  "batch_size": 32,
+  "package_versions": {
+    "sentence-transformers": "3.4.1",
+    "torch": "2.14.0",
+    "transformers": "4.57.6",
+    "huggingface-hub": "0.36.2"
+  },
+  "candidate_features": {
+    "path": "results\\phase2\\01_candidate_logging\\candidate_features.csv",
+    "sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+    "rows": 80900,
+    "pool_size": 100
+  },
+  "split": {
+    "TRAIN_queries": 647,
+    "VALIDATION_queries": 162
+  },
+  "offline_environment": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "execution": {
+    "started_at": "2026-12-08T08:59:27.564548+00:00",
+    "finished_at": "2026-12-08T10:15:30.599386+00:00",
+    "elapsed_seconds": 4563.737370099872,
+    "command": "improvement/improvement_2b/cs1_build_cross_encoder_cache.py --resume-checkpoint-dir improvement/improvement_2b/cs1_cross_encoder_cache_checkpoints",
+    "chunk_queries": 10
+  },
+  "saved_full_rerank_device_and_batch_size": "not recorded in existing saved reranking artifacts",
+  "saved_full_rerank_metadata": {
+    "train": {
+      "dataset": "SciFact",
+      "split": "train",
+      "source_split": "original_train",
+      "candidate_pool_size": 100,
+      "retrieval_method": "BM25 + Dense + RRF",
+      "dense_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "methods": {
+        "full_rerank": {
+          "K": 100,
+          "method": "Full Rerank"
+        },
+        "fixed_prefix_10": {
+          "K": 10,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_20": {
+          "K": 20,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_30": {
+          "K": 30,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_50": {
+          "K": 50,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_100": {
+          "K": 100,
+          "method": "Fixed Prefix"
+        }
+      },
+      "full_rerank_vs_fixed_prefix_100": {
+        "query_count": 647,
+        "full_rerank_equals_fixed_prefix_100": true,
+        "equal_query_count": 647,
+        "different_query_ids": []
+      }
+    },
+    "validation": {
+      "dataset": "SciFact",
+      "split": "validation",
+      "source_split": "original_train",
+      "candidate_pool_size": 100,
+      "retrieval_method": "BM25 + Dense + RRF",
+      "dense_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "methods": {
+        "full_rerank": {
+          "K": 100,
+          "method": "Full Rerank"
+        },
+        "fixed_prefix_10": {
+          "K": 10,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_20": {
+          "K": 20,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_30": {
+          "K": 30,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_50": {
+          "K": 50,
+          "method": "Fixed Prefix"
+        },
+        "fixed_prefix_100": {
+          "K": 100,
+          "method": "Fixed Prefix"
+        }
+      },
+      "full_rerank_vs_fixed_prefix_100": {
+        "query_count": 162,
+        "full_rerank_equals_fixed_prefix_100": true,
+        "equal_query_count": 162,
+        "different_query_ids": []
+      }
+    }
+  },
+  "artifacts": {
+    "scores": "improvement\\improvement_2b\\cs1_cross_encoder_cache_scores.csv",
+    "validation": "improvement\\improvement_2b\\cs1_cross_encoder_cache_validation.json",
+    "checkpoints": "improvement\\improvement_2b\\cs1_cross_encoder_cache_checkpoints"
+  },
+  "cache_status": "PASSED",
+  "provenance_limitation": "The baseline code does not pin a Hugging Face revision; this run records the single local cached revision used.",
+  "refactoring_history": {
+    "date": "2026-12-10",
+    "renamed_from": {
+      "cs1_stage1_build_ce_cache.py": "cs1_build_cross_encoder_cache.py",
+      "cs1_stage1_ce_scores.csv": "cs1_cross_encoder_cache_scores.csv",
+      "cs1_stage1_metadata.json": "cs1_cross_encoder_cache_metadata.json",
+      "cs1_stage1_validation.json": "cs1_cross_encoder_cache_validation.json",
+      "cs1_stage1_checkpoints": "cs1_cross_encoder_cache_checkpoints"
+    },
+    "pre_refactor_metadata_sha256": "bfb0b3b45c52556878e8efd1bda5d2912957a11a4553699a26e1961f0d9ec5ca",
+    "ce_scores_and_validation_and_chunks_sha256_unchanged": true
+  }
+}

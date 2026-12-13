@@ -1,0 +1,4 @@
+operating_point,n,paired_sd_ddof1,MDE_0_against_zero,alpha,target_power,delta_imp,planning_effect,planning_margin_above_delta_imp,primary_planning_effect,approximate_E6_screen,observed_candidate_difference,limitation
+OP1,809,0.04041049028404532,0.003980372307555391,0.05,0.8,0.005,0.0075,0.0024999999999999996,False,NOT_SATISFIED,0.0003733036461880589,Normal approximation; no guarantee of bootstrap power or full training uncertainty
+OP1,809,0.04041049028404532,0.003980372307555391,0.05,0.8,0.005,0.01,0.005,True,SATISFIED,0.0003733036461880589,Normal approximation; no guarantee of bootstrap power or full training uncertainty
+OP1,809,0.04041049028404532,0.003980372307555391,0.05,0.8,0.005,0.015,0.009999999999999998,False,SATISFIED,0.0003733036461880589,Normal approximation; no guarantee of bootstrap power or full training uncertainty
