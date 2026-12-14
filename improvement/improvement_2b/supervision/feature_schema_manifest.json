@@ -1,0 +1,36 @@
+{
+  "schema_name": "pooladapt_2b_candidate_features",
+  "schema_version": "2.5-draft-revised",
+  "status": "owner_approved_pending_b1_freeze_audit",
+  "timing": "pre_cross_encoder_only",
+  "pool_size": 100,
+  "rrf_k": 60,
+  "feature_names": [
+    "rrf_rank",
+    "rrf_score",
+    "local_rrf_margin",
+    "bm25_rank",
+    "bm25_score_z",
+    "dense_rank",
+    "dense_score_z",
+    "rank_displacement",
+    "is_missing_bm25",
+    "is_missing_dense",
+    "is_last_rrf_rank"
+  ],
+  "schema_order_sha256": "151df13785dcdcc8ab3a9aa30ee75aa99c335e22ef95860b843c115ed940142f",
+  "missing_policy": {
+    "missing_rank": 101,
+    "missing_score_z": 0.0,
+    "missing_rank_displacement": 0.0,
+    "last_rrf_local_margin": 0.0
+  },
+  "normalization": {
+    "score_zscore": "within-query present candidates only",
+    "ddof": 0,
+    "std_floor": 1e-12
+  },
+  "implementation": "features_2b.py",
+  "tests": "test_features_2b.py",
+  "test_scope": "synthetic feature-builder tests only; does not cover all B1 ranking/utility/noise-gate tests"
+}
