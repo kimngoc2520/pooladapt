@@ -20,12 +20,15 @@ improvement/improvement_2C/docs/final/artifact_inventory.md
 improvement/improvement_2C/docs/final/claims_evidence_matrix.md
 improvement/improvement_2C/docs/final/experiment_matrix.md
 improvement/improvement_2C/docs/final/feature_dictionary.md
+improvement/improvement_2C/docs/final/final_git_retention_audit.md
 improvement/improvement_2C/docs/final/final_research_decision.md
 improvement/improvement_2C/docs/final/git_retention.md
+improvement/improvement_2C/docs/final/git_retention_staging_paths.txt
 improvement/improvement_2C/docs/final/historical_readme_pre_2c5.md
 improvement/improvement_2C/docs/final/improvement_2c_final_report_en.md
 improvement/improvement_2C/docs/final/improvement_2c_final_report_vi.md
 improvement/improvement_2C/docs/final/registered_comparisons.csv
+improvement/improvement_2C/docs/final/report_refactor_summary.json
 improvement/improvement_2C/docs/final/reproduction_guide.md
 improvement/improvement_2C/docs/final/research_closure.json
 improvement/improvement_2C/docs/final/seminar_report_handoff.md
@@ -39,6 +42,7 @@ improvement/improvement_2C/scripts/closure_precheck.py
 improvement/improvement_2C/scripts/closure_reports.py
 improvement/improvement_2C/scripts/closure_support.py
 improvement/improvement_2C/scripts/common.py
+improvement/improvement_2C/scripts/condense_final_reports.py
 improvement/improvement_2C/scripts/consolidate_research.py
 improvement/improvement_2C/scripts/evaluate_pilot.py
 improvement/improvement_2C/scripts/pilot_core.py

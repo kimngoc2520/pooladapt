@@ -1,5 +1,7 @@
 # Reproduction guide / Hướng dẫn tái lập
 
+**Report edition update:** The current eight-section reports are the retained reading editions. `condense_final_reports.py` is retired: its prerequisites were removed during owner-requested documentation cleanup, so it must not be run. The script is retained unchanged under the prohibition on source-code changes. Older `closure_reports.py`, `closure_handoff.py` and `closure_finalize.py` commands below describe the historical closure only; do not run them over the current reports. Maintain the reading documents directly and preserve the saved numerical evidence and decisions.
+
 This guide distinguishes historical experimental reproduction from documentation reconstruction. **No experimental command below was executed in 2C.5.** Existing experimental tests are recorded as 8 early, 9 standard and 7 weighted tests; closure checks inspect saved artifacts and documentation only.
 
 ## Roots and existing environment

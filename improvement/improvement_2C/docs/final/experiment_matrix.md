@@ -49,4 +49,4 @@ Folds0/1:130 held-out queries,517 training; folds2/3/4:129 held-out,518 training
 | 2C.4B | W-M3 − M3 | 0.000680480 | [-0.002861067, 0.004505002] | 0.731727 | 0.731727 | 5/3/639 |
 | 2C.4B | W-M3 − W-M2 | 0.002931893 | [-0.000991793, 0.007528485] | 0.189881 | 0.569643 | 10/9/628 |
 
-Explicit schemas/configuration: [standard config](../../configs/2c_pilot_config.yaml), [weighted config](../../configs/2c_weighted_config.yaml). Full saved parameter footer is AppendixB of both final reports. Serialized files are inventoried in results/improvement_2C/2c_5/model_file_inventory.csv; no fitted deployment model exists.
+Explicit schemas/configuration: [standard config](../../configs/2c_pilot_config.yaml), [weighted config](../../configs/2c_weighted_config.yaml). Explicit settings are retained here; complete serialized parameters remain in the original fold models indexed by the [model inventory](../../../../results/improvement_2C/2c_5/model_file_inventory.csv). Serialized files are inventoried in results/improvement_2C/2c_5/model_file_inventory.csv; no fitted deployment model exists.

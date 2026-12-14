@@ -1,21 +1,23 @@
 # Seminar research handoff / Bàn giao nghiên cứu Seminar
 
+**Edition navigation / Điều hướng phiên bản:** The English and Vietnamese final reports each contain eight sections. References below use those sections. Hai báo cáo cuối đều có tám phần; tham chiếu bên dưới dùng cấu trúc hiện tại.
+
 This is a ready-to-adapt bilingual evidence package, not a new experiment. All outcomes refer to preserved TRAIN evidence unless explicitly identified as development metadata. Roundings are for display; exact CSV/JSON values govern decisions.
 
 ## A. Placement / Vị trí trong báo cáo
 
-| Seminar section | Full-report chapters | Use |
+| Seminar section / Nội dung | Current report section / Phần hiện tại | Use / Mục đích |
 | --- | --- | --- |
-| Introduction | 1–2 | Motivation and research questions |
-| Background/data | 3 | Hybrid retrieval, SciFact and supervision limits |
-| Method | 4–5,7–8 | Equations, four algorithms,23features and six models |
-| Experimental setup | 6,9 | Feasibility gate, grouped OOF and registered analysis |
-| Results | 10–13 | Standard, weighted and pool ablations |
-| Discussion | 14–16,18 | Failures, costs, contributions and threats |
-| System handoff | 17 | Intended strategies only |
-| Future/conclusion | 19–20 | Authorized scope closure and future proposals |
+| Motivation / Động cơ | 1 | Research motivation and questions |
+| Method / Phương pháp | 2 | Utility formulation, features and selection |
+| Setup / Thiết lập | 3 | Data, six configurations, folds and metrics |
+| Feasibility / Khả thi | 4 | Label sparsity and oracle gate |
+| Results / Kết quả | 5 | Ranking, weighted comparisons, statistics and costs |
+| Discussion / Thảo luận | 6 | Failure cases and limitations |
+| Contributions / Đóng góp | 7 | Method, implementation and empirical evidence |
+| Conclusion / Kết luận | 8 | Closure and intended Improvement 3 relationship |
 
-Both full reports carry the same20chapters and appendices. Retain the scope qualifiers when adapting prose. Không bỏ các giới hạn phạm vi khi trích dùng.
+Both reports use the same eight-section structure. Retain all scope qualifiers when adapting prose. Hai báo cáo dùng cùng tám phần; giữ các giới hạn phạm vi khi trích dùng.
 
 ## B. Ready-to-adapt academic prose / Đoạn học thuật song ngữ
 
@@ -117,7 +119,7 @@ Evidence claims: C35,C36.
 | tau | Practical baseline gain threshold | 0.005nDCG |
 | B | Query bootstrap resamples | 10000 |
 
-The authoritative complete equations E01–E14 and four algorithm listings are in Chapter4 of both full reports; label/feature details are expanded in Chapters5 and7. Equation names below preserve that inventory.
+Equations E01–E14 are retained in Sections 2, 3 and 5 of both current reports. The feature dictionary and implementation source provide detailed feature and algorithm definitions.
 
 **E01 — RRF fusion.**
 

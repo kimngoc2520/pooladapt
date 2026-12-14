@@ -1,5 +1,7 @@
 # Improvement 2C — final Git retention audit
 
+> **Current staging note:** Owner-requested documentation cleanup removed both comprehensive reports and their redundant README. The current allowlist contains **48 files**, including the two eight-section reports and the unchanged retired condensation script. Earlier counts and link statistics below describe the original audit snapshot; experimental exclusions are unchanged. See the [revision record](report_refactor_summary.json).
+
 Workspace: `D:\NAM 4\pooladapt-2c`. Verified branch: `mth/improvement_2C`. Research status remains **CLOSED_WITH_INCONCLUSIVE_FINDINGS**; advancement **NOT_ACCEPTED**, final deployment selector **UNAVAILABLE**. This audit prepares a reviewable source package; it does not authorize staging, commit, push, merge or further experiments.
 
 ## Audit outcome
@@ -15,7 +17,7 @@ Reviewed the previous [retention recommendations](git_retention.md), current roo
 - Both README files, including current final navigation and the historical pilot instructions.
 - All three configurations and all three research/training/weighted protocols.
 - All 17 implementation, reporting and audit scripts, plus all four focused test source files. The small `closure_precheck.py` is a source audit utility, not a generated result or scratch data file.
-- Complete equivalent English/Vietnamese 20-chapter research reports; bilingual Seminar handoff with equations, table/figure inventories, 43 evidence claims and 15 defense questions.
+- Complete equivalent English/Vietnamese eight-section research reports; bilingual Seminar handoff with equations, table/figure inventories, 43 evidence claims and 15 defense questions.
 - Full feature dictionary, experiment matrix, final research decision, closure JSON, reproduction guide, artifact inventory and archived pre-navigation README.
 - Small durable evidence: `verified_results.csv` (2,315 bytes; 10 policy result rows), `registered_comparisons.csv` (957 bytes; 5 registered comparison rows), and `artifact_inventory.csv` (68,511 bytes; metadata/fingerprints, not raw query data).
 - This audit and the [exact staging allowlist](git_retention_staging_paths.txt).
@@ -32,7 +34,7 @@ A bounded scan of all 44 source candidates found no private-key headers or commo
 
 ## Standalone usefulness of retained reports
 
-**Pass for reading and reviewing research findings; not a self-contained computational reproduction bundle.** Both full reports have all 20 chapters and include the population, utility-label distribution, feature/model contracts, ranking metrics, swap diagnostics, inference method, registered comparisons, failure analysis, resource caveats and closure inline. The handoff independently includes key findings and the full claims matrix. The two result CSVs preserve exact numerical summaries, and `research_closure.json` preserves the decision in machine-readable form.
+**Pass for reading and reviewing research findings; not a self-contained computational reproduction bundle.** Both final reports have all eight sections and include the population, utility-label distribution, feature/model contracts, ranking metrics, swap diagnostics, inference method, registered comparisons, failure analysis, resource caveats and closure inline. The handoff independently includes key findings and the full claims matrix. The two result CSVs preserve exact numerical summaries, and `research_closure.json` preserves the decision in machine-readable form.
 
 Across the two reports and handoff, 56 local link occurrences point inside the retained 2C package. Another 18 local occurrences reference 8 existing tracked project files (2A/2B decisions, retrieval/data/evaluation source and candidate-logging source); Git confirms all 8 are already tracked. There are 102 links/image references into ignored result artifacts, plus literature links and section anchors. Those raw evidence links and generated figures will be unavailable in a source-only checkout. Their absence does not remove the inline tables, numerical conclusions or method definitions. The [artifact inventory](artifact_inventory.csv) identifies their paths and fingerprints for archive lookup. Do not describe those ignored references as bundled or independently accessible after cloning.
 
@@ -85,7 +87,7 @@ git diff --cached --name-status
 git diff --cached --check
 ```
 
-The allowlist contains exactly 46 repository-relative file paths, including itself and this audit. Review it before use; there are no wildcard directory additions, no `git add .` and no `-f`. Expected staged changes are 46 additions under `improvement/improvement_2C/`, with zero `results/`, environment, dependency, data/model, image or unrelated improvement paths. If the index was not empty initially or the staged list differs, stop and review ownership; do not reset or unstage somebody else's work automatically.
+The allowlist contains exactly 48 repository-relative file paths, including itself and this audit. Review it before use; there are no wildcard directory additions, no `git add .` and no `-f`. Expected staged changes are 48 additions under `improvement/improvement_2C/`, with zero `results/`, environment, dependency, data/model, image or unrelated improvement paths. If the index was not empty initially or the staged list differs, stop and review ownership; do not reset or unstage somebody else's work automatically.
 
 Only if the proposed ignore rule is separately approved and applied:
 

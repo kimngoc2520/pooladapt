@@ -1,0 +1,82 @@
+{
+  "task": "Documentation-only eight-section refactor",
+  "date": "2026-12-14",
+  "word_count_method": "Whitespace-separated UTF-8 units, including tables/math/TOC/markup; Vietnamese is not linguistically word-segmented",
+  "before_words": {
+    "en": 16176,
+    "vi": 18787
+  },
+  "after_words": {
+    "en": 4823,
+    "vi": 5502
+  },
+  "reduction_percent": {
+    "en": 70.18,
+    "vi": 70.71
+  },
+  "sections": [
+    {
+      "en": "Research Motivation",
+      "vi": "Động cơ nghiên cứu"
+    },
+    {
+      "en": "Proposed Methodology",
+      "vi": "Phương pháp đề xuất"
+    },
+    {
+      "en": "Experimental Setup",
+      "vi": "Thiết lập thực nghiệm"
+    },
+    {
+      "en": "Feasibility Analysis",
+      "vi": "Phân tích khả thi"
+    },
+    {
+      "en": "Experimental Results and Statistical Analysis",
+      "vi": "Kết quả thực nghiệm và phân tích thống kê"
+    },
+    {
+      "en": "Discussion and Limitations",
+      "vi": "Thảo luận và hạn chế"
+    },
+    {
+      "en": "Research Contributions",
+      "vi": "Đóng góp nghiên cứu"
+    },
+    {
+      "en": "Conclusion and Relationship to Improvement 3",
+      "vi": "Kết luận và quan hệ với Improvement 3"
+    }
+  ],
+  "identical_numeric_tables_per_language": 10,
+  "equations_preserved": "E01–E14 plus sign-flip and Holm formulas",
+  "decision": "CLOSED_WITH_INCONCLUSIVE_FINDINGS / NOT_ACCEPTED / UNAVAILABLE",
+  "staging_allowlist_files": 48,
+  "historical_results_modified": false,
+  "new_experiments": false,
+  "VALIDATION_or_TEST_accessed": false,
+  "Improvement3_accessed_or_modified": false,
+  "commit_push_or_stage": false,
+  "historical_manifest_note": "Historical result manifests remain unchanged. Live documentation differs after the authorized editorial refactor and cleanup.",
+  "verification": {
+    "all_tables_identical_between_languages": 15,
+    "sections_each": 8,
+    "equations_each": 14,
+    "saved_comparison_tables_reused_without_statistical_recomputation": true,
+    "original_fingerprints_verified_before_requested_deletion": true
+  },
+  "removed_comprehensive_editions": {
+    "en": {
+      "sha256": "7dd92f800e7ccf00bcedf94d9acf122fd4385dd1bba7cadfeb050ee900d0a133",
+      "bytes": 116738,
+      "words": 16176
+    },
+    "vi": {
+      "sha256": "270ca3b566749cc9afabb4905e8f0d614d3fefe6052f7b62a3674a83e7e1b7e7",
+      "bytes": 125583,
+      "words": 18787
+    }
+  },
+  "documentation_cleanup": "Both comprehensive reports and redundant documentation README deleted at owner request; concise editions retained.",
+  "retired_condensation_script": "Retained unchanged because source-code changes are prohibited; do not execute."
+}

@@ -1,11 +1,11 @@
-﻿# PoolAdapt Improvement 2C — final research navigation
+# PoolAdapt Improvement 2C — final research navigation
 
 **Closed with inconclusive findings. No learned selector is accepted.** Technical implementation, labeling, feasibility and bounded standard/weighted pilots are complete. All learned-selector results are TRAIN OOF evidence; independent VALIDATION, TEST and cross-domain evaluation were not executed. Improvement 2C.5 consolidates evidence only.
 
 ## Read the research package
 
-- [Complete English report — 20 chapters](docs/final/improvement_2c_final_report_en.md)
-- [Báo cáo tiếng Việt đầy đủ — 20 chương](docs/final/improvement_2c_final_report_vi.md)
+- [Concise English report — 8 sections](docs/final/improvement_2c_final_report_en.md)
+- [Báo cáo tiếng Việt cô đọng — 8 phần](docs/final/improvement_2c_final_report_vi.md)
 - [Seminar handoff: bilingual prose, equations, tables, figures, claims and 15 defense questions](docs/final/seminar_report_handoff.md)
 - [Final decision and intended strategy handoff](docs/final/final_research_decision.md)
 - [Machine-readable closure](docs/final/research_closure.json)
