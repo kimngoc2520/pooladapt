@@ -1,0 +1,99 @@
+{
+  "version": "2C.3-2C.4-v1",
+  "seed": 20261205,
+  "folds": 5,
+  "queries": 647,
+  "eligible_candidates_per_query": 80,
+  "budget_k": 20,
+  "zero_tolerance": 1e-12,
+  "candidate_features": [
+    "bm25_rank",
+    "bm25_score",
+    "dense_rank",
+    "dense_score",
+    "rrf_rank",
+    "rrf_score",
+    "rank_displacement",
+    "signed_rank_displacement"
+  ],
+  "pool_features": [
+    "top1_top2_rrf_margin",
+    "top20_overlap",
+    "rank_correlation_union",
+    "score_entropy",
+    "score_gini",
+    "redundancy",
+    "concentration",
+    "sparse_dense_disagreement"
+  ],
+  "relative_features": [
+    "local_rrf_margin",
+    "bm25_score_pool_z",
+    "bm25_score_pool_percentile",
+    "dense_score_pool_z",
+    "dense_score_pool_percentile",
+    "rrf_score_pool_z",
+    "rrf_score_pool_percentile"
+  ],
+  "lightgbm": {
+    "objective": "regression",
+    "n_estimators": 80,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "min_child_samples": 80,
+    "reg_lambda": 1.0,
+    "max_bin": 63,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "n_jobs": 2,
+    "random_state": 20261205,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbosity": -1,
+    "device_type": "cpu"
+  },
+  "ridge": {
+    "alpha": 1.0,
+    "solver": "svd",
+    "fit_intercept": true
+  },
+  "lightgbm_version": "4.6.0",
+  "models": {
+    "M0": "LightGBM on rrf_rank only",
+    "M1": "Ridge on candidate+pool+relative",
+    "M2": "LightGBM on candidate only",
+    "M3": "LightGBM on candidate+pool+relative"
+  },
+  "fold_assignment": "numeric-sorted TRAIN query IDs; random.Random(seed).shuffle; fold=index modulo 5, no stratification",
+  "preprocessing": "training-fold median (all-missing column=>0); missingness flags for all columns except M0; Ridge StandardScaler fit training fold only",
+  "selection": "maximum prediction, original RRF rank ascending ties; swap iff maximum prediction > 0 exactly; one original rank-20 replacement",
+  "bootstrap_resamples": 10000,
+  "permutation_resamples": 10000,
+  "primary_family": [
+    [
+      "M3",
+      "FixedPrefix20"
+    ],
+    [
+      "M3",
+      "M2"
+    ]
+  ],
+  "inference": "paired percentile query bootstrap; two-sided paired sign-flip permutation with +1 correction; Holm across 2 primary nDCG tests",
+  "delta_min": 0.005,
+  "alpha": 0.05,
+  "random": "exact uniform average over 80 candidates per query; additional query-swap-mask-matched reference for each model",
+  "decision": "Meaningful: M3-Fixed Holm p<.05 and lower CI>.005. Positive small: significant lower CI>0 and point gain<.005. Positive magnitude uncertain: significant lower CI>0, point>=.005, lower<=.005. Negative: significant upper CI<0. Otherwise inconclusive. Pool contribution requires M3-M2 Holm p<.05 and lower CI>0. No automatic VALIDATION authorization.",
+  "timing": "per held-out query transform+predict+argmax; query feature construction timed separately; exclude cached ranking/metric evaluation and training; no CE latency measured",
+  "restrictions": [
+    "TRAIN only",
+    "no VALIDATION outcome access",
+    "no frozen TEST",
+    "no new CE/embeddings/LLM",
+    "no model search",
+    "no old artifact writes",
+    "no commit/push/merge",
+    "stop after 2C.4"
+  ]
+}
