@@ -1,0 +1,25 @@
+# Improvement 2C: frozen exploratory protocol
+
+This protocol is recorded before any 2C utility outcomes are computed. Configuration SHA-256 and UTC freeze time are recorded by 2C.0 before 2C.1 runs.
+
+## Objective and scope
+Assess signed single-swap utility as proxy offline supervision for a future lightweight selector. Execute 2C.0, 2C.1 and 2C.2 only. This is a new exploration; preserve Improvement 2A and 2B conclusions, including the 2B No-Training decision and OBSERVED_ONLY cache status. K=20 was chosen using prior Development observations, so this is not independent confirmatory research. VALIDATION has historical exposure and is not fresh held-out confirmation.
+
+Use SciFact Development (expected 647 TRAIN, 162 VALIDATION), N=100, K=20, primary nDCG@10. For each original RRF pool retain ranks 1-19, replace original rank 20 with exactly one original rank 21-100 candidate. Each of 80 swaps starts from the original prefix. Every subset uses exactly 20 logical CE pairs. Use cached raw pointwise CE scores without normalization. Reuse cs1_analysis.ce_top10 and ce_sort_pool (CE descending, original RRF rank ascending, string document ID ascending), and src.evaluation.retrieval_metrics.ndcg_at_k (linear qrel gain). No reranking of the unselected tail into the evaluated top 10.
+
+## Pre-registered feasibility screen
+New proposed screening threshold delta_min=0.005, not a historically approved research threshold. Numerical zero tolerance 1e-12. Query oracle gain=max(0,max_d utility(q,d)). Keep the original prefix when no swap improves it. Estimate mean oracle gain and paired query percentile 95% bootstrap CI with 10,000 resamples, root seed 20261205, random.Random, numeric query order and linear interpolation of sorted bootstrap percentiles. Never resample individual labels as independent queries.
+
+TRAIN alone decides: integrity failure => BLOCKED_ARTIFACT_INTEGRITY; upper CI below 0.005 => NO_GO_INSUFFICIENT_HEADROOM; lower CI above 0.005 plus at least max(33,ceil(5% of TRAIN queries)) queries with positive utility => GO_FOR_BOUNDED_TRAINING_PILOT; otherwise REVIEW_INCONCLUSIVE. The support rule is a new conservative screening convention fixed before utility inspection, not a power calculation. Sparse support prevents GO. Positive-only qrels always limit conclusions to observed proxy headroom, never learnability. An integrity pass does not upgrade CE supervision provenance. No model training is authorized by this screen.
+
+## Isolation and feature contract
+Verify 647/162 unique disjoint query IDs and matching per-split qrels. Use only explicitly named Development inputs; never open frozen TEST files or global query/qrel files. TEST isolation relies on locked Development membership and existing split metadata, without reading TEST IDs. 2C.1 writes separate TRAIN and VALIDATION label and audit directories. 2C.2 reads only TRAIN labels, TRAIN audit and integrity manifests; no VALIDATION utility summaries or outcomes enter the report or decision.
+
+Supervision fields are stored separately from any inference feature schema. Allowed candidate features are original RRF/BM25/Dense ranks, RRF score, local RRF margin, rank displacement. Allowed pool diagnostics are top20_overlap, score_entropy, sparse_dense_disagreement. Feature descriptions and missingness by sign, plus query-level oracle opportunity summaries for pool features, are fixed bounded diagnostics; no correlations selected after inspection, thresholds, feature search or model fitting. Candidate-relative-to-pool features and multi-budget context are future work, not introduced here. CE scores, labels, judgments, oracle choices and qrels are forbidden inference inputs. Missing source ranks remain missing.
+
+## Supervision and provenance limitations
+RELEVANT means positive qrel; NON_RELEVANT requires an explicit nonpositive judgment; absent qrel means UNJUDGED. Metric gain zero is not a negative judgment. Describe labels as proxy supervision under incomplete qrels. Record candidate/removed status, changed relevant membership/order, affected top-10 judgment coverage, and zero-known-positive queries. Oracle is non-deployable and restricted to this swap policy and known qrels.
+
+Verify file availability, hashes (raw or CRLF-to-LF), model identity/revision and documented limitations, 100 unique candidate IDs/ranks, source-rank and RRF consistency, finite scores, exact cache-feature alignment, baseline per-query nDCG within 1e-9, exact saved prefix-20 top-10 order, and aggregate parity within 1e-6 of 0.712397. Match all available registered input fingerprints; distinguish historical observed CE fingerprints from independent provenance. Stop and report precise blockers; never regenerate expensive inputs.
+
+CPU only; reuse existing Python environment without installation. No CE inference, embeddings, LLM APIs, training, Kaggle, FiQA, TEST, shared artifact writes, prior-improvement edits, commits, pushes, merges or 2C.3. Reports include measured process CPU/wall time and sampled peak RSS where psutil is available. CSV is the existing supported label format. Stop after 2C.2.
