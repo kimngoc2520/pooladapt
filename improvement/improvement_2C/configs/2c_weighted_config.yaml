@@ -1,0 +1,46 @@
+{
+  "version": "2C.4B-v1",
+  "parent_config": "configs/2c_pilot_config.yaml",
+  "models": {
+    "W-M2": "M2",
+    "W-M3": "M3"
+  },
+  "weights": {
+    "zero": 1.0,
+    "positive": 5.0,
+    "negative": 5.0
+  },
+  "zero_tolerance": 1e-12,
+  "primary_family": [
+    [
+      "W-M3",
+      "FixedPrefix20"
+    ],
+    [
+      "W-M3",
+      "M3"
+    ],
+    [
+      "W-M3",
+      "W-M2"
+    ]
+  ],
+  "delta_min": 0.005,
+  "bootstrap_resamples": 10000,
+  "permutation_resamples": 10000,
+  "seed": 20261205,
+  "acceptance": "Advance only if baseline meaningful (Holm p<.05, lower CI>.005), weighting benefit vs M3 (Holm p<.05, lower CI>0), and pool benefit vs W-M2 (Holm p<.05, lower CI>0). Otherwise insufficient evidence to advance.",
+  "decision_categories": "Meaningful if Holm p<.05 and lower>.005. Practically small positive if Holm p<.05, lower>0, mean<.005. Positive magnitude uncertain if Holm p<.05, lower>0, mean>=.005, lower<=.005. Degradation if Holm p<.05 and upper<0. Otherwise inconclusive.",
+  "policy": "unchanged; strict prediction >0; one original C20 replacement; lower RRF rank ties; K20",
+  "changes": "sample_weight passed only to LightGBM.fit within each training fold; no preprocessing weighting; all samples retained",
+  "restrictions": [
+    "TRAIN only",
+    "no VALIDATION evaluation or frozen TEST",
+    "no new dependency",
+    "no old result/source modification",
+    "no parallel Improvement3 access",
+    "no search",
+    "no commit/push/merge",
+    "stop 2C.4B"
+  ]
+}

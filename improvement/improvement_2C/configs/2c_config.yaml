@@ -1,0 +1,33 @@
+{
+  "dataset": "SciFact Development",
+  "shared_root": "D:\\NAM 4\\pooladapt",
+  "pool_size": 100,
+  "budget_k": 20,
+  "metric_k": 10,
+  "delta_min": 0.005,
+  "zero_tolerance": 1e-12,
+  "bootstrap_resamples": 10000,
+  "seed_root": 20261205,
+  "decision_split": "TRAIN",
+  "minimum_positive_queries": 33,
+  "minimum_positive_query_fraction": 0.05,
+  "bootstrap": "paired query percentile; random.Random(seed_root); linear interpolated 2.5/97.5 percentiles",
+  "gate": "NO_GO if upper CI < delta_min; GO if lower CI > delta_min and support >= max(33,ceil(0.05*n)); otherwise REVIEW",
+  "candidate_features": [
+    "rrf_rank",
+    "bm25_rank",
+    "dense_rank",
+    "rrf_score",
+    "local_rrf_margin",
+    "rank_displacement"
+  ],
+  "pool_features": [
+    "top20_overlap",
+    "score_entropy",
+    "sparse_dense_disagreement"
+  ],
+  "feature_diagnostics": "fixed descriptive summaries by sign and query oracle opportunity, no fitting or tuning",
+  "validation_policy": "labels and integrity checks only; isolated files; no feasibility outcomes",
+  "ce_provenance": "OBSERVED_ONLY; historical fingerprint consistency does not establish verified training supervision",
+  "format": "JSON-compatible YAML; standard library only; CSV output"
+}
