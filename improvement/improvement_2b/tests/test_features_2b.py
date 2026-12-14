@@ -170,3 +170,11 @@ def test_nan_pair_is_missing():
     i = next(i for i, r in enumerate(rows) if r["bm25_rank"] is not None and r["dense_rank"] is None)
     rows[i]["dense_rank"] = rows[i]["dense_score"] = float("nan")
     assert build_features(rows)[1][i, COL["is_missing_dense"]] == 1
+
+
+def test_pandas_na_pair_is_missing():
+    pd = pytest.importorskip("pandas")
+    rows = pool()
+    i = next(i for i, r in enumerate(rows) if r["bm25_rank"] is not None and r["dense_rank"] is None)
+    rows[i]["dense_rank"] = rows[i]["dense_score"] = pd.NA
+    assert build_features(rows)[1][i, COL["is_missing_dense"]] == 1

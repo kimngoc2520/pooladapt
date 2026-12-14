@@ -26,7 +26,7 @@ SCORE_ATOL = 1e-10
 
 def _value(row: Mapping[str, Any], key: str) -> float | None:
     raw = row[key]  # absent key is a schema error, not a missing value
-    if raw is None or raw == "":
+    if raw is None or type(raw).__name__ == "NAType" or raw == "":  # pandas.NA
         return None
     number = float(raw)
     if math.isnan(number):
