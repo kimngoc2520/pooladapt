@@ -1,0 +1,70 @@
+{
+  "task": "PoolAdapt Improvement 2B — CS2.5 Blind Annotation Pilot",
+  "status": "PILOT_PACKAGE_GENERATED_PENDING_ANNOTATION",
+  "seed": 42,
+  "dataset_scope": {
+    "dataset": "scifact",
+    "split": "TRAIN_ONLY",
+    "train_query_count": 647,
+    "eligible_unjudged_pairs_count": 64006,
+    "test_accessed": false,
+    "ce_cache_accessed": false
+  },
+  "source_files": {
+    "train_query_ids": {
+      "path": "data/scifact/splits/train_query_ids.txt",
+      "size_bytes": 3367,
+      "raw_sha256": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5",
+      "lf_sha256": "f1b518b9edd241689bf8de41fec194769c1d3866b7eb03e98e2e9597b8c98bbb"
+    },
+    "train_qrels": {
+      "path": "data/scifact/qrels/train_split.tsv",
+      "size_bytes": 11534,
+      "raw_sha256": "6e6c26aa9c320c5b4e922b83dc76e728e5dc3b71ce58906d6327d9eed683413e",
+      "lf_sha256": "569f8377b2a972aea8d14e340ade2318c3d22f0bd4d6e54b7f0012cdaefb5ce0"
+    },
+    "candidate_features": {
+      "path": "results/phase2/01_candidate_logging/candidate_features.csv",
+      "size_bytes": 6908908,
+      "raw_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f",
+      "lf_sha256": "ad95504553098f5db357606c39bbfcaa2b95ae6063986015bc5d2b8718ef10cc"
+    },
+    "queries_jsonl": {
+      "path": "data/scifact/queries.jsonl",
+      "size_bytes": 209731,
+      "raw_sha256": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313",
+      "lf_sha256": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+    },
+    "corpus_jsonl": {
+      "path": "data/scifact/corpus.jsonl",
+      "size_bytes": 8106566,
+      "raw_sha256": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+      "lf_sha256": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6"
+    }
+  },
+  "counts_per_stratum": {
+    "1-20": 10,
+    "21-60": 10,
+    "61-100": 10,
+    "total": 30
+  },
+  "sampling": {
+    "algorithm": "Stratified two-stage uniform sampling without query reuse across strata: for each stratum in ['1-20', '21-60', '61-100'], sort unused eligible TRAIN query_ids deterministically, sample 10 query_ids with random.Random(42).sample, select 1 UNJUDGED candidate in that stratum per chosen query_id with rng.choice; shuffle the 30 selected pairs with rng.shuffle before assigning opaque pair_ids P01..P30.",
+    "pair_id_format": "P01..P30 (assigned post-shuffle; opaque wrt query_id, doc_id, rrf_rank, and stratum)",
+    "provenance_counts_in_sample": {
+      "dense_only": 12,
+      "both": 11,
+      "bm25_only": 7
+    },
+    "invariants_verified": {
+      "unique_pair_ids": 30,
+      "unique_query_doc_pairs": 30,
+      "unique_query_ids": 30,
+      "exact_10_per_stratum": true,
+      "all_unjudged_in_train_qrels": true,
+      "all_queries_in_train_split": true,
+      "full_text_untruncated": true
+    }
+  },
+  "git_head_at_generation": "8adb12c11962d8e8c1ccfa628352accc620104c2"
+}

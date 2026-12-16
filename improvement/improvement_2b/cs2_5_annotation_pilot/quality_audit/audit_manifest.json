@@ -1,0 +1,115 @@
+{
+  "task": "PoolAdapt Improvement 2B — CS2.5 Annotation Quality Audit",
+  "final_conclusion": "REQUIRES_MANUAL_REVIEW",
+  "git_branch": "main",
+  "git_head": "8adb12c11962d8e8c1ccfa628352accc620104c2",
+  "constraints_verified": {
+    "original_annotation_csvs_preserved": true,
+    "human_labels_overwritten": false,
+    "test_data_accessed": false,
+    "ce_scores_accessed": false,
+    "external_websites_or_llms_used": false,
+    "sampling_metadata_excluded_during_semantic_screening": true,
+    "ai_screening_treated_as_human_adjudication": false
+  },
+  "inputs_inspected": {
+    "annotation_blind": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotation_blind.csv",
+      "size_bytes": 42850,
+      "raw_sha256": "c9ef79983742b6e21e0827ff209492638fc76bcb3f1f41ee83c49fe9de9a536d",
+      "lf_sha256": "717b68db08cc076e9fde299b0db54874b3d0c95c30387206a5b5d492d3ab7b34",
+      "usage_phase": "blind_audit"
+    },
+    "annotator_A_labeled": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotator_A_labeled.csv",
+      "size_bytes": 2082,
+      "raw_sha256": "e38356e0ca565e134d21bb4c54e03d2ba155795f891ad835ab72a67aee11b478",
+      "lf_sha256": "44dfdb6a70fb94be1059ff7e772545e2ca926dede12796687e25835e9b480259",
+      "usage_phase": "blind_audit"
+    },
+    "annotator_B_labeled": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotator_B_labeled.csv",
+      "size_bytes": 2985,
+      "raw_sha256": "d1d304b502b5088f638db3c497667bb65dc40c5a5cf6fed5463f9b98ef83ba18",
+      "lf_sha256": "d1d304b502b5088f638db3c497667bb65dc40c5a5cf6fed5463f9b98ef83ba18",
+      "usage_phase": "blind_audit"
+    },
+    "annotation_guidelines": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotation_guidelines.md",
+      "size_bytes": 4772,
+      "raw_sha256": "5bc63423492022db5297b16b4612897849eccea2a25582508d62dbb996a672b7",
+      "lf_sha256": "5bc63423492022db5297b16b4612897849eccea2a25582508d62dbb996a672b7",
+      "usage_phase": "reference_doc"
+    },
+    "pilot_protocol": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/pilot_protocol.md",
+      "size_bytes": 6798,
+      "raw_sha256": "f4b4e3de38f85cae5b3e1fe51e800061886f8ec9dfdbb1d00d756d372cd18858",
+      "lf_sha256": "f4b4e3de38f85cae5b3e1fe51e800061886f8ec9dfdbb1d00d756d372cd18858",
+      "usage_phase": "reference_doc"
+    },
+    "sampling_manifest": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/sampling_manifest.json",
+      "size_bytes": 2932,
+      "raw_sha256": "7f29400d33c166076b6fbbaa09589ceace33436ca68d7c2ec18faafb69dd38fd",
+      "lf_sha256": "7f29400d33c166076b6fbbaa09589ceace33436ca68d7c2ec18faafb69dd38fd",
+      "usage_phase": "reference_doc"
+    },
+    "sampling_metadata": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/sampling_metadata.csv",
+      "size_bytes": 1258,
+      "raw_sha256": "1f387d31c6032e7278d59be5210a112508510b193c24348a88f59cb1bd77d197",
+      "lf_sha256": "9a74e71520c6aeb042995d6c849ec15d7b959679db50382aac866f71246f26a7",
+      "usage_phase": "post_lock_summary_only"
+    }
+  },
+  "outputs_generated": {
+    "annotation_validation.json": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/annotation_validation.json",
+      "size_bytes": 5646,
+      "raw_sha256": "50afa976b47ee85301086db69f0b6c73208ffb99fe9ae4459e5c90ac078ef95d",
+      "lf_sha256": "50afa976b47ee85301086db69f0b6c73208ffb99fe9ae4459e5c90ac078ef95d"
+    },
+    "normalized_agreement.json": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/normalized_agreement.json",
+      "size_bytes": 2029,
+      "raw_sha256": "0af3efbae7be0c95ed1688dde970e8876877f6b2f3bc32ea4745924670cb6430",
+      "lf_sha256": "0af3efbae7be0c95ed1688dde970e8876877f6b2f3bc32ea4745924670cb6430"
+    },
+    "confusion_matrix.csv": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/confusion_matrix.csv",
+      "size_bytes": 161,
+      "raw_sha256": "36f2acd18382e46d1442246acd4c323a56d315a99eb0342d62fe59dc9beafbd4",
+      "lf_sha256": "8ea6c981ca54efbb61c2208db593f98a45f310ed903f039294623bebbbffc657"
+    },
+    "evidence_audit.csv": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/evidence_audit.csv",
+      "size_bytes": 6630,
+      "raw_sha256": "8508327f842e5c14d8bf486e54132ffcbc60ff63b247e119dda73631aa17a397",
+      "lf_sha256": "2c949d1e2948ae4ab256436ee69f1d32039b4ecc5dc50011b707ef9f61669da4"
+    },
+    "semantic_risk_flags.csv": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/semantic_risk_flags.csv",
+      "size_bytes": 5072,
+      "raw_sha256": "57bdebb3b75d63ad71d60325cc753de530eb7f48405a0b569a6e872b79a831d6",
+      "lf_sha256": "ec1651a421458625cf756602620760c9d2d3a10a31603cac0d4963dea2f12c08"
+    },
+    "quality_audit_report.md": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/quality_audit/quality_audit_report.md",
+      "size_bytes": 11099,
+      "raw_sha256": "0bafedc019971a43aa67e775fa40da4ca3b8fdf3d9d74ad32f9fef0016786b4e",
+      "lf_sha256": "0bafedc019971a43aa67e775fa40da4ca3b8fdf3d9d74ad32f9fef0016786b4e"
+    }
+  },
+  "summary_findings": {
+    "total_pairs": 30,
+    "raw_agreement_rate": 0.03333333333333333,
+    "normalized_agreement_rate": 1.0,
+    "cohen_kappa_normalized": 1.0,
+    "missing_minutes_count_per_annotator": 30,
+    "utf8_bom_present_in_both_labeled_csvs": true,
+    "semantic_risk_flags_total": 7,
+    "semantic_risk_flags_high": 2,
+    "semantic_risk_flags_low": 5
+  }
+}
