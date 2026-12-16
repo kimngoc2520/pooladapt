@@ -1,0 +1,539 @@
+# PoolAdapt 2B Supervision Protocol Configuration
+# Version 2.6-frozen
+# B1 frozen under the repository-owner authorization recorded on 2026-12-16.
+# B2 TRAIN/VALIDATION is authorized; TEST remains locked.
+
+protocol:
+  name: pooladapt_2b_supervision
+  version: "2.6-frozen"
+  step: B1_FROZEN_B2_HANDOFF
+  status: B1_FROZEN
+  owner_decision_date: "2026-12-16"
+  owner_approval_status: APPROVED_WITH_ACCEPTED_LIMITATIONS
+  dataset: scifact
+  b2_authorized: true
+
+scope:
+  branch_2a_question: "how many candidates to rerank"
+  branch_2a_output: "K(q)"
+  branch_2b_question: "which candidates are reranked"
+  branch_2b_output: "S(q), where |S(q)| = K(q)"
+  agentic_router_role: orchestration_only
+  supervisor_confirmation: PENDING
+  supervisor_confirmation_blocks_b2: false
+  supervisor_confirmation_required_before: [rq, abstract, contribution_statement, report]
+  owner_decision_s01_non_blocking: "2026-12-15"
+  branch_relationship: parallel_complementary_research_branches
+  primary_contribution: NOT_PREASSIGNED
+  contribution_scope_proposal_status: PENDING_SUPERVISOR_CONFIRMATION
+  selector_2a_implemented: false
+  branches_integrated_pipeline: false
+
+notation:
+  budget_symbols_equivalent: [B, K]
+  per_query_budget_2a: "K(q)"
+  context_draws_symbol: R
+  context_draws_value: 32
+  output_cutoff_written_as_number: true
+
+splits:
+  level: query_id
+  expected_counts: {train: 647, validation: 162, test: 300}
+  train_validation_overlap: 0
+  train_ids_path: data/scifact/splits/train_query_ids.txt
+  validation_ids_path: data/scifact/splits/validation_query_ids.txt
+  split_metadata_path: data/scifact/splits/split_metadata.json
+  train_qrels_path: data/scifact/qrels/train_split.tsv
+  test_access_permitted_before_test_gate: false
+  test_qrels_historical_access: VERIFIED_OPENED_IN_PRIOR_PHASES
+  test_qrels_historical_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+  test_ce_cache_historical_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
+  test_access_permitted_for_selector_before_test_gate: false
+  test_full_reranker_results_available_to_selector: false
+  test_id_manifest_path: results/improvement_2b/b1_reconstruction/test_query_id_manifest.json
+  test_id_manifest_sha256: c2093367a6b5f87ead441ae7e55646701586326b94b3d2250a30b88245748cf6
+
+# Historical provenance limitations accepted by the Research Owner.
+# These disclosures do not authorize B2 execution or relax the TEST access boundary.
+provenance_limitations:
+  T04:
+    status: CANONICAL_CUDA_ACCEPTED_BY_OWNER
+    canonical_retrieval_pool:
+      path: improvement/artifacts_import/b1_pinned_rebuild_001/candidate_features_rebuilt.csv
+      sha256: 4051e5dffef2b59877f9ec4a9ae590c9a07dc5b13e54278e44184d53186aaa92
+      role: CANONICAL_CUDA
+    cpu_reconstruction:
+      sha256: 0e011bfabcaa4915ce0333989456e541c9e1fba68c51dcfe4bbff710a792c214
+      role: PARITY_COMPARISON_ONLY
+    limitation:
+      - CPU and CUDA reconstructions are behaviorally equivalent.
+      - Near-tie rank differences remain documented.
+      - Historical SciFact retrieval linkage is not claimed as fully verified.
+    owner_decision: CANONICAL_CUDA_4051E5DF_SELECTED
+    rerun_required: false
+
+  T06:
+    status: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
+    canonical_ce_cache:
+      path: improvement/artifacts_import/b1_pinned_rebuild_001/cross_encoder_scores.csv
+      sha256: 5ae3eeb6effb994148397a8560572bb253dc7f43ad4e35c90bd016af9dc3cf20
+      revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+      expected_pairs: 80900
+    integrity_and_parity_evidence:
+      cache_hash_verified: true
+      offline_parity_evidence_available: true
+    inference_time_timestamp: UNAVAILABLE
+    inference_execution_log: UNAVAILABLE
+    limitation: ACCEPTED_BY_OWNER_AND_MUST_BE_DISCLOSED
+    rerun_required: false
+
+  D08:
+    status: RESOLVED_WITH_LIMITATION
+    historical_test_qrels_access: VERIFIED_OPENED_IN_PRIOR_PHASES
+    historical_test_qrels_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+    historical_test_ce_cache_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
+    owner_acceptance: LIMITED_INDEPENDENCE_ACCEPTED
+    reporting_requirement:
+      - Disclose historical TEST qrels access.
+      - Disclose that historical influence cannot be reconstructed.
+      - Disclose that historical TEST CE cache access is unverifiable.
+      - Do not claim that TEST was fully untouched or fully independent.
+      - Keep TEST locked for selector development before the test gate.
+
+inputs:
+  candidate_features:
+    path: results/phase2/01_candidate_logging/candidate_features.csv
+    reuse_for_b2: false
+    b2_artifact_policy: regenerate_with_pinned_dense_and_retrieval
+    historical_artifact_role: parity_comparison_only
+    expected_train_validation_pairs: 80900
+    parity:
+      scope: train_plus_validation_only
+      candidate_doc_ids_exact_match: true
+      rrf_rank_exact_match: true
+      dense_score_max_abs_delta: 0.00001
+      pass_status: BEHAVIORALLY_EQUIVALENT
+      fail_status: PARITY_FAIL
+      fail_blocks_freeze: false
+      fail_consequence: report_and_recompute_all_baselines_from_regenerated_artifacts
+  historical_ce_cache:
+    path: improvement/improvement_2b/cs1_cross_encoder_cache_scores.csv
+    provenance: OBSERVED_ONLY
+    reuse_for_b2: false
+    b2_artifact_policy: regenerate_with_pinned_cross_encoder
+    historical_artifact_role: parity_comparison_only
+    crlf_sha256: 17537af31c665e7b97f270c1eb2ed73416a5fa7933c38e9aa30d4e103bedbb37
+    lf_normalized_sha256: 283484f13efe716115bba98c686140a51458066f6362a29bb6a82c94327b52f6
+    expected_train_validation_pairs: 80900
+    parity:
+      score_max_abs_delta: 0.0001
+      top10_exact_match_per_query: true
+      pass_status: BEHAVIORALLY_EQUIVALENT
+      fail_status: PARITY_FAIL
+      fail_blocks_freeze: false
+      fail_consequence: report_and_recompute_all_baselines_from_regenerated_artifacts
+
+model_locks:
+  source_bundle:
+    origin_path: results/cross_domain/fiqa_transfer/fiqa_models.zip
+    origin_sha256: 9f53167d69bf9e897ff36d7d8335d9ef75b6a6ce2f4e66ac8b282d787709b174
+    extracted_model_directory: results/cross_domain/fiqa_transfer/fiqa_models/
+    file_level_hash_verification: REQUIRED_BEFORE_FREEZE
+    scope: model_snapshots_only_not_fiqa_dataset_cache
+    used_for_dataset: scifact_reproduction
+    historical_phase2_byte_identity_claim: false
+  dense:
+    model_id: sentence-transformers/all-MiniLM-L6-v2
+    revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+    model_safetensors_sha256: 53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db
+    role: pinned_reproduction_snapshot
+    historical_scifact_linkage: UNVERIFIED
+  cross_encoder:
+    model_id: cross-encoder/ms-marco-MiniLM-L-6-v2
+    revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+    model_safetensors_sha256: 821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae
+    role: pinned_reproduction_snapshot
+    historical_scifact_linkage: PARTIALLY_VERIFIED
+  retrieval:
+    fusion: RRF
+    rrf_k: 60
+    bm25:
+      implementation: rank_bm25.BM25Okapi
+      version: "0.2.2"
+      dependency_constraint: "==0.2.2"
+      k1: 1.5
+      b: 0.75
+      epsilon_or_other_parameters: {epsilon: 0.25}
+      tokenization_analyzer: 're.findall(\\w+) on title + space + text'
+      lowercase: true
+      stopword_policy: none
+      stemming_policy: none
+      corpus_index_fingerprint:
+        manifest_path: results/improvement_2b/b1_reconstruction/retrieval_runtime_manifest.json
+        corpus_sha256: dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6
+        document_order_sha256: 01003c58416b1433a4468feb7b1b337d71e6929772ba8cca8f470770fa4852b5
+        bm25_vocab_size: 35954
+        bm25_idf_sha256: 1741a33bb65f3ab04d9f42c7b795ba986e408d0cac2c9059e975f29f45f6461f
+    dense_retrieval:
+      implementation_version: src.retrieval.dense.DenseRetriever
+      tokenizer_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      search_parameters: "cosine_similarity_dot_product, max_seq_length=256, dim=384, dtype=float32, batch_size=32, L2_norm_floor=1e-12"
+      cpu_reconstruction_status: BEHAVIORALLY_EQUIVALENT
+      cuda_t04_decision: CANONICAL_CUDA_4051E5DF_SELECTED_BY_OWNER
+      canonical_retrieval_pool_path: improvement/artifacts_import/b1_pinned_rebuild_001/candidate_features_rebuilt.csv
+    retrieval_depth_before_rrf:
+      bm25_top_n: 100
+      dense_top_n: 100
+    retriever_score_rank_tie_break: [score_descending, doc_id_ascending]
+  runtime_manifest_required:
+    - bm25_implementation_version
+    - bm25_parameters
+    - bm25_tokenization_and_analyzer
+    - bm25_corpus_index_fingerprint
+    - dense_retrieval_implementation_and_search_parameters
+    - bm25_and_dense_retrieval_depth_before_rrf
+    - rrf_k
+    - library_versions
+    - tokenizer_revision
+    - dtype
+    - device
+    - batch_size
+    - max_length
+    - preprocessing
+    - artifact_sha256
+
+candidate_ranking:
+  pool_size: 100
+  selector_output: one_fixed_candidate_ranking_per_query
+  budget_conditioning: false
+  separate_model_per_budget: false
+  inference: take_top_k_by_predicted_score
+  input_order: [rrf_rank_ascending, doc_id_lexicographic_ascending]
+  doc_id_type: string
+  doc_id_tie_break: lexicographic_ascending
+  duplicate_doc_id_policy: fail_fast
+  prediction_tie_break:
+    - predicted_score_descending
+    - rrf_rank_ascending
+    - doc_id_lexicographic_ascending
+  final_ranking_order:
+    - ce_score_descending
+    - rrf_rank_ascending
+    - doc_id_lexicographic_ascending
+  rerank_selected_subset_only: true
+  append_unreranked_candidates: false
+  final_cutoff: 10
+
+utility:
+  name: observed_qrels_utility
+  ground_truth_claim_prohibited: true
+  unjudged_is_negative: false
+  unjudged_ndcg_gain_convention: 0
+  judged_only_variant: NOT_FEASIBLE
+  metric: ndcg_at_k
+  metric_cutoff: 10
+  budgets: [10, 20, 30, 50]
+  pool_size: 100
+  sampling:
+    contexts_per_candidate_budget: 32
+    seed: 42
+    rng: numpy.random.SeedSequence
+    stream_key: [query_id, doc_id, budget]
+    without_replacement: true
+    context_size: "B - 1"
+    context_sampling: uniform_from_pool_excluding_target
+    replacement_sampling: uniform_from_pool_excluding_context_and_target
+    duplicate_policy: fail_fast
+  aggregation:
+    per_budget_target: mean_delta_ndcg_at_10
+    standard_error: sample_sd_divided_by_sqrt_R
+    scalar_target_for_fixed_ranking: unweighted_mean_across_budgets
+    scalar_target_formula: "mean(y_hat[q,i,B] for B in [10,20,30,50])"
+    budget_weights: [0.25, 0.25, 0.25, 0.25]
+    inverse_se_weighting: false
+    budget_normalization: false
+  idcg:
+    denominator: all_positive_judgments_in_official_query_qrels
+    restricted_to_candidate_pool: false
+    zero_idcg_ndcg_value: 0
+  judged_at_k:
+    required: true
+    definition: fraction_of_selected_candidates_with_any_official_qrels_judgment
+    aggregation: per_query_mean_and_std
+    completeness_claim: false
+  train_query_policy:
+    zero_in_pool_positive_count: 29
+    exclude_from_utility_fit: true
+    exclude_from_noise_gate_denominator: true
+    retain_in_end_to_end_evaluation: true
+
+features:
+  timing: pre_cross_encoder_only
+  schema_status: OWNER_APPROVED_CODE_PARITY_VERIFIED_FROZEN
+  exact_whitelist: [rrf_rank, rrf_score, local_rrf_margin, bm25_rank, bm25_score_z, dense_rank, dense_score_z, rank_displacement, is_missing_bm25, is_missing_dense, is_last_rrf_rank]
+  implementation: [improvement/improvement_2b/features_2b.py, src/pooladapt/features.py]
+  schema_order_sha256: 151df13785dcdcc8ab3a9aa30ee75aa99c335e22ef95860b843c115ed940142f
+  score_normalization:
+    bm25_score: zscore_over_present_candidates_in_query_pool_ddof0
+    dense_score: zscore_over_present_candidates_in_query_pool_ddof0
+    std_floor: 1.0e-12
+  missingness:
+    missing_indicator_required: true
+    missing_rank_fill: 101
+    missing_score_z_fill: 0.0
+    missing_rank_displacement_fill: 0.0
+    last_rank_local_margin_fill: 0.0
+    imputation: deterministic_structural_fill_no_fitted_imputer
+  forbidden:
+    - qrels
+    - ce_score
+    - m_star
+    - oracle_outcomes
+    - teacher_top10
+    - cs2_5_pilot_annotations
+    - post_rerank_metrics
+    - budget_B
+    - normalized_budget_B_over_100
+  historical_raw_columns_are_not_approved_whitelist: true
+  do_not_merge_a1_pool_schema: true
+
+noise_gate:
+  required: true
+  all_conditions_must_pass: true
+  stage: B2_entry_criterion_post_freeze
+  required_for_b1_freeze: false
+  eligible_queries:
+    definition: train_queries_with_at_least_one_positive_judgment_in_candidate_pool_100
+    current_excluded_zero_in_pool_positive_count: 29
+    denominator_scalar_candidate_targets: eligible_query_count_times_100
+    denominator_eligible_queries: eligible_query_count
+    target_unit: scalar_mean_across_four_budgets
+  thresholds:
+    fraction_nonzero_scalar_candidate_target_min: 0.05
+    fraction_eligible_queries_with_at_least_one_nonzero_scalar_candidate_min: 0.50
+    gate2_unit: eligible_query
+    epsilon: 1.0e-12
+    nonzero_rule: abs(value) > epsilon
+    split_half:
+      context_count_per_budget: 32
+      half_sizes_per_budget: [16, 16]
+      split_rule: first_16_vs_last_16_by_rng_draw_order
+      draw_index_order: sequential_from_rng_stream_query_id_doc_id_budget
+      half_a_draws: [1, 16]
+      half_b_draws: [17, 32]
+      scalar_half_target: unweighted_mean_across_four_budget_half_means
+      statistic: raw_pearson_within_each_query_across_candidates
+      aggregation: arithmetic_mean_over_queries_with_defined_pearson
+      candidate_eligibility: at_least_one_half_target_abs_gt_epsilon
+      query_eligibility: both_half_vectors_have_nonzero_variance
+      minimum_valid_query_coverage: 0.50
+      coverage_denominator: eligible_train_queries
+      primary_tau: 0.50
+      sensitivity_tau: [0.3, 0.5, 0.7]
+      spearman_brown_primary: false
+      insufficient_coverage_or_undefined_mean_correlation: fail
+    se_over_abs_mean: report_only
+    se_over_abs_mean_epsilon: 1.0e-12
+  failure_status: NOISE_GATE_FAIL
+  on_failure:
+    train_ridge: false
+    adjust_threshold_after_observation: false
+    expand_model_family: false
+
+model:
+  family: Ridge
+  preprocessing:
+    imputer: none_structural_fill_in_feature_builder
+    scaler: StandardScaler
+    missing_indicator: included_in_feature_whitelist
+    fit_scope: inside_train_cv_fold_only
+  cross_validation:
+    splitter: GroupKFold
+    n_splits: 5
+    group: query_id
+    fold_assignment_sha256: PENDING_FREEZE_AUDIT
+  alpha_grid:
+    generation: logspace
+    min: 0.0001
+    max: 10000
+    count: 9
+  alpha_selection:
+    metric: nDCG@10
+    primary_budget: 20
+    scope: train_grouped_cv_only
+    rule: one_standard_error
+    best_alpha_se: standard_error_across_five_fold_level_scores_at_best_mean_alpha
+    choose: largest_alpha_with_mean_score_at_least_best_mean_minus_best_alpha_se
+    mse_role: diagnostic_only
+    fold_level_score: mean_query_level_ndcg_at_10_within_heldout_fold
+    se_formula: std_ddof1_over_sqrt_5
+    mean_score_definition: unweighted_mean_of_5_fold_level_scores
+    cv_scoring_excludes_zero_in_pool_positive_queries: true
+    deterministic_tie_rule: choose_largest_alpha
+    tolerance: 1.0e-12
+    eligible_formula: "mean_score >= best_mean_score - best_se - 1e-12"
+  target_aggregation_across_budgets: unweighted_mean_across_budgets
+
+evaluation:
+  validation_query_count: 162
+  validation_prior_use: [CS1, CS_D]
+  primary_budget_selected_after_viewing_development: true
+  validation_result_status: exploratory_not_independent_confirmation
+  primary_metric: nDCG@10
+  primary_budget: 20
+  primary_comparison: pooladapt_vs_fixed_prefix_K20
+  sensitivity_budgets: [10, 30, 50]
+  budgets_reported: [10, 20, 30, 50]
+  secondary_metrics: [Recall@10, MRR@10]
+  baselines:
+    fixed_prefix: matched_budget_required
+    random:
+      draws: 200
+      seed: 42
+      selection: uniform_without_replacement_per_query
+      ce_scores_required_for_all_100_candidates: true
+      aggregation: mean_and_std
+    full_reranking:
+      candidate_count: 100
+      role: descriptive_reference
+      quality_ceiling_claim: false
+      included_in_primary_hypothesis_family: false
+    literature: [PACE_or_PACE_EF, SAGE_SLO]
+  paired_bootstrap:
+    iterations: 10000
+    confidence_level: 0.95
+    seed: 42
+    interval: percentile
+    unit: query
+    primary_budget: 20
+    sensitivity_budgets: [10, 30, 50]
+  paired_permutation:
+    method: sign_flip
+    sidedness: two_sided
+    iterations: 10000
+    seed: 42
+    p_value: monte_carlo_add_one
+    statistic: mean_per_query_ndcg_at_10_difference
+    unit: per_query_metric_difference
+    primary_hypotheses: [pooladapt_vs_fixed_prefix_K20]
+    correction: none_single_primary_hypothesis
+    familywise_alpha: 0.05
+    sensitivity_p_values: descriptive_only
+  power_analysis:
+    type: minimum_detectable_effect_sensitivity
+    observed_power_reported: false
+    primary_budget: 20
+    alpha: 0.05
+    target_power: 0.80
+    test: paired_two_sided
+    approximation: normal
+    formula: "(z_{1-alpha/2} + z_{power}) * sd_diff / sqrt(n)"
+    n_values: [162, 300]
+    sd_diff_source: train_grouped_cv_heldout_predictions_pooladapt_vs_fixed_prefix_k20
+    sd_diff_from_validation_or_test: false
+  success_gate:
+    primary_budget: 20
+    require_positive_delta_ndcg_at_10: true
+    require_primary_p_below: 0.05
+    sensitivity_budgets_cannot_substitute_for_primary: true
+    if_fail: stop_without_test
+  zero_positive_queries:
+    retain_in_all_end_to_end_comparisons: true
+    report_subset_analysis: true
+  cost_metrics:
+    - reranked_pairs_per_query
+    - compression_ratio
+    - p50_latency
+    - p95_latency
+    - selector_latency
+    - selected_candidate_rrf_rank_distribution
+    - overlap_with_fixed_prefix
+  judged_at_k:
+    report_mean_and_std: true
+  latency_protocol:
+    same_hardware: required
+    warmup: required
+    cold_warm_cache_separation: required
+    cache_policy_manifest: required
+
+test_gate:
+  dataset_scope: scifact_only
+  historical_test_qrels_were_opened: true
+  historical_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+  historical_test_ce_cache_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
+  protocol_access_lock: no_test_qrels_or_test_ce_cache_for_selector_development
+  run_only_after_validation_success: true
+  run_exactly_once: true
+  tune_after_test: false
+  full_reranker_test_results_available_to_selector: false
+  insufficient_power_means_equivalence: false
+
+decisions:
+  D01: APPROVED
+  D02: APPROVED
+  D03: APPROVED
+  D04: APPROVED
+  D05: APPROVED_WITH_CONDITION
+  D06: APPROVED
+  D07: APPROVED
+  D08: RESOLVED_WITH_LIMITATION
+  S01: SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING_NOT_B2_BLOCKING
+  S02: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
+  T04: CANONICAL_CUDA_4051E5DF_ACCEPTED
+  T06: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
+  B1_1_1: APPROVED_WITH_CONDITION
+  B1_1_3: APPROVED
+
+freeze:
+  status: B1_FROZEN
+  audit_verdict: PASS
+  unit_test_data: synthetic_only_no_real_labels
+  b1_prefreeze_scope: []
+  b2_entry_sequence:
+    - generate_utility_labels_on_train_eligible_queries
+    - run_noise_gate_with_locked_thresholds
+    - on_fail_stop_with_NOISE_GATE_FAIL
+    - on_pass_train_ridge
+  identity: "B1-FREEZE-2026-12-16-99360724-WT"
+  formal_git_tag_or_commit: NOT_CREATED_BY_OWNER_INSTRUCTION
+  revision_note: "v2.6-frozen (2026-12-16): repository owner authorized B1 freeze and B2 TRAIN/VALIDATION. T-04 (CUDA candidate_features_rebuilt.csv 4051e5df) is canonical; T-06 (CE cache 5ae3eeb6) is accepted without inference rerun and must disclose unavailable timestamp/log; D08 requires the limited-independence disclosure. S01 remains non-blocking until RQ/abstract/contribution/report finalization. TEST remains locked."
+  required_artifacts:
+    - decision_register
+    - protocol_md
+    - config_yaml
+    - model_manifest
+    - retrieval_manifest
+    - train_query_id_manifest
+    - validation_query_id_manifest
+    - test_query_id_manifest
+    - feature_schema_manifest
+    - feature_whitelist
+    - regenerated_cross_encoder_scores
+  required_unit_tests:
+    - prediction_tie_break
+    - final_ce_tie_break
+    - duplicate_candidate_id_fail_fast
+    - deterministic_rng_reproducibility
+    - per_query_split_half_pearson_and_coverage
+    - forbidden_feature_exclusion
+    - feature_whitelist_exact_match
+    - missing_indicator
+  git_tag_or_commit: NOT_CREATED_BY_OWNER_INSTRUCTION
+  protocol_sha256: 2ed5308701bed717d90ff25f3300574b9ff5a27b1f4d54457a13158c286837f8
+  config_sha256: SELF_HASH_NOT_EMBEDDED_SEE_B1_FREEZE_MANIFEST
+  model_manifest_sha256: 79718055dd07d25f6c3cd9cf1684ea0db8d55242fcf67f1a2360aa51f91d3a08
+  retrieval_manifest_sha256: 246e6b4b7c4f0b15ec01277accc11c51103b64b82c37eefa7373a456e729e169
+  retrieval_pool_cpu_reference_sha256: 0e011bfabcaa4915ce0333989456e541c9e1fba68c51dcfe4bbff710a792c214
+  retrieval_pool_canonical_cuda_sha256: 4051e5dffef2b59877f9ec4a9ae590c9a07dc5b13e54278e44184d53186aaa92
+  regenerated_ce_scores_sha256: 5ae3eeb6effb994148397a8560572bb253dc7f43ad4e35c90bd016af9dc3cf20
+  ce_reference_parity_sha256: 8fa2dabaadf2e9e5b89fe86ecc5cca3460d06a2519aedb8cf6c3d21d11e737f9
+  features_11d_all_sha256: 3894be02578842019ad80af5e9da72ba6ac70220d5971acc35cd47a416c24113
+  features_11d_train_sha256: 4955c87fc4f923e9fe961f8a1b8736a58f014075783e3a8f81ec734abb0cd5a0
+  features_11d_validation_sha256: 43e3b628cb7415a60e3eddb11cba7985417c7e623faf567dc883f81ac768ceb9
+  feature_schema_manifest_sha256: a91f219aaff90742ed2a6611edcb43f1e22a12edb27bcd580dfb7de2343a5a94
+  feature_whitelist_sha256: 38a6a7b08e1b3d6699c8a54344695bff41069f37ca6fb0fdaa6f42d05754cbde
+  train_query_id_manifest_sha256: e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5
+  validation_query_id_manifest_sha256: 30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126
+  test_query_id_manifest_sha256: c2093367a6b5f87ead441ae7e55646701586326b94b3d2250a30b88245748cf6
+  owner_freeze_approval: APPROVED_2026_12_16
+  b2_authorized: true

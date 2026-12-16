@@ -1,0 +1,79 @@
+{
+  "audit_task": "CS2.5 Annotation Quality Audit - Task B Normalization & Agreement",
+  "label_normalization_mapping": {
+    "NEI": "NOINFO",
+    "NOT_ENOUGH_INFO": "NOINFO",
+    "CONTRADICT": "REFUTE"
+  },
+  "source_files_modified": false,
+  "total_pairs": 30,
+  "raw_agreement": {
+    "matching_pairs": 1,
+    "rate": 0.03333333333333333,
+    "note": "Only P29 ('CONTRADICT') matched literally before normalization; 29/30 disagreed lexically ('NEI' vs 'NOT_ENOUGH_INFO')."
+  },
+  "normalized_agreement": {
+    "matching_pairs": 30,
+    "rate": 1.0,
+    "expected_chance_agreement_pe": 0.9355555555555555,
+    "cohen_kappa": 1.0,
+    "supplementary_gwet_ac1": 1.0,
+    "reliability_caveats": [
+      "Extreme class concentration (29 NOINFO, 1 REFUTE, 0 SUPPORT, 0 UNSURE) yields expected chance agreement pe = 0.935556.",
+      "Cohen's kappa = 1.000000 hinges on a single non-NOINFO pair (P29); changing agreement on P29 alone reduces Cohen's kappa from 1.000 to 0.000.",
+      "Zero SUPPORT and zero UNSURE observations leave inter-annotator reliability for SUPPORT and UNSURE unmeasured in this pilot."
+    ]
+  },
+  "per_label_frequency": {
+    "raw": {
+      "annotator_A": {
+        "NEI": 29,
+        "CONTRADICT": 1
+      },
+      "annotator_B": {
+        "NOT_ENOUGH_INFO": 29,
+        "CONTRADICT": 1
+      }
+    },
+    "normalized": {
+      "annotator_A": {
+        "SUPPORT": 0,
+        "REFUTE": 1,
+        "NOINFO": 29,
+        "UNSURE": 0
+      },
+      "annotator_B": {
+        "SUPPORT": 0,
+        "REFUTE": 1,
+        "NOINFO": 29,
+        "UNSURE": 0
+      }
+    }
+  },
+  "confusion_matrix_normalized": {
+    "SUPPORT": {
+      "SUPPORT": 0,
+      "REFUTE": 0,
+      "NOINFO": 0,
+      "UNSURE": 0
+    },
+    "REFUTE": {
+      "SUPPORT": 0,
+      "REFUTE": 1,
+      "NOINFO": 0,
+      "UNSURE": 0
+    },
+    "NOINFO": {
+      "SUPPORT": 0,
+      "REFUTE": 0,
+      "NOINFO": 29,
+      "UNSURE": 0
+    },
+    "UNSURE": {
+      "SUPPORT": 0,
+      "REFUTE": 0,
+      "NOINFO": 0,
+      "UNSURE": 0
+    }
+  }
+}

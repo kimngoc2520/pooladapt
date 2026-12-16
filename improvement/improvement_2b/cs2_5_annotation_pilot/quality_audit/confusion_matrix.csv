@@ -1,0 +1,6 @@
+annotator_A_normalized,SUPPORT,REFUTE,NOINFO,UNSURE,row_total
+SUPPORT,0,0,0,0,0
+REFUTE,0,1,0,0,1
+NOINFO,0,0,29,0,29
+UNSURE,0,0,0,0,0
+col_total,0,1,29,0,30

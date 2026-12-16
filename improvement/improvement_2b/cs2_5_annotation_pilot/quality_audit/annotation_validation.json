@@ -1,0 +1,177 @@
+{
+  "audit_task": "CS2.5 Annotation Quality Audit - Task A Structural Validation",
+  "blind_reference": {
+    "file": {
+      "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotation_blind.csv",
+      "size_bytes": 42850,
+      "utf8_bom": false,
+      "has_crlf": true,
+      "raw_sha256": "c9ef79983742b6e21e0827ff209492638fc76bcb3f1f41ee83c49fe9de9a536d",
+      "lf_sha256": "717b68db08cc076e9fde299b0db54874b3d0c95c30387206a5b5d492d3ab7b34"
+    },
+    "row_count": 30,
+    "unique_pair_ids": 30
+  },
+  "annotators": {
+    "annotator_A": {
+      "file": {
+        "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotator_A_labeled.csv",
+        "size_bytes": 2082,
+        "utf8_bom": true,
+        "has_crlf": true,
+        "raw_sha256": "e38356e0ca565e134d21bb4c54e03d2ba155795f891ad835ab72a67aee11b478",
+        "lf_sha256": "44dfdb6a70fb94be1059ff7e772545e2ca926dede12796687e25835e9b480259"
+      },
+      "raw_header": [
+        "﻿pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "bom_stripped_header": [
+        "pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "expected_header": [
+        "pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "header_exact_match_without_bom": false,
+      "header_exact_match_after_bom_strip": true,
+      "row_count": 30,
+      "unique_pair_ids": 30,
+      "duplicate_pair_ids": 0,
+      "pair_ids_match_blind_exact_order": true,
+      "pair_ids_match_blind_set": true,
+      "missing_label_count": 0,
+      "raw_label_counts": {
+        "NEI": 29,
+        "CONTRADICT": 1
+      },
+      "non_canonical_label_count": 30,
+      "non_canonical_examples": [
+        {
+          "pair_id": "P01",
+          "raw_label": "NEI"
+        },
+        {
+          "pair_id": "P02",
+          "raw_label": "NEI"
+        },
+        {
+          "pair_id": "P03",
+          "raw_label": "NEI"
+        },
+        {
+          "pair_id": "P04",
+          "raw_label": "NEI"
+        },
+        {
+          "pair_id": "P05",
+          "raw_label": "NEI"
+        }
+      ],
+      "evidence_sentence_present_count": 1,
+      "evidence_sentence_missing_count": 29,
+      "note_present_count": 30,
+      "note_missing_count": 0,
+      "minutes_present_count": 0,
+      "minutes_missing_count": 30,
+      "minutes_imputation_applied": false
+    },
+    "annotator_B": {
+      "file": {
+        "path": "improvement/improvement_2b/cs2_5_annotation_pilot/annotator_B_labeled.csv",
+        "size_bytes": 2985,
+        "utf8_bom": true,
+        "has_crlf": false,
+        "raw_sha256": "d1d304b502b5088f638db3c497667bb65dc40c5a5cf6fed5463f9b98ef83ba18",
+        "lf_sha256": "d1d304b502b5088f638db3c497667bb65dc40c5a5cf6fed5463f9b98ef83ba18"
+      },
+      "raw_header": [
+        "﻿pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "bom_stripped_header": [
+        "pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "expected_header": [
+        "pair_id",
+        "label",
+        "evidence_sentence",
+        "note",
+        "minutes"
+      ],
+      "header_exact_match_without_bom": false,
+      "header_exact_match_after_bom_strip": true,
+      "row_count": 30,
+      "unique_pair_ids": 30,
+      "duplicate_pair_ids": 0,
+      "pair_ids_match_blind_exact_order": true,
+      "pair_ids_match_blind_set": true,
+      "missing_label_count": 0,
+      "raw_label_counts": {
+        "NOT_ENOUGH_INFO": 29,
+        "CONTRADICT": 1
+      },
+      "non_canonical_label_count": 30,
+      "non_canonical_examples": [
+        {
+          "pair_id": "P01",
+          "raw_label": "NOT_ENOUGH_INFO"
+        },
+        {
+          "pair_id": "P02",
+          "raw_label": "NOT_ENOUGH_INFO"
+        },
+        {
+          "pair_id": "P03",
+          "raw_label": "NOT_ENOUGH_INFO"
+        },
+        {
+          "pair_id": "P04",
+          "raw_label": "NOT_ENOUGH_INFO"
+        },
+        {
+          "pair_id": "P05",
+          "raw_label": "NOT_ENOUGH_INFO"
+        }
+      ],
+      "evidence_sentence_present_count": 1,
+      "evidence_sentence_missing_count": 29,
+      "note_present_count": 30,
+      "note_missing_count": 0,
+      "minutes_present_count": 0,
+      "minutes_missing_count": 30,
+      "minutes_imputation_applied": false
+    }
+  },
+  "structural_findings": [
+    "Both annotator_A_labeled.csv and annotator_B_labeled.csv contain UTF-8 BOM (0xEFBBBF), causing naive UTF-8 CSV readers to read header '\\ufeffpair_id' instead of 'pair_id'.",
+    "Line endings differ across files: annotator_A_labeled.csv and annotation_blind.csv use CRLF, whereas annotator_B_labeled.csv uses LF.",
+    "Row completeness on pair_id is 30/30 with 0 duplicates and exact order matching annotation_blind.csv.",
+    "Both annotators failed to use the canonical guideline enum {SUPPORT, REFUTE, NOINFO, UNSURE} on all 30/30 rows (Annotator A used NEI/CONTRADICT; Annotator B used NOT_ENOUGH_INFO/CONTRADICT).",
+    "The minutes column is missing on 30/30 rows in both files (not imputed).",
+    "evidence_sentence is populated on 1/30 rows (P29, mapped to REFUTE) and empty on 29/30 NOINFO rows, matching the rule that evidence_sentence is mandatory only for SUPPORT/REFUTE."
+  ],
+  "structural_pass": false,
+  "blocking_structural_issues": [
+    "100% missing minutes (30/30 in both annotator files).",
+    "100% non-canonical raw label strings requiring explicit external normalization.",
+    "UTF-8 BOM in both labeled CSV files."
+  ]
+}
