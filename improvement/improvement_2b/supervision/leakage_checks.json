@@ -1,0 +1,67 @@
+{
+  "step": "1.2_split_and_leakage_checks",
+  "git_head": "8adb12c11962d8e8c1ccfa628352accc620104c2",
+  "split_integrity": {
+    "status": "PASS_WITH_POLICY_RESTRICTION",
+    "train_query_count": 647,
+    "train_unique_count": 647,
+    "validation_query_count": 162,
+    "validation_unique_count": 162,
+    "train_validation_overlap": 0,
+    "queries_jsonl_total_unique_ids": 1109,
+    "remaining_non_dev_query_ids_count": 300,
+    "non_dev_overlap_with_train_or_val": 0,
+    "split_metadata_recorded_test_overlap": 0,
+    "direct_test_qrels_read": "NOT_OPENED_PER_POLICY (data/scifact/qrels/test.tsv strictly unread)"
+  },
+  "locked_step2_inputs": {
+    "train_query_ids": {
+      "path": "data/scifact/splits/train_query_ids.txt",
+      "size_bytes": 3367,
+      "raw_sha256": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5"
+    },
+    "validation_query_ids": {
+      "path": "data/scifact/splits/validation_query_ids.txt",
+      "size_bytes": 840,
+      "raw_sha256": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126"
+    },
+    "split_metadata": {
+      "path": "data/scifact/splits/split_metadata.json",
+      "size_bytes": 474,
+      "raw_sha256": "3288fa76cb1c10b708255dde678f197a37daa86665fd01bd9c57bd9c7a1fc285"
+    },
+    "train_qrels": {
+      "path": "data/scifact/qrels/train_split.tsv",
+      "size_bytes": 11534,
+      "raw_sha256": "6e6c26aa9c320c5b4e922b83dc76e728e5dc3b71ce58906d6327d9eed683413e"
+    },
+    "candidate_features": {
+      "path": "results/phase2/01_candidate_logging/candidate_features.csv",
+      "size_bytes": 6908908,
+      "raw_sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f"
+    },
+    "cs1_ce_cache_scores": {
+      "path": "improvement/improvement_2b/cs1_cross_encoder_cache_scores.csv",
+      "size_bytes": 3472489,
+      "raw_sha256": "17537af31c665e7b97f270c1eb2ed73416a5fa7933c38e9aa30d4e103bedbb37",
+      "provenance_status": "OBSERVED_ONLY_NO_REFERENCE_HASH"
+    },
+    "supervision_config_yaml": {
+      "path": "supervision/config.yaml",
+      "size_bytes": 4518,
+      "raw_sha256": "beeff077d220899b4939a089efec404777bad99576a158d3bd653ead95724be1"
+    },
+    "supervision_protocol_md": {
+      "path": "supervision/protocol.md",
+      "size_bytes": 11393,
+      "raw_sha256": "740e575fe5bbd77c8c9fc9f3856052e6f04a9cb53b18da6b38f05abebbfefb90"
+    }
+  },
+  "test_isolation_checks": {
+    "test_qrels_accessed": false,
+    "test_ce_cache_accessed": false,
+    "cs2_5_pilot_labels_excluded": true,
+    "utility_labels_exclude_test_query_ids": "PENDING",
+    "checkpoint_and_feature_schema_freeze_before_test": "PENDING"
+  }
+}

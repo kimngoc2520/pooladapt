@@ -1,0 +1,54 @@
+{
+  "step": "1.1_model_revision_verification",
+  "status": "FAIL",
+  "b1_decision": "B1_BLOCKED",
+  "reason": "Cannot independently verify historical SciFact Dense/Cross-Encoder model commit revisions and weight checksums against live local snapshots on this workstation.",
+  "cross_encoder": {
+    "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "cs1_recorded_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "cs1_tokenizer_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "cs1_recorded_limitation": "The baseline code does not pin a Hugging Face revision; this run records the single local cached revision used.",
+    "cs1_recorded_weight_checksums": "MISSING",
+    "phase2_reranking_recorded_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "phase2_reranking_recorded_revision": "MISSING",
+    "phase2_reranking_recorded_checksums": "MISSING",
+    "fiqa_model_lock_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "fiqa_model_lock_weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+    "fiqa_model_lock_revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here",
+    "live_local_hf_snapshot_present": false,
+    "archived_snapshot_bundle": {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_models.zip",
+      "size_bytes": 167562757,
+      "raw_sha256": "9f53167d69bf9e897ff36d7d8335d9ef75b6a6ce2f4e66ac8b282d787709b174"
+    },
+    "verification_result": "FAIL (historical SciFact weight linkage UNVERIFIED; live local HF snapshot MISSING)"
+  },
+  "dense": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "phase2_logging_recorded_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "phase2_logging_recorded_revision": "MISSING",
+    "phase2_logging_recorded_checksums": "MISSING",
+    "phase2_reranking_recorded_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "phase2_reranking_recorded_revision": "MISSING",
+    "fiqa_model_lock_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "fiqa_model_lock_weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+    "fiqa_model_lock_revision_limit": "Local snapshot identity; historical SciFact exact weight-revision linkage is not independently established here",
+    "live_local_hf_snapshot_present": false,
+    "archived_snapshot_bundle": {
+      "path": "results/cross_domain/fiqa_transfer/fiqa_models.zip",
+      "size_bytes": 167562757,
+      "raw_sha256": "9f53167d69bf9e897ff36d7d8335d9ef75b6a6ce2f4e66ac8b282d787709b174"
+    },
+    "verification_result": "FAIL (historical SciFact revision/checksum MISSING in Phase 2 metadata; live local HF snapshot MISSING)"
+  },
+  "workstation_hf_hub_dir": "C:\\Users\\User\\.cache\\huggingface\\hub",
+  "workstation_hf_hub_entries": [
+    ".locks",
+    "CACHEDIR.TAG",
+    "datasets--opus100",
+    "datasets--taidng--UIT-ViQuAD2.0",
+    "models--bert-base-uncased",
+    "models--xlm-roberta-base"
+  ],
+  "configured_pc_snapshot_exists": false
+}
