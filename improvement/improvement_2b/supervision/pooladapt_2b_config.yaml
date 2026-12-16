@@ -1,16 +1,17 @@
 # PoolAdapt 2B Supervision Protocol Configuration
-# Version 2.5-draft
-# B1 remains pending freeze audit. B2 labels/training are NOT authorized.
+# Version 2.6-frozen
+# B1 frozen under the repository-owner authorization recorded on 2026-12-16.
+# B2 TRAIN/VALIDATION is authorized; TEST remains locked.
 
 protocol:
   name: pooladapt_2b_supervision
-  version: "2.5-draft"
-  step: B1_FREEZE_SUPERVISION
-  status: B1_PENDING_FREEZE_AUDIT
-  owner_decision_date: "2026-12-13"
-  owner_approval_status: PARTIAL_DECISIONS_APPROVED_FREEZE_BLOCKED
+  version: "2.6-frozen"
+  step: B1_FROZEN_B2_HANDOFF
+  status: B1_FROZEN
+  owner_decision_date: "2026-12-16"
+  owner_approval_status: APPROVED_WITH_ACCEPTED_LIMITATIONS
   dataset: scifact
-  b2_authorized: false
+  b2_authorized: true
 
 scope:
   branch_2a_question: "how many candidates to rerank"
@@ -19,6 +20,9 @@ scope:
   branch_2b_output: "S(q), where |S(q)| = K(q)"
   agentic_router_role: orchestration_only
   supervisor_confirmation: PENDING
+  supervisor_confirmation_blocks_b2: false
+  supervisor_confirmation_required_before: [rq, abstract, contribution_statement, report]
+  owner_decision_s01_non_blocking: "2026-12-15"
   branch_relationship: parallel_complementary_research_branches
   primary_contribution: NOT_PREASSIGNED
   contribution_scope_proposal_status: PENDING_SUPERVISOR_CONFIRMATION
@@ -41,12 +45,60 @@ splits:
   split_metadata_path: data/scifact/splits/split_metadata.json
   train_qrels_path: data/scifact/qrels/train_split.tsv
   test_access_permitted_before_test_gate: false
-  test_qrels_historical_access: OPENED_IN_PRIOR_PHASES
-  test_qrels_historical_usage_detail: PENDING_EXECUTION_LOG_AUDIT
-  test_ce_cache_historical_access: UNKNOWN_PENDING_AUDIT
+  test_qrels_historical_access: VERIFIED_OPENED_IN_PRIOR_PHASES
+  test_qrels_historical_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+  test_ce_cache_historical_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
   test_access_permitted_for_selector_before_test_gate: false
   test_full_reranker_results_available_to_selector: false
-  test_id_manifest_sha256: PENDING_FREEZE_AUDIT
+  test_id_manifest_path: results/improvement_2b/b1_reconstruction/test_query_id_manifest.json
+  test_id_manifest_sha256: c2093367a6b5f87ead441ae7e55646701586326b94b3d2250a30b88245748cf6
+
+# Historical provenance limitations accepted by the Research Owner.
+# These disclosures do not authorize B2 execution or relax the TEST access boundary.
+provenance_limitations:
+  T04:
+    status: CANONICAL_CUDA_ACCEPTED_BY_OWNER
+    canonical_retrieval_pool:
+      path: improvement/artifacts_import/b1_pinned_rebuild_001/candidate_features_rebuilt.csv
+      sha256: 4051e5dffef2b59877f9ec4a9ae590c9a07dc5b13e54278e44184d53186aaa92
+      role: CANONICAL_CUDA
+    cpu_reconstruction:
+      sha256: 0e011bfabcaa4915ce0333989456e541c9e1fba68c51dcfe4bbff710a792c214
+      role: PARITY_COMPARISON_ONLY
+    limitation:
+      - CPU and CUDA reconstructions are behaviorally equivalent.
+      - Near-tie rank differences remain documented.
+      - Historical SciFact retrieval linkage is not claimed as fully verified.
+    owner_decision: CANONICAL_CUDA_4051E5DF_SELECTED
+    rerun_required: false
+
+  T06:
+    status: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
+    canonical_ce_cache:
+      path: improvement/artifacts_import/b1_pinned_rebuild_001/cross_encoder_scores.csv
+      sha256: 5ae3eeb6effb994148397a8560572bb253dc7f43ad4e35c90bd016af9dc3cf20
+      revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+      expected_pairs: 80900
+    integrity_and_parity_evidence:
+      cache_hash_verified: true
+      offline_parity_evidence_available: true
+    inference_time_timestamp: UNAVAILABLE
+    inference_execution_log: UNAVAILABLE
+    limitation: ACCEPTED_BY_OWNER_AND_MUST_BE_DISCLOSED
+    rerun_required: false
+
+  D08:
+    status: RESOLVED_WITH_LIMITATION
+    historical_test_qrels_access: VERIFIED_OPENED_IN_PRIOR_PHASES
+    historical_test_qrels_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+    historical_test_ce_cache_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
+    owner_acceptance: LIMITED_INDEPENDENCE_ACCEPTED
+    reporting_requirement:
+      - Disclose historical TEST qrels access.
+      - Disclose that historical influence cannot be reconstructed.
+      - Disclose that historical TEST CE cache access is unverifiable.
+      - Do not claim that TEST was fully untouched or fully independent.
+      - Keep TEST locked for selector development before the test gate.
 
 inputs:
   candidate_features:
@@ -108,7 +160,7 @@ model_locks:
     bm25:
       implementation: rank_bm25.BM25Okapi
       version: "0.2.2"
-      dependency_constraint: ">=0.2.2 in current pyproject; exact pin required before freeze"
+      dependency_constraint: "==0.2.2"
       k1: 1.5
       b: 0.75
       epsilon_or_other_parameters: {epsilon: 0.25}
@@ -116,10 +168,19 @@ model_locks:
       lowercase: true
       stopword_policy: none
       stemming_policy: none
-      corpus_index_fingerprint: PENDING_ARTIFACT_AUDIT
+      corpus_index_fingerprint:
+        manifest_path: results/improvement_2b/b1_reconstruction/retrieval_runtime_manifest.json
+        corpus_sha256: dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6
+        document_order_sha256: 01003c58416b1433a4468feb7b1b337d71e6929772ba8cca8f470770fa4852b5
+        bm25_vocab_size: 35954
+        bm25_idf_sha256: 1741a33bb65f3ab04d9f42c7b795ba986e408d0cac2c9059e975f29f45f6461f
     dense_retrieval:
-      implementation_version: sentence_transformers_normalized_embedding_cosine_current_repo_audit_pending_freeze
-      search_parameters: cosine_similarity_normalized_embeddings_top_k_100_batch_size_32_max_length_and_device_pending_manifest
+      implementation_version: src.retrieval.dense.DenseRetriever
+      tokenizer_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      search_parameters: "cosine_similarity_dot_product, max_seq_length=256, dim=384, dtype=float32, batch_size=32, L2_norm_floor=1e-12"
+      cpu_reconstruction_status: BEHAVIORALLY_EQUIVALENT
+      cuda_t04_decision: CANONICAL_CUDA_4051E5DF_SELECTED_BY_OWNER
+      canonical_retrieval_pool_path: improvement/artifacts_import/b1_pinned_rebuild_001/candidate_features_rebuilt.csv
     retrieval_depth_before_rrf:
       bm25_top_n: 100
       dense_top_n: 100
@@ -208,9 +269,9 @@ utility:
 
 features:
   timing: pre_cross_encoder_only
-  schema_status: OWNER_APPROVED_SCHEMA_HASH_COMPUTED_PENDING_B1_FREEZE_AUDIT
+  schema_status: OWNER_APPROVED_CODE_PARITY_VERIFIED_FROZEN
   exact_whitelist: [rrf_rank, rrf_score, local_rrf_margin, bm25_rank, bm25_score_z, dense_rank, dense_score_z, rank_displacement, is_missing_bm25, is_missing_dense, is_last_rrf_rank]
-  implementation: improvement/improvement_2b/features_2b.py
+  implementation: [improvement/improvement_2b/features_2b.py, src/pooladapt/features.py]
   schema_order_sha256: 151df13785dcdcc8ab3a9aa30ee75aa99c335e22ef95860b843c115ed940142f
   score_normalization:
     bm25_score: zscore_over_present_candidates_in_query_pool_ddof0
@@ -309,6 +370,8 @@ model:
     mean_score_definition: unweighted_mean_of_5_fold_level_scores
     cv_scoring_excludes_zero_in_pool_positive_queries: true
     deterministic_tie_rule: choose_largest_alpha
+    tolerance: 1.0e-12
+    eligible_formula: "mean_score >= best_mean_score - best_se - 1e-12"
   target_aggregation_across_budgets: unweighted_mean_across_budgets
 
 evaluation:
@@ -396,8 +459,8 @@ evaluation:
 test_gate:
   dataset_scope: scifact_only
   historical_test_qrels_were_opened: true
-  historical_usage_detail: PENDING_EXECUTION_LOG_AUDIT
-  historical_test_ce_cache_access: UNKNOWN_PENDING_AUDIT
+  historical_usage_detail: VERIFIED_OPENED_PHASE1_AND_2_INFLUENCE_UNVERIFIABLE
+  historical_test_ce_cache_access: UNVERIFIABLE_NO_EXECUTION_AUDIT_LOG
   protocol_access_lock: no_test_qrels_or_test_ce_cache_for_selector_development
   run_only_after_validation_success: true
   run_exactly_once: true
@@ -413,22 +476,27 @@ decisions:
   D05: APPROVED_WITH_CONDITION
   D06: APPROVED
   D07: APPROVED
-  D08: PENDING_AUDIT
-  S01: SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING
-  S02: APPROVED_TO_REGENERATE
+  D08: RESOLVED_WITH_LIMITATION
+  S01: SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING_NOT_B2_BLOCKING
+  S02: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
+  T04: CANONICAL_CUDA_4051E5DF_ACCEPTED
+  T06: ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION
   B1_1_1: APPROVED_WITH_CONDITION
   B1_1_3: APPROVED
 
 freeze:
-  status: NOT_FROZEN
+  status: B1_FROZEN
+  audit_verdict: PASS
   unit_test_data: synthetic_only_no_real_labels
-  b1_prefreeze_scope: [audits, regenerated_scores_and_manifests, code, synthetic_unit_tests, D08, S01, commit_tag]
+  b1_prefreeze_scope: []
   b2_entry_sequence:
     - generate_utility_labels_on_train_eligible_queries
     - run_noise_gate_with_locked_thresholds
     - on_fail_stop_with_NOISE_GATE_FAIL
     - on_pass_train_ridge
-  revision_note: "v2.5-draft: approved 11-column whitelist and structural fills; BM25 parameters from source audit. v2.3 synchronizes owner decisions dated 2026-12-13. v2.4-draft: checklist split into pre-freeze (B1) and post-freeze/pre-training (B2 entry); split-half, permutation, MDE and alpha-selection details specified; noise gate moved to B2 entry criterion, notation unified (B=K, draws=R), parity-fail consequence defined, D06 SE defined, S01 confirms 2A/2B as parallel branches; final contribution framing remains pending Supervisor. This is not a B2 authorization."
+  identity: "B1-FREEZE-2026-12-16-99360724-WT"
+  formal_git_tag_or_commit: NOT_CREATED_BY_OWNER_INSTRUCTION
+  revision_note: "v2.6-frozen (2026-12-16): repository owner authorized B1 freeze and B2 TRAIN/VALIDATION. T-04 (CUDA candidate_features_rebuilt.csv 4051e5df) is canonical; T-06 (CE cache 5ae3eeb6) is accepted without inference rerun and must disclose unavailable timestamp/log; D08 requires the limited-independence disclosure. S01 remains non-blocking until RQ/abstract/contribution/report finalization. TEST remains locked."
   required_artifacts:
     - decision_register
     - protocol_md
@@ -450,15 +518,22 @@ freeze:
     - forbidden_feature_exclusion
     - feature_whitelist_exact_match
     - missing_indicator
-  git_tag_or_commit: PENDING
-  protocol_sha256: PENDING
-  config_sha256: PENDING
-  model_manifest_sha256: PENDING
-  retrieval_manifest_sha256: PENDING
-  feature_schema_manifest_sha256: PENDING
-  feature_whitelist_sha256: PENDING
-  train_query_id_manifest_sha256: PENDING
-  validation_query_id_manifest_sha256: PENDING
-  test_query_id_manifest_sha256: PENDING
-  owner_freeze_approval: PENDING
-  b2_authorized: false
+  git_tag_or_commit: NOT_CREATED_BY_OWNER_INSTRUCTION
+  protocol_sha256: 2ed5308701bed717d90ff25f3300574b9ff5a27b1f4d54457a13158c286837f8
+  config_sha256: SELF_HASH_NOT_EMBEDDED_SEE_B1_FREEZE_MANIFEST
+  model_manifest_sha256: 79718055dd07d25f6c3cd9cf1684ea0db8d55242fcf67f1a2360aa51f91d3a08
+  retrieval_manifest_sha256: 246e6b4b7c4f0b15ec01277accc11c51103b64b82c37eefa7373a456e729e169
+  retrieval_pool_cpu_reference_sha256: 0e011bfabcaa4915ce0333989456e541c9e1fba68c51dcfe4bbff710a792c214
+  retrieval_pool_canonical_cuda_sha256: 4051e5dffef2b59877f9ec4a9ae590c9a07dc5b13e54278e44184d53186aaa92
+  regenerated_ce_scores_sha256: 5ae3eeb6effb994148397a8560572bb253dc7f43ad4e35c90bd016af9dc3cf20
+  ce_reference_parity_sha256: 8fa2dabaadf2e9e5b89fe86ecc5cca3460d06a2519aedb8cf6c3d21d11e737f9
+  features_11d_all_sha256: 3894be02578842019ad80af5e9da72ba6ac70220d5971acc35cd47a416c24113
+  features_11d_train_sha256: 4955c87fc4f923e9fe961f8a1b8736a58f014075783e3a8f81ec734abb0cd5a0
+  features_11d_validation_sha256: 43e3b628cb7415a60e3eddb11cba7985417c7e623faf567dc883f81ac768ceb9
+  feature_schema_manifest_sha256: a91f219aaff90742ed2a6611edcb43f1e22a12edb27bcd580dfb7de2343a5a94
+  feature_whitelist_sha256: 38a6a7b08e1b3d6699c8a54344695bff41069f37ca6fb0fdaa6f42d05754cbde
+  train_query_id_manifest_sha256: e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5
+  validation_query_id_manifest_sha256: 30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126
+  test_query_id_manifest_sha256: c2093367a6b5f87ead441ae7e55646701586326b94b3d2250a30b88245748cf6
+  owner_freeze_approval: APPROVED_2026_12_16
+  b2_authorized: true

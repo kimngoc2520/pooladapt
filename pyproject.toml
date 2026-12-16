@@ -11,7 +11,7 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "scikit-learn>=1.4",
-    "rank-bm25>=0.2.2",
+    "rank-bm25==0.2.2",
 	"sentence-transformers>=3.0",
 	"tqdm>=4.66",
 ]
@@ -20,5 +20,5 @@ dependencies = [
 include = ["src*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "improvement/improvement_2b/tests"]
 norecursedirs = ["results", "data", ".venv", "venv", "phase2-venv"]

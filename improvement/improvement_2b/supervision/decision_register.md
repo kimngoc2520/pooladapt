@@ -1,8 +1,8 @@
 # PoolAdapt 2B — Decision Register
 
-**Ngày cập nhật:** 2026-12-13  
-**Phiên bản:** `2.5-draft`  
-**Trạng thái tổng thể:** `B1_PENDING_FREEZE_AUDIT`
+**Ngày cập nhật:** 2026-12-15
+**Phiên bản:** `2.6-draft`
+**Trạng thái tổng thể:** `READY_FOR_OWNER_FREEZE`(`NOT_FROZEN`; `b2_authorized=false`)
 
 > Các quyết định được owner duyệt không đồng nghĩa B1 đã frozen hoặc B2 được phép chạy. Các điều kiện audit, feature contract và provenance vẫn phải hoàn tất.
 
@@ -17,9 +17,9 @@
 | D05 | Candidate feature contract | `APPROVED_WITH_CONDITION` |
 | D06 | Ridge và alpha selection | `APPROVED` |
 | D07 | Noise gate / split-half reliability | `APPROVED` |
-| D08 | Historical TEST access và evaluation claims | `PENDING_AUDIT` |
-| S01 | Scope 2A–2B | `SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING` |
-| S02 | CE score regeneration | `APPROVED_TO_REGENERATE` |
+| D08 | Historical TEST access và evaluation claims | `RESOLVED_WITH_LIMITATION` *(Owner accepted limited-independence; disclose in report)* |
+| S01 | Scope 2A–2B | `SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING_NOT_B2_BLOCKING` |
+| S02 | CE score regeneration | `ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION` *(T-06 accepted; integrity & offline parity PASS; no rerun)* |
 | B1-1.1 | Model snapshot provenance | `APPROVED_WITH_CONDITION` |
 | B1-1.3 | Final CE tie-break | `APPROVED` |
 
@@ -70,7 +70,7 @@ Whitelist 11 cột, đúng thứ tự: `rrf_rank`, `rrf_score`, `local_rrf_margi
 - Code: `improvement/improvement_2b/features_2b.py`. Hash schema chốt khi freeze.
 - Không gộp A1 query/pool-level schema với 2B candidate-level schema.
 
-Còn lại trước freeze: đưa code và unit test vào đúng branch/repo, chạy lại trong môi trường repo, hoàn tất các test B1 còn thiếu và freeze commit/tag. Schema-order SHA-256 đã tính từ đúng thứ tự 11 feature trong bộ file này; hash không đồng nghĩa B1 đã frozen.
+Code và unit tests B1 đã được đưa vào bộ bàn giao và có evidence kiểm thử synthetic. Schema-order SHA-256 đã tính từ đúng thứ tự 11 feature trong bộ file này; hash không đồng nghĩa B1 đã frozen. Freeze commit/tag chính thức vẫn là bước cần thực hiện.
 
 **Trạng thái:** `APPROVED_WITH_CONDITION`.
 
@@ -103,7 +103,7 @@ SciFact TRAIN=647, VALIDATION=162, TEST=300; TRAIN/VALIDATION overlap=0. TEST qr
 
 Khóa TEST qrels và TEST CE cache với selector development; Full Reranker TEST results không được cung cấp cho selector. FiQA/HotpotQA chỉ được gọi là independent held-out nếu historical-use audit xác nhận. Validation đã được dùng trong CS1/CS-D; K=20 result là exploratory.
 
-**Trạng thái:** `PENDING_AUDIT`.
+**Trạng thái:** `RESOLVED_WITH_LIMITATION` *(Research Owner quyết định 2026-12-15: chấp nhận limited-independence do Phase 1/2 từng mở `qrels_split="test"`; bắt buộc công bố rõ trong thesis/report; TEST qrels và TEST CE cache tiếp tục bị khóa tuyệt đối với selector development và tuning).*
 
 ## 3. Scope và provenance
 
@@ -114,14 +114,15 @@ Khóa TEST qrels và TEST CE cache với selector development; Full Reranker TES
 - 2A và 2B là hai nhánh nghiên cứu song song, độc lập về câu hỏi nghiên cứu và bổ sung cho nhau về chức năng khi tích hợp pipeline. 2A xác định `K(q)` (how many); 2B chọn `S(q)` (which), với `|S(q)|=K(q)`. Không nhánh nào được mặc định là contribution chính hoặc nhánh hỗ trợ.
 - Agentic Router/Workflow chỉ điều phối; PoolAdapt Selector thực hiện candidate selection. Hai nhánh hiện chưa được tích hợp thành pipeline hoàn chỉnh.
 - Framing cuối cùng trong RQ, abstract và contribution statement vẫn chờ Supervisor/nhóm xác nhận.
+- **Quyết định Research Owner (2026-12-15): S01 không chặn B2.** Xác nhận của Supervisor/nhóm về framing 2A/2B phải hoàn tất trước khi viết RQ, abstract, contribution statement và báo cáo. Nếu Supervisor yêu cầu đổi phạm vi thực nghiệm (ví dụ bắt buộc hoàn thành 2A), việc đó xử lý riêng và không làm thay đổi protocol 2B đã freeze.
 
-**Trạng thái:** `SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING`.
+**Trạng thái:** `SCOPE_CLARIFIED_SUPERVISOR_CONFIRMATION_PENDING_NOT_B2_BLOCKING`.
 
 ### S02 — Cross-Encoder scores
 
 Không dùng historical `OBSERVED_ONLY` CE cache làm nguồn utility labels. Tái chạy CE trên toàn TRAIN+VALIDATION bằng revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`. Expected coverage `80,900` pairs nếu đủ `809×100`. Lưu file-level manifest, SHA-256, query-candidate alignment, finite-score và deterministic ranking checks. Không truy cập TEST qrels/CE cache.
 
-**Trạng thái:** `APPROVED_TO_REGENERATE`; execution evidence vẫn cần được ghi nhận.
+**Trạng thái:** `ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION` *(Research Owner quyết định 2026-12-15 [T-06]: chấp nhận `improvement/artifacts_import/b1_pinned_rebuild_001/cross_encoder_cache/cross_encoder_scores.csv` `5ae3eeb6...` với giới hạn thiếu inference-time execution log; đã xác minh đủ `80,900` cặp Dev hữu hạn khớp `100%` với CUDA canonical pool `4051e5df...` và đạt offline parity `max_abs_delta = 1.108646e-05 <= 1e-4`, `0` top-10 mismatch; không rerun inference).*
 
 ### B1-1.1 — Model snapshot provenance
 
@@ -139,23 +140,23 @@ Final order: `(ce_score DESC, rrf_rank ASC, doc_id ASC)`. `doc_id` là string, l
 
 ### 4.1 Trước freeze (B1): không sinh labels thật
 
-- [ ] D05: whitelist đã duyệt; commit `features_2b.py`, test và hash schema.
-- [ ] BM25/retrieval implementation và runtime manifest audit.
-- [ ] Regenerate TRAIN+VALIDATION Dense/retrieval artifacts bằng pinned snapshot.
-- [ ] Regenerate CE scores TRAIN+VALIDATION bằng pinned revision.
-- [ ] Xác minh 80,900 pairs nếu đủ dữ liệu, query-candidate alignment, finite scores, parity report và hashes.
-- [ ] Code và unit tests hoàn tất trên dữ liệu giả (synthetic), không sinh labels thật.
-- [ ] D08 historical TEST access audit hoàn tất.
-- [ ] Supervisor/nhóm xác nhận S01.
-- [ ] Đồng bộ protocol/config/register và tạo freeze commit/tag.
+- [x] D05: whitelist 11 cột đã duyệt; `improvement/improvement_2b/features_2b.py`, `src/pooladapt/features.py`, unit tests và SHA-256 `151df137...` khớp chính xác (`feature_schema_manifest.json`).
+- [x] BM25/retrieval implementation (`rank-bm25==0.2.2` pinned) và runtime manifest đã tạo & audit (`results/improvement_2b/b1_reconstruction/retrieval_runtime_manifest.json`, `246e6b4b...`).
+- [x] Regenerate TRAIN+VALIDATION Dense/retrieval artifacts (`809` Dev queries, `80,900` cặp): Owner chốt **CUDA `candidate_features_rebuilt.csv` (`4051e5df...`) làm canonical (`T-04`)**; bản CPU `regenerated_candidate_pool.csv` (`0e011bfa...`, `0.0` parity) lưu đối chiếu.
+- [x] Regenerate CE scores TRAIN+VALIDATION (`5ae3eeb6...`, `80,900` cặp, `cross_encoder_reference_parity.json` đạt `1.1086e-05 <= 1e-4`, `0` top-10 mismatch); Owner chấp nhận thiếu inference-time log (`T-06`), không rerun inference.
+- [x] Query-candidate alignment, `80,900` pairs, finite scores, 11D features trên `809` queries (`cuda==ce==11d` khớp `100%`, `618` eligible / `29` zero-pos TRAIN) và SHA-256 manifests được xác minh (`results/improvement_2b/b1_closure/b1_freeze_manifest.json`).
+- [x] Code và unit tests B1 (Parts 1–8, `205 passed, 10 subtests passed` và `27 passed` trên `test_features_2b.py`) hoàn tất trên dữ liệu giả (synthetic), không sinh labels thật.
+- [x] D08 historical TEST access audit hoàn tất; Owner chấp nhận *limited-independence* và bắt buộc công bố trong report (`RESOLVED_WITH_LIMITATION`).
+- S01 (Supervisor/nhóm xác nhận): **không chặn B1 freeze hoặc B2** (quyết định Research Owner 2026-12-15); hoàn tất trước khi viết RQ/abstract/contribution (xem S01).
+- [ ] Research Owner tạo freeze commit/tag chính thức và cấp phép `b2_authorized=true` trước khi chạy B2.
 
 ### 4.2 Sau freeze, trước training (B2 entry)
 
-1. Sinh utility labels trên TRAIN eligible queries.
+1. Sinh utility labels trên TRAIN eligible queries (`618` queries).
 2. Chạy noise gate theo ngưỡng đã khóa; fail → `NOISE_GATE_FAIL`, dừng.
 3. Gate đạt → Ridge training.
 
-Hiện tại: `B1_PENDING_FREEZE_AUDIT`; `b2_authorized=false`.
+Hiện tại: `READY_FOR_OWNER_FREEZE` (`NOT_FROZEN`); `b2_authorized=false`.
 
 ## 5. Approval / audit log
 
@@ -168,9 +169,11 @@ Hiện tại: `B1_PENDING_FREEZE_AUDIT`; `b2_authorized=false`.
 | D05 | APPROVED_WITH_CONDITION | Research Owner | 2026-12-13 | Whitelist 11 cột; code/test được chỉnh trong bộ bàn giao; chờ đồng bộ repo, audit và freeze |
 | D06 | APPROVED | Research Owner | 2026-12-13 | One-standard-error |
 | D07 | APPROVED | Research Owner | 2026-12-13 | τ=0.50 |
-| D08 | PENDING_AUDIT | — | — | Historical TEST access |
-| S01 | SCOPE_CLARIFIED | — | 2026-12-13 | Supervisor confirmation pending |
-| S02 | APPROVED_TO_REGENERATE | Research Owner | 2026-12-13 | Execution pending |
+| D08 | RESOLVED_WITH_LIMITATION | Research Owner | 2026-12-15 | Chấp nhận limited-independence do TEST qrels đã mở ở các phase trước; bắt buộc công bố trong report; giữ khóa TEST cho selector/tuning |
+| S01 | SCOPE_CLARIFIED | — | 2026-12-13 | Supervisor confirmation pending (non-blocking per 2026-12-15 owner decision) |
+| S01-non-blocking | OWNER_DECISION | Research Owner | 2026-12-15 | S01 không chặn B2; chưa phải xác nhận của Supervisor |
+| S02 | ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION | Research Owner | 2026-12-15 | Chấp nhận `cross_encoder_scores.csv` (`5ae3eeb6...`, `80,900` pairs, offline parity `1.1086e-05`) dù thiếu inference-time log (T-06); không rerun |
+| T-04 | OWNER_DECISION | Research Owner | 2026-12-15 | Chọn CUDA `candidate_features_rebuilt.csv` (`4051e5df...`) làm canonical retrieval pool cho B2; chấp nhận 1-rank float32 tie diff vs CPU |
 | B1-1.1 | APPROVED_WITH_CONDITION | Research Owner | 2026-12-13 | File manifest required |
 | B1-1.3 | APPROVED | Research Owner | 2026-12-13 | Deterministic tie-break |
 
@@ -193,3 +196,16 @@ Register ghi nhận owner decisions, không tự chứng minh artifacts đã đ�
 ## 8. Change log v2.5-draft
 
 - D05: duyệt whitelist 11 feature; thay median imputation bằng điền giá trị cố định.
+- Technical clarification: chốt `alpha_tolerance = 1e-12` cho điều kiện eligible one-SE (`mean_score >= best_mean_score - best_se - 1e-12`) để xử lý sai số dấu phẩy động.
+
+## 9. Change log v2.6-draft
+
+- S01 không còn là điều kiện của B1 freeze/B2; vẫn pending Supervisor và phải xong trước khi viết báo cáo. Bỏ S01 khỏi checklist 4.1.
+
+## 10. Change log B1 Completion & Freeze Package Sync (2026-12-15)
+
+- Đồng bộ các quyết định chính thức của Research Owner cho B1 freeze package (`READY_FOR_OWNER_FREEZE`, `b2_authorized=false`):
+  1. **T-04:** chọn CUDA `candidate_features_rebuilt.csv` (`4051e5df...`) làm canonical pool; kiểm tra trực tiếp xác nhận khớp `80,900/80,900` `(query_id, doc_id, rrf_rank)` với `cross_encoder_scores.csv` (`5ae3eeb6...`) và các CSV 11D, `618` TRAIN eligible / `29` zero-in-pool positive queries.
+  2. **T-06 (`S02`):** chấp nhận `cross_encoder_scores.csv` (`5ae3eeb6...`) không cần rerun inference dù thiếu execution log lúc chạy CUDA; offline parity với historical CS1 đạt `max_abs_delta = 1.1086e-05 <= 1e-4`, `0` top-10 mismatch.
+  3. **D08:** `RESOLVED_WITH_LIMITATION` — chấp nhận *limited-independence* (bắt buộc công bố trong report), giữ khóa TEST tuyệt đối cho phát triển/tuning selector.
+- Đóng gói hoàn tất `results/improvement_2b/b1_closure/b1_freeze_manifest.json`, `b1_freeze_checklist.md`, `b1_closure_audit_report.md`, và `b2_execution_handoff.md`. Chờ Research Owner tạo commit/tag freeze và cấp phép `b2_authorized=true`.

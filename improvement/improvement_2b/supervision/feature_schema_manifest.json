@@ -1,7 +1,7 @@
 {
   "schema_name": "pooladapt_2b_candidate_features",
-  "schema_version": "2.5-draft-revised",
-  "status": "owner_approved_pending_b1_freeze_audit",
+  "schema_version": "2.6-reconciled",
+  "status": "owner_approved_code_parity_verified_b1_frozen",
   "timing": "pre_cross_encoder_only",
   "pool_size": 100,
   "rrf_k": 60,
@@ -30,7 +30,13 @@
     "ddof": 0,
     "std_floor": 1e-12
   },
-  "implementation": "features_2b.py",
-  "tests": "test_features_2b.py",
-  "test_scope": "synthetic feature-builder tests only; does not cover all B1 ranking/utility/noise-gate tests"
+  "implementation": [
+    "improvement/improvement_2b/features_2b.py",
+    "src/pooladapt/features.py"
+  ],
+  "tests": [
+    "improvement/improvement_2b/tests/test_features_2b.py",
+    "tests/test_pooladapt_2b.py"
+  ],
+  "test_scope": "synthetic unit and contract tests only; no real utility labels or training executed"
 }

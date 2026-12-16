@@ -1,8 +1,8 @@
-# PoolAdapt 2B Supervision Protocol — Bước 1 (v2.5-draft)
+# PoolAdapt 2B Supervision Protocol — Bước 1 (v2.6-draft)
 
-**Trạng thái:** `B1_PENDING_FREEZE_AUDIT`  
-**Phiên bản:** `2.5-draft`  
-**Phạm vi:** Candidate-level selective reranking cho Improvement 2B trên SciFact.  
+**Trạng thái:** `READY_FOR_OWNER_FREEZE`
+**Phiên bản:** `2.6-draft`
+**Phạm vi:** Candidate-level selective reranking cho Improvement 2B trên SciFact.
 **B1 không sinh utility labels và không train model.** Các phase trước đã đọc SciFact TEST qrels; TEST không được mô tả là untouched. Trong 2B, TEST qrels và TEST CE cache bị khóa với selector development cho đến TEST gate.
 
 ## 1. Scope và quyết định đã duyệt
@@ -15,6 +15,7 @@
 - 2A xác định `K(q)` (how many); 2B chọn `S(q)` (which), với `|S(q)|=K(q)`. Không nhánh nào được mặc định là contribution chính hoặc nhánh hỗ trợ của nhánh còn lại.
 - Agentic Router/Workflow chỉ điều phối; PoolAdapt Selector thực hiện candidate selection. Hai nhánh hiện chưa được tích hợp thành pipeline hoàn chỉnh.
 - Framing cuối cùng trong RQ/abstract/contribution vẫn cần Supervisor/nhóm xác nhận.
+- **Quyết định Research Owner (2026-12-15): S01 không chặn B2.** Xác nhận của Supervisor/nhóm về framing 2A/2B phải hoàn tất trước khi viết RQ, abstract, contribution statement và báo cáo. Nếu Supervisor yêu cầu đổi phạm vi thực nghiệm (ví dụ bắt buộc hoàn thành 2A), việc đó xử lý riêng và không làm thay đổi protocol 2B đã freeze.
 
 ### 1.2 Owner decisions
 
@@ -24,11 +25,11 @@
 | D02 | UNJUDGED gain=0 theo quy ước nDCG; không diễn giải là non-relevant; thêm `judged@K`, mean/std. | APPROVED |
 | D03 | Zero-positive queries giữ trong end-to-end evaluation; loại khỏi utility fitting/noise-gate denominator. | APPROVED |
 | D04 | K=20 primary; K=10/30/50 sensitivity; Full-100 descriptive; Random 200 draws seed 42. | APPROVED |
-| D05 | Chỉ pre-CE BM25/Dense/RRF features; preprocessing fit TRAIN; missing-indicator; whitelist 11 cột đã duyệt (mục 8), chờ commit code và hash. | APPROVED_WITH_CONDITION |
+| D05 | Chỉ pre-CE BM25/Dense/RRF features; preprocessing fit TRAIN; missing-indicator; whitelist 11 cột đã duyệt (mục 8). Implementation, synthetic unit tests và schema-order hash đã hoàn tất; các artifacts và hash được đưa vào B1 freeze evidence. | APPROVED_WITH_CONDITION |
 | D06 | Ridge alpha theo one-standard-error rule trên TRAIN GroupKFold CV nDCG@10 tại K=20. | APPROVED |
 | D07 | Primary τ=0.50; sensitivity τ=0.3/0.5/0.7; giữ các gate khác theo protocol. | APPROVED |
-| D08 | Audit lịch sử truy cập/sử dụng TEST qrels và CE cache. | PENDING_AUDIT |
-| S02 | Tái chạy CE trên toàn bộ TRAIN+VALIDATION bằng pinned revision. | APPROVED_TO_REGENERATE |
+| D08 | Audit lịch sử truy cập/sử dụng TEST qrels và CE cache. | RESOLVED_WITH_LIMITATION (Owner accepted limited-independence) |
+| S02 | Tái chạy CE trên toàn bộ TRAIN+VALIDATION bằng pinned revision. | ACCEPTED_WITHOUT_RERUN_WITH_LIMITATION (T-06 accepted) |
 | B1-1.1 | Pinned snapshots + file-level manifest; không claim historical Phase-2 byte identity. | APPROVED_WITH_CONDITION |
 | B1-1.3 | Final CE tie-break `(ce_score DESC, rrf_rank ASC, doc_id ASC)`. | APPROVED |
 
@@ -46,7 +47,7 @@
 
 - SciFact TRAIN: 647 query IDs; VALIDATION: 162; TEST: 300.
 - TRAIN/VALIDATION overlap: 0.
-- TEST qrels đã được đọc trong các phase trước; mức độ sử dụng cụ thể cần execution-log audit. Không gọi TEST là untouched/never-opened.
+- TEST qrels đã được đọc trong các phase trước. Mức độ sử dụng cụ thể và ảnh hưởng lịch sử không thể xác minh đầy đủ từ execution logs; lịch sử truy cập TEST CE cache cũng không thể xác minh đầy đủ. Không gọi TEST là untouched/never-opened hoặc khẳng định TEST hoàn toàn độc lập.
 - Trong 2B, không sử dụng TEST qrels hoặc TEST CE cache cho feature selection, threshold selection, alpha/checkpoint selection, utility generation hoặc selector development.
 - Full Reranker TEST results không được cung cấp cho PoolAdapt Selector.
 - B2 chỉ dùng TRAIN IDs/qrels; CV group theo `query_id`.
@@ -80,6 +81,12 @@ Parity requirements:
 
 Runtime/retrieval manifest phải ghi: BM25 implementation/version, `k1`, `b`, epsilon/parameters, tokenizer/analyzer, regex, lowercase, stopword/stemming, corpus/index fingerprint, retrieval depth trước RRF, RRF `k=60`, dense implementation/search parameters, library versions, tokenizer revision, dtype, device, batch size, max length, preprocessing và artifact SHA-256.
 
+### 3.1 Provenance limitations được Owner chấp nhận
+
+- **T-04 — canonical retrieval artifact:** Owner chọn CUDA `candidate_features_rebuilt.csv` làm canonical artifact, SHA-256 `4051e5dffef2b59877f9ec4a9ae590c9a07dc5b13e54278e44184d53186aaa92`. CPU artifact `regenerated_candidate_pool.csv`, SHA-256 `0e011bfa...`, được giữ làm đối chiếu. Không rerun retrieval chỉ để thay đổi lựa chọn canonical đã được Owner chốt.
+- **T-06 — CE cache:** canonical CE cache là `improvement/artifacts_import/b1_pinned_rebuild_001/cross_encoder_scores.csv`, SHA-256 `5ae3eeb6effb994148397a8560572bb253dc7f43ad4e35c90bd016af9dc3cf20`, sử dụng Cross-Encoder revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`, gồm 80,900 pairs. Owner chấp nhận thiếu inference-time execution log/timestamp và không yêu cầu rerun inference. Đây là limitation về provenance cần công bố; không được mô tả như thể execution log đầy đủ đã tồn tại.
+- **D08 — historical TEST access:** các phase trước đã đọc TEST qrels; mức độ ảnh hưởng lịch sử và việc truy cập historical TEST CE cache không thể xác minh đầy đủ. Owner chấp nhận limited-independence với điều kiện công bố rõ trong report. TEST vẫn phải bị khóa đối với selector development cho đến TEST gate. Không tuyên bố TEST hoàn toàn untouched hoặc fully independent.
+
 ## 4. Candidate ranking và inference
 
 - Candidate pool: `N=100`.
@@ -99,8 +106,8 @@ Supervision target: `observed_qrels_utility`, không phải ground-truth utility
 
 Với query `q`, pool `P` gồm 100 candidates, candidate mục tiêu `i`, budget `B∈{10,20,30,50}` và context draw `m`:
 
-1. Sample context `S` gồm `B−1` candidates uniform without replacement từ `P \\ {i}`.
-2. Sample replacement `r` uniform từ `P \\ (S ∪ {i})`.
+1. Sample context `S` gồm `B−1` candidates uniform without replacement từ `P \ {i}`.
+2. Sample replacement `r` uniform từ `P \ (S ∪ {i})`.
 3. So sánh `S ∪ {i}` và `S ∪ {r}`, đều có B unique candidates.
 4. Áp dụng final CE ranking rule tại Mục 4 và tính:
 
@@ -144,10 +151,12 @@ Zero-positive-in-pool queries vẫn nằm trong end-to-end evaluation. Loại kh
 TRAIN historical audit ghi nhận 64,700 candidate pairs; 694 judged positives; 0 judged negatives; 64,006 unjudged; 29 queries không có in-pool positive. Các con số này phải được đối chiếu lại với artifacts được regenerate trước khi dùng như final result.
 
 Các giới hạn cần báo cáo:
+
 1. **Positive-only qrels:** relevant-but-unjudged candidates có thể nhận utility thấp/âm do qrels thiếu judgment.
 2. **Context mismatch:** labels được ước lượng trên uniform random contexts, trong khi inference dùng selector Top-K; utility không phải ước lượng không chệch cho marginal contribution trong deployed context.
 3. **Judgment coverage:** `judged@K` chỉ mô tả coverage judgment, không chứng minh completeness.
 4. CS2.5 pilot annotations không được dùng làm qrels, utility labels, training labels hoặc validation labels. Không chuyển `NOINFO` thành negative.
+5. **Provenance limitations:** CE cache được Owner chấp nhận dù thiếu inference-time execution log/timestamp; lịch sử truy cập TEST qrels và TEST CE cache không thể xác minh đầy đủ. Các giới hạn này phải được nêu trong report và không được chuyển thành claim về provenance hoàn chỉnh hoặc TEST độc lập tuyệt đối.
 
 ## 7. Noise gate, Ridge training và evaluation
 
@@ -228,25 +237,25 @@ Whitelist 11 cột, đúng thứ tự: `rrf_rank`, `rrf_score`, `local_rrf_margi
 
 - Z-score BM25/Dense tính trên candidates có score trong pool của query, `ddof=0`; `std<1e-12` thì bằng 0.
 - Điền cố định: rank thiếu = 101; z-score thiếu = 0; `rank_displacement` thiếu = 0; `local_rrf_margin` tại hạng 100 = 0. Không dùng median imputer.
-- Code: `improvement/improvement_2b/features_2b.py`. Bản cập nhật trong gói bàn giao đã bổ sung validation ranks/RRF; unit tests synthetic cho feature builder đã chạy đạt. Cần đưa vào đúng branch và chạy lại trong repo trước freeze.
-- Schema-order SHA-256 (UTF-8, tên feature nối bằng newline, không có newline cuối): `151df13785dcdcc8ab3a9aa30ee75aa99c335e22ef95860b843c115ed940142f`. Đây là hash thứ tự schema, không phải hash file hoặc freeze tag.
+- Code: `improvement/improvement_2b/features_2b.py` và `src/pooladapt/features.py` (`build_features_2b`, `verify_feature_schema_2b`). Cả hai implementation đã có parity đầy đủ trên pool hợp lệ và input lỗi (kiểm chứng trong `tests/test_pooladapt_2b.py`).
+- Schema-order SHA-256 (UTF-8, tên feature nối bằng newline, không có newline cuối): `151df13785dcdcc8ab9a3aa30ee75aa99c335e22ef95860b843c115ed940142f`. Đây là hash thứ tự schema, không phải hash file hoặc freeze tag.
 - Không gộp A1 query/pool-level schema với 2B candidate-level schema.
 
 ## 9. Checklist
 
 ### 9.1 Trước freeze (B1): không sinh labels thật
 
-- [ ] Decision register, protocol và config đồng bộ.
-- [ ] Exact feature whitelist/formulas/order/missingness đã được source-audit; schema-order SHA-256 được đối chiếu với code và manifest.
-- [ ] BM25/retrieval implementation parameters và index fingerprint đã được audit.
-- [ ] Dense/retrieval artifacts TRAIN+VALIDATION được regenerate từ pinned snapshots.
-- [ ] CE scores TRAIN+VALIDATION được regenerate bằng revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`.
-- [ ] Query-candidate alignment, completeness (809×100 = 80,900 nếu đủ), finite scores, deterministic tie-break, parity report và SHA-256 manifest được xác minh.
-- [ ] Feature-builder unit tests chạy trên **dữ liệu giả (synthetic)**, không sinh labels thật: schema, missingness, z-score, rank domain/uniqueness, rank-score ordering, RRF score/rank consistency, duplicate IDs, forbidden columns.
-- [ ] Các test B1 khác vẫn cần được triển khai/chạy ở module tương ứng: prediction tie-break, final CE tie-break, deterministic RNG, split-half aggregation/coverage, utility/noise-gate/Ridge/evaluation contracts.
-- [ ] D08 historical TEST qrels/CE-cache access audit hoàn tất.
-- [ ] S01 supervisor confirmation được ghi nhận.
-- [ ] Model/retrieval/split/feature manifests và git commit/tag được freeze; ghi SHA-256 của protocol, config và manifests.
+- [x] Decision register, protocol và config đồng bộ (`v2.6-draft`, `b2_authorized=false`, `READY_FOR_OWNER_FREEZE`).
+- [x] Exact feature whitelist/formulas/order/missingness đã được source-audit; schema-order SHA-256 (`151df137...`) khớp trên `features_2b.py`, `src/pooladapt/features.py` và `feature_schema_manifest.json`.
+- [x] BM25/retrieval implementation parameters (`rank-bm25==0.2.2`) và index fingerprint đã được audit (`results/improvement_2b/b1_reconstruction/retrieval_runtime_manifest.json`, `246e6b4b...`).
+- [x] Dense/retrieval artifacts TRAIN+VALIDATION được regenerate từ pinned snapshot `1110a243...`: Owner chốt **CUDA `candidate_features_rebuilt.csv` (`4051e5df...`) làm canonical (`T-04`)**; bản CPU `regenerated_candidate_pool.csv` (`0e011bfa...`, `0.0` parity) lưu làm đối chiếu.
+- [x] CE scores TRAIN+VALIDATION sử dụng revision `233902d25c440f23af6f7d6e94d2946bac0bee0a` (`improvement/artifacts_import/b1_pinned_rebuild_001/cross_encoder_scores.csv`, SHA-256 `5ae3eeb6...`, `80,900` cặp, offline parity `1.1086e-05 <= 1e-4`, `0` top-10 mismatch); Owner chấp nhận thiếu inference-time log (`T-06`), không rerun inference.
+- [x] Query-candidate alignment, completeness (`809×100 = 80,900`), finite scores, deterministic tie-break, 11D features trên 809 queries (`cuda==ce==11d`) và SHA-256 manifests được xác minh.
+- [x] Feature-builder unit tests chạy trên **dữ liệu giả (synthetic)**, không sinh labels thật (`27 passed` ở `test_features_2b.py` + parity hợp lệ/không hợp lệ trong `tests/test_pooladapt_2b.py`).
+- [x] Các test B1 khác và Parts 7–8 (prediction tie-break, final CE tie-break, deterministic RNG, split-half aggregation/coverage, `alpha_tolerance=1e-12`, FiQA `FrozenArtifact.score()`, B2 input interface guards) đã PASS (`205 passed, 10 subtests passed`).
+- [x] D08 historical TEST qrels/CE-cache access audit hoàn tất; Owner chấp nhận *limited-independence* và bắt buộc công bố trong report. Mức độ ảnh hưởng lịch sử và việc truy cập historical TEST CE cache không thể xác minh đầy đủ.
+- S01 supervisor confirmation: **không chặn B1 freeze hoặc B2** (quyết định Research Owner 2026-12-15); hoàn tất trước khi viết báo cáo.
+- [ ] Research Owner ký freeze cuối, tạo freeze commit/tag và cấp phép `b2_authorized=true` trước khi chạy B2.
 
 ### 9.2 Sau freeze, trước training (B2 entry): chỉ chạy khi 9.1 hoàn tất và owner cấp `b2_authorized=true`
 
@@ -255,7 +264,7 @@ Whitelist 11 cột, đúng thứ tự: `rrf_rank`, `rrf_score`, `local_rrf_margi
 3. Gate fail → `NOISE_GATE_FAIL`, dừng; không train Ridge, không điều chỉnh ngưỡng hay protocol.
 4. Gate đạt → Ridge training theo mục 7.2.
 
-Cho đến khi 9.1 hoàn tất: `B1_PENDING_FREEZE_AUDIT`; `b2_authorized=false`. B1 không tự cấp quyền sinh labels hoặc train.
+Cho đến khi Research Owner tạo freeze commit/tag và cấp `b2_authorized=true`: `READY_FOR_OWNER_FREEZE` (`NOT_FROZEN`); `b2_authorized=false`. B1 không tự cấp quyền sinh labels hoặc train.
 
 ## 10. Change log v2.3
 
@@ -286,3 +295,11 @@ Cho đến khi 9.1 hoàn tất: `B1_PENDING_FREEZE_AUDIT`; `b2_authorized=false`
 ## 12. Change log v2.5-draft
 
 - Duyệt whitelist 11 feature; thay median imputation bằng điền giá trị cố định.
+
+## 12. Change log v2.6-draft
+
+- S01 không chặn B2; bỏ khỏi checklist B1.
+
+## 13. Change log B1 Completion & Freeze Preparation Sync (2026-12-15)
+
+- Đồng bộ các hạng mục kỹ thuật B1 và các quyết định đã chốt của Research Owner: **T-04** chọn CUDA `candidate_features_rebuilt.csv` (`4051e5df...`) làm canonical (khớp `80,900` dòng với CE cache và các CSV 11D); **T-06** chấp nhận thiếu inference-time log của CE cache (`5ae3eeb6...`), không rerun inference; **D08** chấp nhận *limited-independence* và bắt buộc công bố. Implementation và synthetic unit-test evidence của B1 đã hoàn tất; formal Owner freeze commit/tag và B2 authorization vẫn đang chờ. Trạng thái giữ `READY_FOR_OWNER_FREEZE`, `b2_authorized=false`.
