@@ -15,7 +15,7 @@ from src.retrieval.bm25 import tokenize
 from ..adapters.controller import BudgetController, FixedBudgetController
 from ..adapters.retrieval import Retriever, validate_result
 from ..adapters.reranker import CrossEncoderAdapter, tiered_ranking
-from ..adapters.selector import CandidateSelector, FixedPrefixSelector, LearnedCandidateSelector, validate_selection
+from ..adapters.selector import CandidateSelector, FixedPrefixSelector, FrozenAnchorSelector, LearnedCandidateSelector, validate_selection
 from ..monitoring.trace import MemoryTraceStore, TraceSession
 from .actions import Action, BUDGET_GRID, Phase, RERANK_ACTIONS, TERMINAL
 from .budget import BudgetManager
@@ -32,7 +32,7 @@ class AgentEngine:
                  config: EngineConfig | None = None, controller: BudgetController | None = None,
                  selector: CandidateSelector | None = None, evaluator: EvidenceEvaluator | None = None,
                  reformulations: ApprovedReformulations | None = None, store: MemoryTraceStore | None = None,
-                 clock: Callable[[], float] = time.monotonic, record_kind: str = 'measured',
+                 clock: Callable[[], float] = time.perf_counter, record_kind: str = 'measured',
                  models: dict[str, Any] | None = None, corpus_sha256: str | None = None,
                  capture_inspection: bool = False) -> None:
         self.config = config or EngineConfig()
@@ -68,12 +68,31 @@ class AgentEngine:
         """Run without benchmark data or generation; raw input is not traced."""
         if type(query) is not str or not query.strip() or len(query) > 4096:
             raise ValueError('Invalid query')
-        if strategy not in ('S0', 'S1', 'S2', 'S3', 'S4'):
+        if strategy not in ('S0', 'S1', 'S2', 'S3', 'S4', 'AUTO', 'AUTO_STABILITY', 'ANCHOR', 'PREFIX_AGENTIC', 'POOLADAPT_AGENTIC'):
             raise ValueError('Unknown strategy')
         state = AgentState(QueryContext(secrets.token_hex(16), query, query))
+        auto = None
+        if strategy in ('AUTO','AUTO_STABILITY','PREFIX_AGENTIC','POOLADAPT_AGENTIC'):
+            from .auto import AutoStoppingPolicy, load_policy
+            auto = AutoStoppingPolicy(load_policy(),stability_only=strategy!='AUTO')
+        selector = self.selector
+        models = copy.deepcopy(self.models)
+        config_hash = self.config_hash
+        if strategy in ('ANCHOR', 'POOLADAPT_AGENTIC'):
+            import hashlib
+            from pathlib import Path
+            from improvement.pooladapt_router.src import strategies as canonical
+            source_sha = hashlib.sha256(Path(canonical.__file__).read_bytes()).hexdigest()
+            models['candidate_selector'] = {
+                'model_id': FrozenAnchorSelector.version, 'revision': source_sha,
+                'weights_sha256': None, 'identity_status': 'config_declared',
+                'feature_schema_id': 'pre-ce-five-fields+dense384-float64-renormalized'}
+            config_hash = digest({'base': config_hash, 'f6_anchor_source_sha256': source_sha,
+                                  'selector_version': FrozenAnchorSelector.version})
         budget = BudgetManager(self.config, self.clock)
         trace = TraceSession(state, budget, self.store, self.record_kind, self._hmac_key,
-                             self.config_hash, self.models, self.corpus_sha, strategy)
+                             digest({'base':config_hash,'auto_policy':auto.identity,'mode':strategy}) if auto is not None else config_hash,
+                             models, self.corpus_sha, strategy)
         from ..monitoring.inspection import InspectionRecorder
         inspection = InspectionRecorder(state, trace, self.reranker.namespace_id) if self.capture_inspection else None
 
@@ -116,6 +135,7 @@ class AgentEngine:
                        elapsed=state.stage_latencies.get('evidence', 0) - stage_before)
 
         def retrieve(action: Action, text: str) -> None:
+            nonlocal selector
             before = budget.snapshot()
             if not text.strip() or digest(text) in state.seen_queries:
                 raise EngineError('NO_RETRIEVAL_PROGRESS')
@@ -142,6 +162,11 @@ class AgentEngine:
             state.seen_queries.add(digest(text))
             state.seen_pools.add(pool_key)
             state.pool, state.features = result.pool, result.features
+            if strategy in ('ANCHOR', 'POOLADAPT_AGENTIC'):
+                if not isinstance(selector, FrozenAnchorSelector):
+                    selector = FrozenAnchorSelector.from_dense(getattr(self.retriever, 'dense', None))
+                timed('selector', lambda: selector.prepare(state.context, state.pool))
+                state.selection_order = selector.ordered
             state.ranking = tiered_ranking(state.pool, {})
             transition(Phase.ASSESSING, action, 'SHORT_POOL' if len(state.pool) < 100 else 'INITIAL_QUERY', before,
                        elapsed=state.stage_latencies.get('retrieval', 0) - stage_before)
@@ -154,7 +179,12 @@ class AgentEngine:
             retrieve(Action.INITIAL_RETRIEVAL, query)
             while True:
                 budget.check_deadline()
-                proposal = timed('policy', lambda: self.policy.decide(state, strategy, budget))
+                if auto is not None:
+                    proposal,decision=timed('policy',lambda:auto.decide(state,budget,self.reranker))
+                    decision['mode'] = strategy
+                    state.auto_decisions.append(decision)
+                else:
+                    proposal = timed('policy', lambda: self.policy.decide(state, strategy, budget))
                 if proposal.action == Action.RETRIEVE_AGAIN:
                     if strategy not in ('S3', 'S4') or not self.config.retry_enabled or not proposal.query:
                         raise EngineError('NO_RETRIEVAL_PROGRESS')
@@ -164,7 +194,7 @@ class AgentEngine:
                 budget.begin_action()
                 state.history.append((proposal.action.value, proposal.reason))
                 if proposal.action in RERANK_ACTIONS:
-                    incremental = self.config.incremental_enabled and strategy in ('S3', 'S4')
+                    incremental = auto is not None or self.config.incremental_enabled and strategy in ('S3', 'S4')
                     if incremental and state.selection_rounds >= self.config.selection_rounds:
                         raise EngineError('SELECTION_ROUND_LIMIT')
                     eligible = [row for row in state.pool if not incremental or row['id'] not in state.scores]
@@ -177,7 +207,7 @@ class AgentEngine:
                         k = len(eligible)
                     else:
                         try:
-                            k = self.controller.choose(state.context, copy.deepcopy(state.features), budget)
+                            k = 10 if auto is not None else self.controller.choose(state.context, copy.deepcopy(state.features), budget)
                         except EngineError:
                             raise
                         except Exception as error:
@@ -197,7 +227,7 @@ class AgentEngine:
                     try:
                         def select_ids() -> list[str]:
                             protected = tuple(MappingProxyType(copy.deepcopy(row)) for row in eligible)
-                            return self.selector.select(state.context, protected, copy.deepcopy(selection_features), k)
+                            return selector.select(state.context, protected, copy.deepcopy(selection_features), k)
                         # FULL uses all remaining eligible rows, independently of the selector.
                         ids = timed('selector', lambda: [x['id'] for x in eligible]) if proposal.action == Action.FULL_RERANK else timed('selector', select_ids)
                         validate_selection(ids, eligible, k, require_grid=proposal.action != Action.FULL_RERANK)
@@ -239,7 +269,7 @@ class AgentEngine:
                     raise EngineError('INVALID_SELECTION')
         except EngineError as error:
             from ..monitoring.trace import trace_schema
-            codes = trace_schema('ag3-trace-v1')['$defs']['reason']['enum']
+            codes = trace_schema('ag5.4b-trace-v1' if auto is not None else 'ag3-trace-v1')['$defs']['reason']['enum']
             reason = error.code if error.code in codes else 'PROVIDER_FAILED'
             if budget.remaining_seconds() == 0:
                 reason = 'DEADLINE_EXCEEDED'
@@ -255,7 +285,7 @@ class AgentEngine:
         if payload['outcome'] == 'failed':
             outcome, reason = 'failed', payload['termination_reason']
         return AgentResult('evidence_only' if outcome == 'completed' else outcome, reason,
-                           state.ranking[:self.config.context_top_k] if outcome == 'completed' else [], payload,
+                           state.ranking[:self.config.context_top_k] if outcome == 'completed' or auto is not None and outcome=='abstained' else [], payload,
                            usage={**budget.snapshot(), 'cache_hits': budget.cache_hits,
                                   'selection_rounds': state.selection_rounds,
                                   'stage_latency_ms': {key: value * 1000 for key, value in state.stage_latencies.items()}},

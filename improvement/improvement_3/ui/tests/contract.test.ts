@@ -20,3 +20,13 @@ describe('honest display calculations',()=>{
   it('never imputes null scores or a zero-denominator ratio',()=>{expect(ratio(0,0)).toBeNull();expect(histogram([null,undefined])).toEqual([]);expect(histogram([0,0,null])).toEqual([{name:'0',count:2}]);expect(histogram([-2,0,4]).reduce((n,b)=>n+b.count,0)).toBe(3);});
   it('uses final backend ordinal rank rather than mixing score domains',()=>{const c={document_id:'one',original_rrf_rank:10};const r={document_id:'one',final_rank:2};expect(movement([c as Parameters<typeof movement>[0][number]],[r as Parameters<typeof movement>[1][number]])).toEqual([{id:'one',initial:10,final:2}]);});
 });
+
+// F6 adds explicit opt-in identifiers while preserving AUTO/default contracts.
+describe('controlled F6 strategy contracts',()=>{
+  it('allows fixed budgets only on fixed selectors and keeps new agentic IDs explicit',()=>{
+    for(const strategy_id of ['ANCHOR','PREFIX_AGENTIC','POOLADAPT_AGENTIC'])expect(queryRequest.safeParse({...body,strategy_id}).success).toBe(true);
+    expect(queryRequest.safeParse({...body,strategy_id:'ANCHOR',fixed_k:20}).success).toBe(true);
+    expect(queryRequest.safeParse({...body,strategy_id:'S0',fixed_k:50}).success).toBe(true);
+    for(const strategy_id of ['AUTO','S3','POOLADAPT_AGENTIC'])expect(queryRequest.safeParse({...body,strategy_id,fixed_k:20}).success).toBe(false);
+  });
+});

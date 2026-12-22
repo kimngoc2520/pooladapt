@@ -49,6 +49,17 @@ class CrossEncoderAdapter:
         return digest({'namespace': self.namespace_id, 'query': query, 'id': row['id'],
                        'document': CrossEncoderReranker._document_text(row)})
 
+    def required_attempts(self, context: QueryContext, rows: list[dict[str, Any]], *, timeout: float = 0) -> int:
+        """Read-only cache preview; score() still performs authoritative admission."""
+        if not self._lock.acquire(timeout=timeout):raise EngineError('DEADLINE_EXCEEDED')
+        try:
+            values=[self._owned.get(self.pair_key(context.active_query,row),self.shared.get(self.pair_key(context.active_query,row))) for row in rows]
+            if any(v is not None and not math.isfinite(float(v)) for v in values):
+                raise EngineError('CACHE_INTEGRITY_ERROR')
+            return sum(v is None for v in values)
+        finally:
+            self._lock.release()
+
     def score(self, context: QueryContext, selected_ids: list[str], pool: list[dict[str, Any]],
               allowance: BudgetManager, *, outcomes: dict[str, str] | None = None) -> dict[str, float]:
         """Charge before dispatch, validate atomically, discard late/partial output."""

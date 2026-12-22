@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any
 
 FEATURES = ('bm25_rank', 'bm25_score', 'dense_rank', 'dense_score', 'rrf_rank',
@@ -49,7 +50,8 @@ class InspectionRecorder:
                 'score_context_id': context, 'retrieval_iteration': event['budget_after']['retrieval_iterations'],
                 'candidate_schema_id': state.features.candidate_schema,
                 'query_pool_schema_id': state.features.query_pool_schema,
-                'query_pool_features': {name: query_features.get(name) for name in names},
+                'query_pool_features': {name: query_features.get(name) if type(query_features.get(name)) in (int,float)
+                                        and math.isfinite(query_features[name]) else None for name in names},
                 'degraded': state.features.degraded, 'candidates': candidates, 'rounds': [],
             }
         pool = self.pools[context]

@@ -16,7 +16,7 @@ export function Shell({children}:{children:React.ReactNode}){
       <div className="sidebar-note"><span className="dot"/> LOCAL DEVELOPMENT<p>Candidate-level selective reranking.<br/>Transparent by design.</p><small>AG4 · Evidence-first execution</small></div>
     </aside>
     <div className="main"><header className="global-header"><div className="header-left"><button className="icon-button" aria-label="Toggle sidebar" aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}><Menu size={19}/></button><span className="breadcrumb">Workspace <span>/</span> <b>{links.find(([href])=>href===path)?.[1]??'Research console'}</b></span></div>
-      <div className="header-right"><span className={`readiness ${h.data?.readiness?'ready':''}`} role="status"><Activity size={14}/>{h.isError?'Backend unavailable':h.isPending?'Connecting':h.data?.readiness?'Backend ready':'No corpus registered'}</span><button className="icon-button" aria-label="Toggle color theme" onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
+      <div className="header-right"><span className={`readiness ${h.data?.readiness?'ready':''}`} role="status"><Activity size={14}/>{h.isError?'Backend unavailable':h.isPending?'Connecting':h.data?.readiness?'Backend ready':'No operational corpus'}</span><button className="icon-button" aria-label="Toggle color theme" onClick={()=>setLight(!light)}>{light?<Moon size={18}/>:<Sun size={18}/>}</button></div></header>
       <main id="main-content" className="content">{children}</main><footer><span>PoolAdapt Studio · Local research environment</span><ClearSession/></footer>
     </div>
   </div>;

@@ -1,4 +1,275 @@
+# Improvement 3 - current entry point: F6.6 / F7.0
+
+F6 completes controlled offline integration of the frozen F5 Anchor selector.
+Engineering parity succeeds; adaptive Anchor does not establish an incremental
+advantage over fixed strategies on the previously exposed cohorts.
+
+- [Consolidated Vietnamese F6 report](../../results/improvement_3/f6/report_vi.md)
+- [Metrics](../../results/improvement_3/f6/metrics.csv),
+  [paired statistics](../../results/improvement_3/f6/statistical_results.csv),
+  [frozen protocol](../../results/improvement_3/f6/config.json),
+  [manifest and cleanup inventory index](../../results/improvement_3/f6/manifest.json)
+- FiQA DEV: Fixed Anchor20 = **0.391185 / 20 pairs**; Anchor Agentic cap100 =
+  **0.382276 / 51.86 mean pairs**. SciFact VALIDATION: Fixed Prefix20 =
+  **0.754349 / 20 pairs**; Anchor Agentic cap100 = **0.745190 / 47.346 pairs**.
+  These adaptive points are dominated by static references in point estimates.
+- FiQA Fixed Anchor10 versus Prefix10: delta **+0.026966**, Holm12 **0.001200**.
+  No primary adaptive Anchor-versus-Prefix contrast passes the frozen F6 rule.
+  This is exploratory integration evidence, not independent confirmation or
+  an algorithmic novelty claim.
+
+The maintained flow is existing retrieval â†’ request-local frozen selection
+ordering â†’ existing bounded state machine/CE cache/ledger â†’ existing evidence
+gate. `FrozenAnchorSelector` in `adapters/selector.py` imports the canonical
+PoolAdapt Router implementation; no copied or retuned Anchor algorithm.
+`AutoStoppingPolicy(stability_only=True)` is shared by Prefix Agentic and
+PoolAdapt Agentic. `adapters/retrieval.CachedPoolRetriever` is the shared offline
+pool adapter; the historical `evaluation.auto_replay.ReplayRetriever` import
+remains compatible.
+
+Opt-in API strategies: `ANCHOR` (fixed_k10/20/50), `PREFIX_AGENTIC`, and
+`POOLADAPT_AGENTIC`. Existing S0/S1/S3/AUTO/AUTO_STABILITY and defaults are
+preserved; S2/S4 remain disabled. Fixed Prefix also accepts optional fixed_k.
+`/strategies` distinguishes experimental/research/historical/unavailable states;
+Anchor availability requires compatible preloaded pinned dense resources.
+PACE-EF is a verified research adaptation exposed through aggregate results;
+SAGE remains unavailable for real execution pending a compatible physical latency
+profile and accepted policy/SLO operating point; the fixture adapter is executable. The local `/experiments` catalog reads only checksummed,
+sanitized F6 aggregates after manifest status COMPLETE.
+
+F6 replay allows10 rounds/24 actions for cap100. Default live service caps
+(5 rounds/20 actions) remain unchanged and may stop before the requested pair
+cap. UNKNOWN evidence never authorizes generation. No production strategy
+promotion, deployment, model inference, provider call, training or TEST access
+was performed.
+
+For an isolated offline reproduction with the frozen config and existing inputs,
+use `.f4-env/Scripts/python.exe -B -m improvement.improvement_3.evaluation.f6
+--temp <outside-repo-temp>`. It refuses to overwrite existing results. Run
+regression through `tests.run_offline_tests` with `-B`, `-p no:cacheprovider`
+and temporary output paths; use already installed/cached dependencies only.
+Existing `start_local.ps1`, `stop_local.ps1` and `start_cloud.ps1` remain the
+execution entry points. Do not launch them as part of an offline replay:
+local demo startup initializes models, and cloud execution is separately gated.
+
+Cleanup removed only disposable npm download/index cache under
+`results/improvement_3/ag4/npm-cache/_cacache` (2,252 files,761,616,498 bytes).
+Installed dependencies, browser assets, weights, scientific caches, Kaggle
+deliverables, provider/approval ledgers and final historical evidence remain.
+The startup cache path is disposable and npm recreates it. Historical docs are
+retained for unique provenance; exact prior source and cleanup records are in
+the compact F6 provenance archive. F7.0 prepares baseline metadata and calibration interfaces; F7.1 visual work and
+live validation remain separate. F6 makes no GPU latency or monetary claim.
+
+## F6.6 / F7.0 maintained interfaces (2026-12-22)
+
+F6.6 removed the inactive `.next/` tree (479 files, 251,992,805 bytes) and
+`ui/tsconfig.tsbuildinfo` (223,726 bytes). Typecheck regenerates disposable
+types/build metadata; these are removed again after verification. Installed
+dependencies and all historical research evidence are retained. Only two new
+source/test files were needed: `adapters/sage.py` and `tests/test_f7.py`.
+
+Maintained runtime source lives in `adapters/`, `agent/`, `api/`, `monitoring/`,
+`resources/`, `cloud/` and `ui/`; tests live in `tests/` and `ui/tests/`.
+`evaluation/`, `kaggle/`, `tools/`, dated protocols and Router R1-F5 scripts are
+historical research/reproduction entry points, not live API handlers. Keep their
+separate frozen protocols and authorization gates. Existing shared retrieval,
+ranking metrics, `CachedPoolRetriever` and canonical Router Anchor remain reused;
+no historical wrapper or report was deleted without dependency/provenance proof.
+The Gemini lifecycle test now delegates to the shared provider lifecycle fixture;
+its legacy entry point remains compatible. Lifecycle tests write an artifact only
+with explicit `-OutputPath`, avoiding overwrites of historical evidence.
+`node_modules/`, `.next/`, bytecode and outputs under `results/` are not research
+source. Preserve installed dependencies, private ledgers, embeddings, CE caches,
+model transfers, runtime databases and original checkpoints locally.
+
+Local launch/shutdown (only when model initialization is authorized):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\improvement\improvement_3\start_local.ps1 -NoBrowser
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\improvement\improvement_3\stop_local.ps1
+```
+
+Python 3.11 uses existing model dependencies and `requirements-ag3.lock.txt` for
+the isolated API dependencies. Frontend requires Node >=24 and the installed
+`ui/package-lock.json` resolution; use `npm.cmd` on Windows. Offline verification:
+
+```powershell
+$env:PYTHONPATH="$PWD/results/improvement_3/ag3/runtime_deps;$PWD/.venv/Lib/site-packages"
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tests.run_offline_tests improvement/improvement_3/tests -q -p no:cacheprovider
+# In improvement/improvement_3/ui: npm.cmd run typecheck; npm.cmd run lint; npm.cmd test
+```
+
+`start_cloud.ps1` and `cloud/modal_app.py` remain the protected Modal entry points.
+F7.0 changes packaged source only; it does not redeploy or assert that any remote
+instance has this source. Cloud resource identity/billing gates remain intact.
+
+| Surface | Methods and stable IDs | Availability |
+| --- | --- | --- |
+| Playground | Fixed Prefix-K `S0`, Full Reranking `S1`, Anchor Selection `ANCHOR`, PoolAdapt Agentic `POOLADAPT_AGENTIC` | Conditional on registered resources; Anchor needs pinned preloaded vectors |
+| Research Dashboard | Playground methods plus Prefix Agentic `PREFIX_AGENTIC`, PACE-adapted (PACE-EF) `PACE_EF`, SAGE-adapted `SAGE_ADAPTED` | F6 offline aggregates where present; PACE has no live adapter; SAGE awaits calibration |
+| Historical aliases | `S2/S3/S4`, `AUTO`, `AUTO_STABILITY` | Preserved; S2/S4 disabled; no default change |
+
+`GET /strategies` adds display/selection/budget/resource/provenance metadata and
+surface lists, keeping query enums and schema version compatible. `available`
+means live executable in that resource registry; `offline_results_available`
+means verified local aggregate evidence. No SAGE result is synthesized.
+`GET /experiments` decorates PACE labels in memory, preserving artifact hashes,
+method IDs and frozen metric values. Existing UI plots show PACE's adapted label.
+Budgets are fixed K10/20/50 for Prefix/Anchor, full100, adaptive cap20/50/100 for
+the controlled research protocol; live round/action limits still apply.
+
+PACE audit: `src/baselines/pace_ef.py:evidence_frontload` greedily maximizes
+IDF-weighted per-term maximum BM25 evidence, with min-max RRF relevance. Requires
+query terms, corpus IDF/avgdl and title+text BM25 term factors. It orders the full
+pool once; `select_prefix` enforces K. Ties use original RRF rank then ID, making
+input permutation irrelevant. No SPLADE-v3, soft-anchor refinement or
+pressure-adaptive budget is reproduced. F5/F6 selections and metrics stay frozen.
+
+SAGE audit: the [original paper](https://arxiv.org/html/2608.08237v1) describes
+retrieval features, a RandomForest budget classifier, offline latency/quality
+oracle and held-out calibration, choosing passages for generation. Its grid and
+EM/end-to-end objective differ from this project's CE-budget/nDCG adaptation.
+The paper's training description is internally inconsistent (RandomForest in
+IV-B versus Adam/early stopping in V-E); we do not resolve that by inventing a
+reproduction. No runtime feasibility-mask claim is attributed to the paper.
+
+`src/baselines/sage_slo.py` stays unchanged: grid10/20/30/50/100,
+TRAIN feature validation, class-probability logits, temperature/bias, smaller-K
+ties and RRF prefix. `adapters/sage.py` adds explicit `SLOConfig`,
+`LatencyProfile`, deterministic feasibility masking and sanitized reason traces.
+Inject model logits; no pickle is loaded and no policy is trained. Input elapsed
+includes queue/retrieval/embedding/policy time. Remaining time is the minimum of
+SLO-minus-elapsed and actual deadline; a post-CE reserve is subtracted before
+checking each K against both pair budgets and pool size. No feasible K, absent
+policy/profile or invalid telemetry means budget0/abstain without CE. Recheck the
+cooperative ledger immediately before dispatch; this cannot cancel in-flight
+GPU work or guarantee a tail-latency SLO.
+
+Profiles require all five operating points, >=20 observations per K, monotonic
+positive physical CE estimates, provenance, and exact hardware/model revision/
+preprocessing/batch/concurrency/dataset/source identity, platform, runtime versions,
+precision and model ID. Synthetic fixtures are
+explicitly rejected outside fixture mode. Existing phase2 sanity calibration
+(T1/lambda0, meanK10) is not an accepted operating point. F5/F6 selection/replay
+latencies lack physical CE/E2E measurements. Older Kaggle T4 batch events and
+Modal service measurements have different hardware/runtime/cache scopes and no
+complete compatible five-K profile. CPU replay is never a physical GPU proxy.
+Still missing: accepted policy artifact and feature/schema identity, explicit
+owner SLO/reserve, exact-runtime physical profiles, queue/load provenance and
+held-out SLO validation. SAGE is implemented and fixture-tested, not empirically
+validated or enabled live; target datasets are not claimed as supported results.
+
+`monitoring.metrics.InferenceMeasurement` is an opt-in context-manager interface
+for later calibration. It records `perf_counter_ns` stage timing, optional CUDA
+synchronization at both boundaries, GPU memory, pair/cache/deadline accounting,
+and explicit missing stages. Inject `torch.cuda.synchronize` and
+`torch.cuda.memory_allocated`; reset/capture peak memory separately if needed.
+The existing `BoundedGPU` already synchronizes physical batch inference. Runtime
+service/engine timers use `perf_counter`; legacy `RemainingTime` accepts an
+explicit clock and retains monotonic-default compatibility on Python3.11 Windows.
+Historical telemetry is unchanged. Retrieval includes query embedding, so their
+nested durations must not be added. External network and frontend timers must be
+measured independently; do not infer either from backend duration. CE replay and
+warm CE-cache timings cannot enter a physical warm-model/cold-cache profile.
+
+### Bounded calibration proposal - prepared, not authorized or executed
+
+Reuse the existing protected single-writer Modal owner, pinned models,
+`BoundedGPU`, pair ledger and immutable corpus-only resource declarations. Use
+three public synthetic query/passage fixtures (short, medium and maximum admitted
+token lengths), each with 100 unique document IDs; no benchmark queries/qrels or
+TEST access. Fixtures verify measurement plumbing only. A deployable SciFact or
+FiQA profile later needs a separately authorized representative non-TEST cohort
+on that corpus; synthetic estimates cannot enable either dataset automatically.
+
+One T4 container, configured 2 CPU / 8GiB, concurrency1, CE batch8, max length256,
+float32, no generator/provider, no retries. One cold initialization/request at
+K100, then one warmup per K, then 3 fixtures x 5 budgets x 20 repetitions x
+2 CE-cache states = 600 measured requests; total **606 requests**. Required K are
+10/20/50/100; include **K30** to cover the unchanged historical SAGE grid without
+interpolation. Bypass CE-cache lookup with a fresh request namespace for each
+cold-cache trial; replay the identical selection for its warm-cache pair. Warm
+cache must show zero attempted CE pairs. Bound physical attempts to **12,910**
+(12,600 measured cold-cache +210 warmups +100 initialization); no retry. Label
+warmups/cold initialization separately and exclude both from profile quantiles.
+
+Record retrieval, query embedding, selection, CE, policy, backend, E2E, client
+network and frontend durations; cold/warm model and CE-cache state; CUDA device/
+versions/batch/precision/token lengths; GPU memory/peak; logical/unique/attempted
+pairs, cache hits and deadline violations. Missing network/frontend measurement
+stays null with its scope stated. Use `InferenceMeasurement.stage` around real
+operations and synchronized CE execution, not a cache replay wall clock.
+
+Estimate **10-20 minutes**, stop dispatch at 1,200 seconds and reconcile uncertain
+work without retries. Verified public [Modal rates](https://modal.com/pricing)
+on 2026-12-22: T4 $0.000150/s, CPU $0.0000131/core/s,
+RAM $0.00000222/GiB/s. Conservative 2-core allocation gives $0.00019396/s:
+**$0.116376-$0.232752 compute**, or **$0.2443896** including a 60-second idle tail
+at the maximum. This is an estimate, excluding image build, storage, network and
+workspace-specific billing; reverify actual allocation/rates/credit before a
+future release. No cost has been incurred by this preparation.
+
+Acceptance: exact identities and counts; finite synchronized timings; no 15.625ms
+quantization; complete stage/missing flags; no budget overrun, duplicate dispatch,
+cache-as-inference contamination or secret/query persistence. At least20 valid
+cold-cache samples per fixture/K; inspect violations and monotonicity, rejecting
+incompatible/noisy profiles rather than silently interpolating or fitting them.
+This small workload is a calibration plumbing pilot, not P95-SLO validation.
+Freeze SLO/reserve and a representative held-out load protocol before enabling
+SAGE; tail guarantees require more evidence. F7.1 frontend work can start with
+these explicit availability states while live validation remains blocked.
+
+## Historical status entries
+
+The dated entries below are preserved history. Read current status from F6 and
+the final reports, rather than treating an old pending/deployment note as live.
+
+AG5.4B: experimental AUTO implemented; exploratory replay does not support the pool-aware rule over simpler baselines. See [v2 proposal](docs/ag5_4b_auto_protocol.md). TEST remains locked; no AUTO deployment or AG5.5 execution.
+
+AG5.4: offline implementation ready for owner review. See [protocol proposal](docs/ag5_4_protocol_freeze.md) and [Studio / AG5.5 commands](docs/ag5_4_execution.md). TEST remains locked; lifecycle changes are not yet deployed.
+
 # Improvement 3: PoolAdapt agentic system and PoolAdapt Studio planning
+
+AG5 status amendment (2026-12-14): AG5.1B COMPLETE; AG5.2
+DEFERRED_PENDING_IMPROVEMENT_2C; S2/S4 remain unavailable. AG5.3A adds research
+resource factories and registration states; real corpora are not operational yet.
+See [AG5.3A amendment and execution boundaries](docs/ag5_3a_resource_registration.md).
+Historical planning and implementation entries below remain preserved.
+
+
+## AG5.1B generation provider status
+
+**Current configured provider: Groq (`openai/gpt-oss-20b`, low reasoning), external
+generation disabled by default.** Strict JSON, grounding/citation validation and
+existing usage/cost/latency contracts are integrated; the Groq fictional workflow
+smoke awaits separate approval. Gemini is an explicit optional provider with no
+automatic fallback. See [Groq configuration and approval bounds](docs/groq_configuration.md).
+The Gemini notes below describe the prior integration; all its attempts are retained.
+
+Concrete `gemini-3.6-flash` Developer API transport and minimal Playground usage/
+cost display are implemented for offline verification. **Real-provider validation
+is pending the authorized Gemini 3.6 smoke in the owner terminal; external generation remains disabled by
+default.** No model substitution, Search or external tools. See
+[Gemini configuration, bounds and approval payload](docs/gemini_configuration.md).
+Existing AG5.0/AG5.1A work, evidence-only mode and S2/S4 restrictions remain.
+
+## AG5.1A generation status
+
+Grounded generation is implemented through the existing injectable transport and
+FastAPI flow and verified with synthetic offline fixtures. Request/evidence context
+binding, optional exact citation spans, safe failures and separate token/cost/
+latency accounting extend the AG3 boundary. Evidence-only remains the default;
+S2/S4 remain unavailable pending genuine Improvement 2B artifacts. No real provider,
+model or current price is selected, and no external generation call is authorized
+by this status. AG5.1 overall remains pending AG5.1B real-provider validation.
+
+See [generation configuration and accounting](docs/generation_configuration.md),
+[AG5.1B instructions (not executed)](docs/ag5_1b_provider_smoke.md), and the local
+[AG5.1A report](../../results/improvement_3/ag5/ag5_1a_report.md). PoolAdapt Studio
+v0.1 stays unchanged; optional monetary estimates are in additive backend generation
+accounting while AG4's legacy monetary fields remain null. Synthetic answers and
+synthetic tariff arithmetic are functional test evidence, never research results.
 
 **PoolAdapt Studio v0.1 (Functional MVP), accepted COMPLETE for local development.**
 

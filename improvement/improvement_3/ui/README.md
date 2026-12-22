@@ -1,3 +1,9 @@
+## Modal cloud mode amendment (2026-12-14)
+
+Run `../start_cloud.ps1` with server-only `POOLADAPT_BACKEND_URL`, `POOLADAPT_MODAL_KEY` and `POOLADAPT_MODAL_SECRET`. It starts Next.js only. The URL must be the actual deployed PoolAdapt endpoint; no endpoint is configured until deployment succeeds. Never put credentials in NEXT_PUBLIC variables. The server proxy preserves the existing page/API contracts and routes; Modal proxy authentication is attached server-side. Reads do not poll automatically; use Refresh on Overview. A cold-start failure is not operational readiness; recheck owner initialization. Existing local mode remains available through start_local.ps1.
+
+Improvement 2C is CLOSED_WITH_INCONCLUSIVE_FINDINGS, no learned selector was accepted, and AG5.2 is NOT_AUTHORIZED in this scope. S0/S1/S3 remain supported; S2/S4 are unavailable. Earlier pending-2B/2C statements below are historical. No benchmark metrics are invented or populated by cloud smoke tests.
+
 # PoolAdapt Studio
 
 Local Next.js research console for the existing Improvement 3 FastAPI service.
@@ -140,3 +146,12 @@ the actual Next config peer maximum (<6.1), unlike registry latest TypeScript 7.
 See `results/improvement_3/ag4/ag4_report.md` and `manifest.json` at repository
 root for actual verification evidence, screenshots, implementation limitations
 and Git checkpoints. These results are ignored by existing repository rules.
+# Optional Gemini backend integration
+
+Gemini generation is disabled by default and configured only in the backend. See
+[Gemini configuration](../docs/gemini_configuration.md) for the dedicated hidden
+credential prompt, approval scope and token/spend limitations. No credential is
+exposed through `NEXT_PUBLIC` or forwarded to the frontend process by local startup.
+Playground follows backend readiness and displays answer/citations, generation
+usage/estimated cost/latency and existing CE counters without changing the layout.
+Real-provider validation remains pending explicit consolidated approval.

@@ -16,6 +16,6 @@ export async function readApi<T>(path:string,schema:z.ZodType<T>,init?:RequestIn
 }
 export function useRead<T>(path:string,schema:z.ZodType<T>,poll=false,enabled=true){
   return useQuery({queryKey:['api',path],queryFn:()=>readApi(path,schema),enabled,
-    staleTime:poll?25000:Infinity,refetchInterval:poll?30000:false,refetchIntervalInBackground:false,
+    staleTime:poll?25000:Infinity,refetchInterval:false,refetchIntervalInBackground:false,
     refetchOnWindowFocus:false,retry:(attempt,error)=>attempt<1 && error instanceof ApiFailure && [0,503].includes(error.status)});
 }

@@ -30,13 +30,14 @@ def trace(request_id: str, request: Request):
 
 
 @router.get('/metrics')
-def metrics(request: Request, strategy_id: Literal['S0', 'S1', 'S2', 'S3', 'S4'] | None = None,
+def metrics(request: Request, strategy_id: Literal['S0', 'S1', 'S2', 'S3', 'S4', 'AUTO', 'AUTO_STABILITY', 'ANCHOR', 'PREFIX_AGENTIC', 'POOLADAPT_AGENTIC'] | None = None,
             record_kind: Literal['measured', 'mock', 'illustrative'] = 'measured'):
     service = request.app.state.service
     result = aggregate(service.store.observations(), strategy=strategy_id, record_kind=record_kind)
     with service.lock:
         result['admission_and_validation_rejections'] = dict(service.rejections)
     result['extensions'] = service.store.operational(strategy_id, record_kind)
+    result['generation_accounting'] = service.store.generation_metrics(strategy_id, record_kind)
     return result
 
 
@@ -48,12 +49,18 @@ def strategies(request: Request):
 @router.get('/health')
 def health(request: Request):
     service = request.app.state.service
-    return {'liveness': True, 'readiness': bool(service.registry.corpora), 'registered_corpora': sorted(service.registry.corpora),
+    return {'liveness': True, 'readiness': bool(service.registry.corpora),
+            'registered_corpora': sorted(set(service.registry.corpora)|set(service.registry.registrations)),
+            'resource_readiness': service.registry.resource_readiness(),
             'worker_status': 'single-process single-flight; cooperative deadlines; no hard cancellation',
-            'dependency_status': 'API imports available', 'resource_identity_status': 'owner-registered preloaded resources',
+            'dependency_status': 'API imports available',
+            'resource_identity_status': ('registered descriptors; inspect initialized/operational state'
+                                         if service.registry.registrations else 'owner-registered preloaded resources'),
             'reason_codes': [] if service.registry.corpora else ['CORPUS_UNAVAILABLE'],
-            'corpus_capabilities': {key: {'generation_ready': service.limits.external_generation_authorized and value.generator is not None,
-                                          'retry_ready': value.reformulations is not None, 'reason_codes': []}
+            'corpus_capabilities': {key: {'generation_ready': service.generation_available(value),
+                                          'retry_ready': value.reformulations is not None,
+                                          'anchor_ready': service._anchor_ready(value),
+                                          'f6_status': 'experimental_not_live_validated', 'reason_codes': []}
                                     for key, value in service.registry.corpora.items()}}
 
 
@@ -70,7 +77,7 @@ def inspection(request_id: str, request: Request):
 
 @router.get('/requests')
 def requests(request: Request, limit: int = Query(25, ge=1, le=100), cursor: str | None = Query(None, max_length=64),
-             strategy_id: Literal['S0','S1','S2','S3','S4'] | None = None,
+             strategy_id: Literal['S0','S1','S2','S3','S4','AUTO','AUTO_STABILITY','ANCHOR','PREFIX_AGENTIC','POOLADAPT_AGENTIC'] | None = None,
              status: Literal['evidence_only','answered','abstained','failed','timed_out'] | None = None,
              from_time: datetime | None = None, to_time: datetime | None = None,
              request_id: str | None = Query(None, pattern=r'^[a-f0-9]{32}$'), budget: int | None = Query(None, ge=0, le=1000)):
@@ -88,15 +95,15 @@ def requests(request: Request, limit: int = Query(25, ge=1, le=100), cursor: str
 
 @router.get('/experiments')
 def experiments():
-    from .experiments import CATALOG
-    return {'schema_version': 'ag4-experiments-v1', 'items': list(CATALOG),
-            'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not CATALOG else []}
+    from .experiments import CATALOG, f6_catalog
+    return {'schema_version': 'ag4-experiments-v1', 'items': list(CATALOG)+f6_catalog(),
+            'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not CATALOG and not f6_catalog() else []}
 
 
 @router.get('/experiments/{experiment_id}')
 def experiment(experiment_id: str):
-    from .experiments import CATALOG
-    for entry in CATALOG:
+    from .experiments import CATALOG, f6_catalog
+    for entry in (*CATALOG,*f6_catalog()):
         if entry['id'] == experiment_id:
             return entry
     raise HTTPException(404, detail='EXPERIMENT_NOT_AVAILABLE')

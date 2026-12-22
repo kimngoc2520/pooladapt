@@ -1,0 +1,1034 @@
+{
+  "phase": "F6",
+  "status": "COMPLETE",
+  "config_sha256": "e6ece7a1d21862c417495991e4f61b0078500eae90bf62c974103712c5a4bc91",
+  "verification": {
+    "f5_manifest_sha256": "2ced54c74e3e03d1af0bd4ffc223bd85b0da6a478367509922bb45ca0502346c",
+    "f5_outputs_and_inputs_verified": true,
+    "fiqa_import": {
+      "status": "VERIFIED_READY_FOR_FROZEN_LOCAL_EVALUATION",
+      "archive_path": "D:\\NAM 4\\pooladapt\\results\\pooladapt_router\\fiqa\\f5\\kaggle_output\\f5_dev_output.zip",
+      "archive_sha256": "69373c371ca1a48d04b2dddfcb72168c305f18effdf4459bf570886bde728c4e",
+      "queries": 500,
+      "ce_pairs": 50000,
+      "protocol_sha256": "0f7e6b78504aaea3dff2ca45c16fb2b7ce505220b0294238057027b5d030ec13",
+      "zip_crc": "PASSED",
+      "internal_manifest": {
+        "complete": true,
+        "contract_sha256": "c2bbdd16dba53cb9b1ce40ed03c74c3f5a8df4fd4ebbc51cc571375db75a92a8",
+        "dataset": "fiqa",
+        "documents_encoded": 0,
+        "files": {
+          "cache.jsonl": {
+            "bytes": 13544302,
+            "sha256": "2aa4a21bb17dd18e7931a40c873a1dd55b6618e1f38724aa1c88270f0b8b3320"
+          }
+        },
+        "format": "pooladapt-f5-dev-cache-v1",
+        "max_ce_pairs": 50000,
+        "protocol_sha256": "0f7e6b78504aaea3dff2ca45c16fb2b7ce505220b0294238057027b5d030ec13",
+        "qrels_included": false,
+        "queries": 500,
+        "query_text_included": false,
+        "split": "DEV"
+      },
+      "checkpoint": {
+        "present": true,
+        "sha256": "770abacdb9db5d4ea44d2b50a40b75612aeea47ef3f154cb242f3b3c9a1b5e24",
+        "bytes": 16437248,
+        "matched_queries": 500,
+        "matched_ce_pairs": 50000,
+        "uncertain_records": 0,
+        "integrity": "ok"
+      },
+      "export_order": "Lexicographic query ID, exact SQLite export order; reindexed to frozen numeric cohort for evaluation",
+      "corpus_documents": 57638,
+      "corpus_vector_shape": [
+        57638,
+        384
+      ],
+      "corpus_dtype": "float32",
+      "max_corpus_norm_error": 1.1920928955078125e-07,
+      "numeric_payload_dtype": "JSON has no dtype; all query/CE values roundtrip exactly through FP32, matching source backend",
+      "model_revisions": {
+        "dense": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "ce": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+      },
+      "model_verification": "Downloaded contract matches SHA-bound private input, pinned snapshots and preprocessing; no independent GPU execution telemetry or binary inference verification in output",
+      "retrieval_verification": "RRF/source ranks and scores/config checked on retained pool; full pre-fusion source lists not exported, so exact retrieval Top100 was not independently recomputed",
+      "missing": 0,
+      "duplicates": 0,
+      "corrupt": 0,
+      "uncertain": 0,
+      "query_encodings_reported_max": 500,
+      "batch_completeness": "All500 records have100 CE scores; checkpoint has no inflight work. Per-batch GPU call/timing records were not exported.",
+      "test_scope": "Exact frozen DEV query ID allowlist; no TEST query/qrel/outcome payload read",
+      "physical_work": "50k unique completed score mappings; source permits at most50k pairs. Actual GPU call counters/timing unavailable, not fabricated."
+    },
+    "f6_config_sha256": "e6ece7a1d21862c417495991e4f61b0078500eae90bf62c974103712c5a4bc91",
+    "backend": {
+      "tests": 419,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "frontend": {
+      "test_files": 10,
+      "tests": 35,
+      "failures": 0,
+      "command": "node node_modules/vitest/vitest.mjs run --maxWorkers=1 --reporter=default"
+    },
+    "typescript": {
+      "exit_code": 0,
+      "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false"
+    },
+    "eslint": {
+      "exit_code": 0,
+      "command": "node node_modules/eslint/bin/eslint.js ."
+    },
+    "packaged_sources": {
+      "allowlisted_files": 113,
+      "missing": [],
+      "isolated_import_exit": 0,
+      "stdout": "PACKAGED_IMPORTS_OK\n",
+      "stderr": "",
+      "cloud_called": false
+    },
+    "startup_powershell_parse_errors": 0,
+    "F5_metric_parity": {
+      "query_method_metric_vectors": 7282,
+      "max_absolute_metric_error": 0.0
+    },
+    "statistics": {
+      "both_B100_paired_recomputed": true,
+      "joint_Holm12_and18_recomputed": true
+    },
+    "preservation": {
+      "original_paths_checked": 50126,
+      "unexplained_missing": [],
+      "outside_scope_changes": [],
+      "historical_result_changes": [],
+      "prior_git_status_entries_preserved": 1329,
+      "new_git_entries": [
+        " M improvement/improvement_3/adapters/retrieval.py",
+        " M improvement/improvement_3/adapters/selector.py",
+        " M improvement/improvement_3/api/experiments.py",
+        " M improvement/improvement_3/tests/test_studio.py",
+        " M improvement/improvement_3/ui/tests/contract.test.ts",
+        "?? improvement/improvement_3/evaluation/f6.py",
+        "?? improvement/improvement_3/tests/test_f6.py",
+        "?? improvement/improvement_3/tools/f6_maintenance.py"
+      ]
+    },
+    "artifact_crc": "PASS",
+    "raw_TEST_access": false,
+    "physical_inference_calls": 0,
+    "external_provider_calls": 0,
+    "dependency_installations": 0,
+    "final_dashboard": {
+      "API_entries": 40,
+      "zod_entries": 40,
+      "single_item_endpoint": "PASS",
+      "SAGE_unavailable": "PASS",
+      "no_network_or_models": true
+    }
+  },
+  "parity": {
+    "scifact": {
+      "queries": 162,
+      "ce_mappings": 16200,
+      "fixed_anchor_F5_selection_parity": 486,
+      "matched_work_consistency_checks": 2592,
+      "source_overlap_provenance": {
+        "historical_full_source_top20_overlap": 162
+      },
+      "stops": {
+        "prefix_agentic_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 159,
+          "AUTO_STABLE_RANKING": 3
+        },
+        "prefix_agentic_50": {
+          "AUTO_STABLE_RANKING": 115,
+          "LOGICAL_BUDGET_EXHAUSTED": 47
+        },
+        "prefix_agentic_100": {
+          "AUTO_STABLE_RANKING": 162
+        },
+        "anchor_agentic_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 160,
+          "AUTO_STABLE_RANKING": 2
+        },
+        "anchor_agentic_50": {
+          "AUTO_STABLE_RANKING": 117,
+          "LOGICAL_BUDGET_EXHAUSTED": 45
+        },
+        "anchor_agentic_100": {
+          "AUTO_STABLE_RANKING": 160,
+          "LOGICAL_BUDGET_EXHAUSTED": 2
+        },
+        "auto_pool_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 159,
+          "AUTO_STABLE_RANKING": 3
+        },
+        "auto_pool_50": {
+          "LOGICAL_BUDGET_EXHAUSTED": 74,
+          "AUTO_STABLE_RANKING": 88
+        },
+        "auto_pool_100": {
+          "LOGICAL_BUDGET_EXHAUSTED": 11,
+          "AUTO_STABLE_RANKING": 151
+        }
+      },
+      "embeddings": {
+        "shape": [
+          5183,
+          384
+        ],
+        "maximum_norm_error": 1.1920928955078125e-07,
+        "provenance": "VERIFIED_IMPORTED_NOT_OPERATIONAL; CPU/GPU bitwise equivalence NOT_VERIFIED; historical retrieval revision unpinned"
+      },
+      "no_future_score_leak": true,
+      "all_trace_contracts_valid": true
+    },
+    "fiqa": {
+      "queries": 500,
+      "ce_mappings": 50000,
+      "fixed_anchor_F5_selection_parity": 1500,
+      "matched_work_consistency_checks": 8000,
+      "source_overlap_provenance": {
+        "all_20_each_source_retained_verified": 500
+      },
+      "stops": {
+        "prefix_agentic_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 500
+        },
+        "prefix_agentic_50": {
+          "AUTO_STABLE_RANKING": 328,
+          "LOGICAL_BUDGET_EXHAUSTED": 172
+        },
+        "prefix_agentic_100": {
+          "AUTO_STABLE_RANKING": 497,
+          "LOGICAL_BUDGET_EXHAUSTED": 3
+        },
+        "anchor_agentic_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 500
+        },
+        "anchor_agentic_50": {
+          "AUTO_STABLE_RANKING": 319,
+          "LOGICAL_BUDGET_EXHAUSTED": 181
+        },
+        "anchor_agentic_100": {
+          "AUTO_STABLE_RANKING": 497,
+          "LOGICAL_BUDGET_EXHAUSTED": 3
+        },
+        "auto_pool_20": {
+          "LOGICAL_BUDGET_EXHAUSTED": 500
+        },
+        "auto_pool_50": {
+          "LOGICAL_BUDGET_EXHAUSTED": 365,
+          "AUTO_STABLE_RANKING": 135
+        },
+        "auto_pool_100": {
+          "AUTO_STABLE_RANKING": 439,
+          "LOGICAL_BUDGET_EXHAUSTED": 61
+        }
+      },
+      "embeddings": {
+        "shape": [
+          57638,
+          384
+        ],
+        "dtype": "float32",
+        "mixed_historical_device": "not pooled with SciFact; no CPU/GPU equivalence claim"
+      },
+      "no_future_score_leak": true,
+      "all_trace_contracts_valid": true
+    }
+  },
+  "elapsed_seconds": 2137.719000000041,
+  "evidence": "Exploratory controlled integration on previously exposed cohorts; no independent confirmation",
+  "physical_inference_calls": 0,
+  "provider_calls": 0,
+  "TEST_access": false,
+  "query_schema": {
+    "namespaces": [
+      "scifact__",
+      "fiqa__"
+    ],
+    "metric_axis": [
+      "nDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ],
+    "indices": "zero-based original RRF pool; -1 padding; selected order grouped by round_end_depths",
+    "trace_sha256": "HMAC-pseudonymized transient engine traces; random request IDs/hmac keys mean hash itself is not reproducible; semantic round data retained",
+    "scores": "No future score visible before selection; SelectedOnly mapping guards each get",
+    "missing_baseline": "NaN metrics/cost, UNAVAILABLE reason, padding indices; never interpreted as zeros",
+    "physical_success": "No physical dispatch; historical successful cache lookups are not GPU successful-pair measurements",
+    "reproduction": "python -B -m improvement.improvement_3.evaluation.f6 --temp <outside-repo-temp>; refuses overwrite; to reproduce use isolated checkout/results target with same canonical inputs"
+  },
+  "runtime": {
+    "python": "3.11.15",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "dependencies": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "pytest": "9.1.1",
+      "matplotlib": "3.11.2",
+      "threadpoolctl": "3.7.0"
+    },
+    "clocks": {
+      "monotonic": {
+        "implementation": "GetTickCount64()",
+        "monotonic": true,
+        "adjustable": false,
+        "resolution": 0.015625
+      },
+      "perf_counter": {
+        "implementation": "QueryPerformanceCounter()",
+        "monotonic": true,
+        "adjustable": false,
+        "resolution": 1e-07
+      }
+    },
+    "node": "v24.18.0",
+    "frontend_versions": {
+      "next": "16.5.1",
+      "react": "19.3.1",
+      "vitest": "5.1.2",
+      "typescript": "5.9.3",
+      "zod": "4.6.7",
+      "eslint": "9.39.5"
+    },
+    "backend_test_readonly_cached_versions": {
+      "fastapi": "0.115.12",
+      "typing-inspection": "0.4.5",
+      "PyYAML": "6.0.3",
+      "pydantic": "2.11.7",
+      "starlette": "0.46.2",
+      "httpx": "0.28.1",
+      "annotated-types": "0.8.0",
+      "h11": "0.16.0",
+      "uvicorn": "0.34.3",
+      "pydantic_core": "2.33.2",
+      "anyio": "4.16.0",
+      "psutil": "7.2.2",
+      "httpcore": "1.0.9"
+    }
+  },
+  "research_decisions": {
+    "implementation": "SUPPORTED_FOR_CONTROLLED_INTEGRATION",
+    "anchor": "EXPERIMENTAL_ONLY_DATASET_DEPENDENT",
+    "adaptive": "EXPERIMENTAL_ONLY_NO_QUALITY_PRESERVATION_CLAIM",
+    "PACE": "IMPLEMENTED_AND_VERIFIED_F5_ADAPTATION; no paper reproduction",
+    "SAGE": "IMPLEMENTED_PARTIALLY_AND_BLOCKED_FOR_F6",
+    "dashboard": "SANITIZED_EXPLORATORY_DATA_PREPARED",
+    "live": "NOT_VALIDATED_NO_DEPLOYMENT",
+    "datasets": {
+      "scifact": {
+        "static_dominance_of_adaptive": {
+          "prefix_agentic_20": [],
+          "prefix_agentic_50": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "pace_10",
+            "pace_20"
+          ],
+          "prefix_agentic_100": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "pace_10",
+            "pace_20"
+          ],
+          "anchor_agentic_20": [
+            "prefix_20",
+            "pace_10",
+            "pace_20"
+          ],
+          "anchor_agentic_50": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "pace_10",
+            "pace_20"
+          ],
+          "anchor_agentic_100": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "pace_10",
+            "pace_20"
+          ]
+        },
+        "supported_B_equal_cap": [],
+        "interpretation": "Exploratory equal-cap selection effect; not equal realized work or independent confirmation",
+        "quality_preservation": "NOT_ESTABLISHED_NO_JUSTIFIED_NONINFERIORITY_MARGIN",
+        "adaptive_over_fixed_anchor": "No deployable benefit follows from matched-depth identity; assess static dominance and secondary equal-cap contrasts separately"
+      },
+      "fiqa": {
+        "static_dominance_of_adaptive": {
+          "prefix_agentic_20": [
+            "anchor_10",
+            "anchor_20"
+          ],
+          "prefix_agentic_50": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "pace_20"
+          ],
+          "prefix_agentic_100": [
+            "prefix_20",
+            "anchor_10",
+            "anchor_20",
+            "anchor_50"
+          ],
+          "anchor_agentic_20": [],
+          "anchor_agentic_50": [
+            "anchor_10",
+            "anchor_20"
+          ],
+          "anchor_agentic_100": [
+            "anchor_10",
+            "anchor_20",
+            "anchor_50"
+          ]
+        },
+        "supported_B_equal_cap": [],
+        "interpretation": "Exploratory equal-cap selection effect; not equal realized work or independent confirmation",
+        "quality_preservation": "NOT_ESTABLISHED_NO_JUSTIFIED_NONINFERIORITY_MARGIN",
+        "adaptive_over_fixed_anchor": "No deployable benefit follows from matched-depth identity; assess static dominance and secondary equal-cap contrasts separately"
+      }
+    },
+    "combined": "EXPERIMENTAL_ONLY; equal-cap B does not isolate an adaptive gain over fixed Anchor"
+  },
+  "outputs": {
+    "results/improvement_3/f6/config.json": {
+      "bytes": 4054,
+      "sha256": "e6ece7a1d21862c417495991e4f61b0078500eae90bf62c974103712c5a4bc91"
+    },
+    "results/improvement_3/f6/dashboard_aggregates.json": {
+      "bytes": 47244,
+      "sha256": "f5bc1d3ca000216e2b97b8bbd6cc3f367b46ba1b350984668abb7271a48a4c25"
+    },
+    "results/improvement_3/f6/metrics.csv": {
+      "bytes": 12659,
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06"
+    },
+    "results/improvement_3/f6/provenance_sources.zip": {
+      "bytes": 618442,
+      "sha256": "d37ca2e119bae99285ff076526c5f3b176e8d75f6baf9280b66364a697f875fe"
+    },
+    "results/improvement_3/f6/query_results.npz": {
+      "bytes": 1034383,
+      "sha256": "f9de4fe8183d5707bd1294aa27d3fa657c18663534694506c0851c520993a2cf"
+    },
+    "results/improvement_3/f6/report_vi.md": {
+      "bytes": 32244,
+      "sha256": "6390d9d07a2941c64d3f6365a93da8ceaff1911b316cda62768b5caaa29cc289"
+    },
+    "results/improvement_3/f6/statistical_results.csv": {
+      "bytes": 7450,
+      "sha256": "a7386d5325ebbdc32ad2800529dd8eaaf2793fcc27194982761e4b128a44a25c"
+    },
+    "results/improvement_3/f6/figures/controlled_2x2.png": {
+      "bytes": 206432,
+      "sha256": "df250332ed95231a817773234f9140fe7cddf64001f56dd15517377f9507a9bc"
+    },
+    "results/improvement_3/f6/figures/quality_cost.png": {
+      "bytes": 161325,
+      "sha256": "961d1bc41fc9037967846f2e1e16b189be7ac70073d0a4040ea462eb9df2b0fd"
+    },
+    "results/improvement_3/f6/figures/stopping.png": {
+      "bytes": 74682,
+      "sha256": "23264672cc5bca312b512a50bb5e70c05350b71074587c6868ec1baeb81fde17"
+    }
+  },
+  "stop_rate_definition": {
+    "early_stop_rate": "AUTO_STABLE_RANKING AND depth < cap",
+    "stability_stop_rate": "AUTO_STABLE_RANKING, including at-cap ties",
+    "budget_exhaustion_rate": "depth == cap, regardless of stable/budget reason precedence",
+    "budget_stop_reason_rate": "LOGICAL_BUDGET_EXHAUSTED reason only",
+    "correction": "Derived rate-label correction only; no selections, stopping, outcomes, statistical rules or thresholds changed"
+  },
+  "executed_source_archive": {
+    "path": "results/improvement_3/f6/provenance_sources.zip",
+    "prefix": "executed_f6/",
+    "hashes": {
+      "improvement/improvement_3/evaluation/f6.py": "7ac24e852fc457f50dbc9507fbea335d7b004afb85e227e73d204ec02d6c011f",
+      "improvement/improvement_3/agent/orchestrator.py": "a6a2d6d9020d0f0d28e6e58542fd836dc0e1d9cefd12d64e4b3c92247fa5f466",
+      "improvement/improvement_3/agent/auto.py": "76ac35f8a2846ad4465f9d149db99e39882c66526ee376fc9fb5d05cdee1480d",
+      "improvement/improvement_3/agent/state.py": "59945131292b721be4150581088c8ef932581e37b5117f8779f805d3cbce7c1c",
+      "improvement/improvement_3/adapters/retrieval.py": "c61884b42eb86dd9c6b19bad7593f010ef7c968f98fd5391e89cd8e15d7feb33",
+      "improvement/improvement_3/adapters/selector.py": "55a7dd642e56401b58a7b3c51bb2bebe7a9c10df167ec16374a6d6acec46ab31",
+      "improvement/improvement_3/monitoring/trace.py": "069d9d35c26f10644009cd07af2c6c5292477b571566f3e1e8a7aeea1f78d5a5"
+    },
+    "later_changes": "Trace source-commit/selector identity metadata and reporting only; frozen controller and selector semantics unchanged. Exact executed version retained for reproducibility."
+  },
+  "independent_conclusions": {
+    "anchor_correctness": "SUPPORTED_FOR_CONTROLLED_INTEGRATION; 1986 fixed selections, nested incremental ordering, no leakage/duplicate/budget/trace failures",
+    "anchor_value": "EXPERIMENTAL_ONLY; FiQA fixed10 supported under Holm12; SciFact improvement INCONCLUSIVE; no novelty/universal superiority",
+    "adaptive_budget": "DOMINATED_BY_STATIC_BASELINE at caps50/100 on both cohorts; cap20 IDENTICAL_TO_FIXED20; no quality-preservation claim",
+    "anchor_plus_agentic": "NO_SUPPORTED_INCREMENTAL_BENEFIT; no B contrast passes frozen practical/statistical rule; fixed20 point-dominates cap50/100",
+    "PACE": "IMPLEMENTED_AND_VERIFIED as research adaptation through verified F5 selections; not faithful paper or live reproduction",
+    "SAGE": "IMPLEMENTED_PARTIALLY; BLOCKED_BY_RESOURCES_AND_VALIDATED_SLO_PROTOCOL",
+    "dashboard": "SUPPORTED_LOCAL_SANITIZED_EXPLORATORY_AGGREGATES; visual redesign reserved for F7",
+    "live_deployment": "NOT_VALIDATED; no new physical model/provider/cloud execution or deployment"
+  },
+  "timing_limitations": "F6 inherits existing engine GetTickCount64 monotonic timer (15.625ms resolution). Single fixed-order replay does not separate cold-page/import/order effects; first Anchor10 and subsequent paths are not counterbalanced. Zero quantiles mean below coarse resolution; CPU numbers are not a fair kernel speed ranking, GPU latency or production SLO estimate. F5 PACE uses separate high-resolution historical timing.",
+  "git": {
+    "branch": "experiment/pool-aware-reranking-router",
+    "head": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+    "reference_branch_head": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+    "tracked_branch_difference": "none for Improvement3; latest AG5.5/AUTO code is untracked working-tree source; not inferred from committed branch alone",
+    "worktrees": [
+      "D:/NAM 4/pooladapt    7deff1d [experiment/pool-aware-reranking-router]",
+      "D:/NAM 4/pooladapt-2c aa9f5de [mth/improvement_2C]"
+    ],
+    "staged_diff": "",
+    "existing_unrelated_changes_preserved": true,
+    "committed_or_pushed": false
+  },
+  "cleanup": {
+    "initial_inventory": {
+      "improvement/improvement_3": {
+        "files": 38080,
+        "apparent_bytes": 871783957
+      },
+      "results/improvement_3": {
+        "files": 6660,
+        "apparent_bytes": 6545302374
+      }
+    },
+    "authored_python_files_before": 138,
+    "authored_python_files_after": 141,
+    "removed_files": 2252,
+    "removed_apparent_bytes": 761616498,
+    "physical_free_space_delta": "NOT_MEASURED; all removed content had link count1; NTFS allocation/background IO not inferred from apparent bytes",
+    "removed_scope": "results/improvement_3/ag4/npm-cache/_cacache only; package downloads/index, not installed dependencies",
+    "inventory": "provenance_sources.zip:cleanup_inventory.json; exact paths, hashes, classifications, duplicate groups, hardlinks, before/after directory totals",
+    "exact_duplicate_groups_reviewed": 1046,
+    "hardlink_entries_retained": 2550,
+    "modules_consolidated": [
+      "ReplayRetriever moved to adapters/retrieval.CachedPoolRetriever; historical import alias retained; pre-F6 untracked original in verified provenance_sources.zip"
+    ],
+    "reports_consolidated": [
+      "Current F6 architecture/execution/results indexed by maintained Improvement3 README; frozen historical protocol/report files retained because manifests/research references depend on their paths and hashes"
+    ],
+    "retained": "29 historical docs, all final/per-query evidence/protocols/caches/weights/Kaggle archives/provider+approval ledgers/dependencies/browser artifacts/logs; ambiguous purpose retained, no scientific artifact deleted",
+    "source_files_modified": [
+      "improvement/improvement_3/README.md",
+      "improvement/improvement_3/adapters/retrieval.py",
+      "improvement/improvement_3/adapters/selector.py",
+      "improvement/improvement_3/agent/auto.py",
+      "improvement/improvement_3/agent/orchestrator.py",
+      "improvement/improvement_3/agent/state.py",
+      "improvement/improvement_3/api/experiments.py",
+      "improvement/improvement_3/api/routes.py",
+      "improvement/improvement_3/api/schemas.py",
+      "improvement/improvement_3/api/service.py",
+      "improvement/improvement_3/cloud/modal_app.py",
+      "improvement/improvement_3/evaluation/auto_replay.py",
+      "improvement/improvement_3/monitoring/metrics.py",
+      "improvement/improvement_3/monitoring/trace.py",
+      "improvement/improvement_3/tests/test_api.py",
+      "improvement/improvement_3/tests/test_research_resources.py",
+      "improvement/improvement_3/tests/test_studio.py",
+      "improvement/improvement_3/ui/features/experiments/page.tsx",
+      "improvement/improvement_3/ui/features/playground/page.tsx",
+      "improvement/improvement_3/ui/lib/api/execution-request.ts",
+      "improvement/improvement_3/ui/lib/api/schemas.ts",
+      "improvement/improvement_3/ui/tests/contract.test.ts",
+      "improvement/improvement_3/ui/tests/gemini.test.tsx",
+      "improvement/improvement_3/ui/tests/groq.test.tsx",
+      "improvement/improvement_3/ui/tests/groq_recovery_saved.test.tsx"
+    ],
+    "current_scope_totals": {
+      "improvement/improvement_3": {
+        "files": 38083,
+        "apparent_bytes": 871891372,
+        "unique_inode_bytes": 871891372,
+        "by_directory": {
+          "(root)": [
+            7,
+            43906
+          ],
+          "adapters": [
+            11,
+            79307
+          ],
+          "agent": [
+            9,
+            43266
+          ],
+          "api": [
+            13,
+            77417
+          ],
+          "cloud": [
+            15,
+            69397
+          ],
+          "configs": [
+            11,
+            16876
+          ],
+          "docs": [
+            29,
+            355999
+          ],
+          "evaluation": [
+            18,
+            125480
+          ],
+          "kaggle": [
+            9,
+            83558
+          ],
+          "monitoring": [
+            6,
+            45981
+          ],
+          "resources": [
+            4,
+            33129
+          ],
+          "schemas": [
+            4,
+            19139
+          ],
+          "tests": [
+            42,
+            291864
+          ],
+          "tools": [
+            20,
+            241697
+          ],
+          "ui": [
+            37885,
+            870364356
+          ]
+        }
+      },
+      "results/improvement_3": {
+        "files": 4419,
+        "apparent_bytes": 5785940623,
+        "unique_inode_bytes": 5764849406,
+        "by_directory": {
+          "ag1": [
+            2,
+            14355
+          ],
+          "ag2": [
+            17,
+            936740
+          ],
+          "ag3": [
+            606,
+            23259507
+          ],
+          "ag4": [
+            71,
+            3175367
+          ],
+          "ag5": [
+            3712,
+            5756299907
+          ],
+          "f6": [
+            11,
+            2254747
+          ]
+        }
+      }
+    },
+    "current_run_generated_cache_removed": [
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/0c8535e08aae6836338c2f271ec2343465b3fbfa",
+        "bytes": 44613,
+        "sha256": "b240a6fa1f4a917de62190b810a28f229a298ab15d113806afe1b477c2e710be"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/164b3c241de1cb849d5e46fc4761caec2eb18bfa",
+        "bytes": 48105,
+        "sha256": "c2fbbdd29f72587f9ebe57d264d3bb804012ae0e20654d1453cce1af2510d16f"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/192ee796d715fa93853d6a6db878fa34d1ff2fa5",
+        "bytes": 48105,
+        "sha256": "404b7296f7468ebe01a68701d145b02f270f5ed343c9b7055dcd0ac6d577565f"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/286d57dd5c04fb15ded099995296a05bce378aca",
+        "bytes": 10199,
+        "sha256": "7a3ce29f3e861b1d9b348860e35528f0351768b0b9781dd297dbdcd24c9bf5dd"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/7f802654475c5c6c613355e7bed4b2beb6eb65e7",
+        "bytes": 14682,
+        "sha256": "53fbf3069b58a2d93a5a44b8b89f8242e58c1ba5698d0591cafc1fdf569bf2e2"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/86be0b0a95bfb719afec71f640aced4098fba1e9",
+        "bytes": 40718,
+        "sha256": "821fb46ecf810e647dd955cea917e1e386ab780d15d16a9d0faebc7f9df8d2f7"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/b274b54fa116090525f60736d0bf785290b682dd",
+        "bytes": 14730,
+        "sha256": "1b8282967893ebfc62a50354771b120d85092aa27ad16cc1363a3c06c1e8c060"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/b2f5694babc6e838098401d51eabecee27346abb",
+        "bytes": 10298,
+        "sha256": "e2d925b699744ed7d5847843bf529b9f386794cc15cf333e28bd325dde888c19"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/b4c64bc6442daa1645e11c474280a3f2f9f2bb16",
+        "bytes": 15247,
+        "sha256": "61e24d4a5557f652fd2a722c974f3287848fa62c2b63bb3bf0a7caef4a247e25"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/c6393ee5d1ec1701f23d019b4c0fc470310adb0a",
+        "bytes": 3496,
+        "sha256": "f09eb6771e2b70baa44413f11da930934328d5b8a965eac6f9bec9a63ffdf717"
+      },
+      {
+        "path": "improvement/improvement_3/ui/node_modules/.vitest-cache/fed4954ba7331e64f9349293f15eec246a4e0a26",
+        "bytes": 45543,
+        "sha256": "26875e50b3d2b0ab6ee1eb342dead751b82a39dfbb324a9dba09b6dd4ea17096"
+      }
+    ],
+    "net_apparent_bytes_reduction": 759254336
+  },
+  "source_hashes": {
+    "improvement/improvement_3/__init__.py": "0fe565f3a6d9d4132594309709a9914ecd914ae1934a27cf9c0d34c8ddaa177a",
+    "improvement/improvement_3/adapters/controller.py": "0784a99efd0955a593d5579410435da663113d01992cee51c98d9e70713a195b",
+    "improvement/improvement_3/adapters/gemini.py": "82062c925bf3247b5cda1d6167bfb3fadf49d6edcca8734962de1b2ee2d1caa0",
+    "improvement/improvement_3/adapters/generation_contract.py": "954db2f3361a1039155a8df9fc7f31a4136503bd6e873db79ecebdef949463a2",
+    "improvement/improvement_3/adapters/generation_provider.py": "f1424c1fdca1d751c064c19e1b6c941ff79369cdc5d5884986ea621401248258",
+    "improvement/improvement_3/adapters/generator.py": "899f25ebc4f3a554872965f2819dfa8eebc07f18ea53e1825e9cfa732842e1e7",
+    "improvement/improvement_3/adapters/groq.py": "a0af201499a920de368a28fe69ecbdcb5abfce3260dbe40615a5bf21abb525e0",
+    "improvement/improvement_3/adapters/provider_factory.py": "1da4cbaf9c95d97fc5fb1dc17a7decb94ec7b969408a928a3d76334286db63ae",
+    "improvement/improvement_3/adapters/reranker.py": "9bca209e10f6be2c67968161139ccc74f93ae632ce5e5c3f27110072c51d7cc3",
+    "improvement/improvement_3/adapters/retrieval.py": "cd4b39dd2c17d7d37ecdace94b38e3f737ab111367a4b05db3273982321554ef",
+    "improvement/improvement_3/adapters/selector.py": "55a7dd642e56401b58a7b3c51bb2bebe7a9c10df167ec16374a6d6acec46ab31",
+    "improvement/improvement_3/adapters/__init__.py": "24cd04f1aa2d123673d1eef5175a5191f10a127474b9b2d5a147f6afeae7eecb",
+    "improvement/improvement_3/agent/actions.py": "459a570f5e5e6021b01362e090432f032faf8e41bd709d114db9e142f3c03f42",
+    "improvement/improvement_3/agent/auto.py": "76ac35f8a2846ad4465f9d149db99e39882c66526ee376fc9fb5d05cdee1480d",
+    "improvement/improvement_3/agent/budget.py": "da68916d1df40fa64e90ed8960c2a356e3c7f748125602fac660be57dc734649",
+    "improvement/improvement_3/agent/evidence.py": "3cf66694c595db8857badcfb0bf6e2bf0692dfac44cbde04b51700c25111627d",
+    "improvement/improvement_3/agent/fallback.py": "657ea2c9aa98a7ef0578f669390227a86d1b532daba4c4031b861215d8be4742",
+    "improvement/improvement_3/agent/orchestrator.py": "90df0df9462c2594376e9d8f9dda1d0ba2be2db9f9c76bc27605379b9a19085d",
+    "improvement/improvement_3/agent/policy.py": "38d7ad1ac3abe1edb14d8609477e1a750822de5d695c772b1fc93cb3309cef39",
+    "improvement/improvement_3/agent/state.py": "59945131292b721be4150581088c8ef932581e37b5117f8779f805d3cbce7c1c",
+    "improvement/improvement_3/agent/__init__.py": "68bd5a25d7da0701eaa12d31b1d9571cf556f2be0e88eb674b409a34a2e62763",
+    "improvement/improvement_3/api/app.py": "812bd3d8f5bf9b2ad208476af9fa59f137f002d1ba131de6f6a2f62078f70211",
+    "improvement/improvement_3/api/dependencies.py": "b92d08aab3f8cc0349d8f2900e8c78aebf230fa5731a50abed1460b452fd127b",
+    "improvement/improvement_3/api/experiments.py": "36fcd753db7cfdc583a994ae04944bde6450f7ead1d80a725dca415f53233f05",
+    "improvement/improvement_3/api/inspection_schema.py": "827c3c03fb4079e5c88119675299045336a65e443f911de6bb1ea3fc88f7f465",
+    "improvement/improvement_3/api/local_resources.py": "78de04fcab95df99b5ee91c8be58e542384265cda1c73fbf36183d889ed1535b",
+    "improvement/improvement_3/api/research_app.py": "b5972c778cbea28e9e68717e78001d9fd937a16b508db5c460bd6f94b103615a",
+    "improvement/improvement_3/api/research_inventory.py": "059877883a48ac3b3305475c6dce3f8b4b35985512a2e8902773032f1fe65d5d",
+    "improvement/improvement_3/api/research_resources.py": "dd42ff247d42c7a75c8d5ddc212e0d8caac6b9941f65fdf91d2e73a361c7dbbd",
+    "improvement/improvement_3/api/routes.py": "b93d3dd01f2d70ba1c885c352219b99a17cd4e5bb78448728934e14e7b63f8cb",
+    "improvement/improvement_3/api/schemas.py": "dbfdc36098f2acdf8c53955a4cc90037257b9dac26a71a3e944772dcd4867917",
+    "improvement/improvement_3/api/serve.py": "06c3d05f2ee59dd95f3921ed5a036661f8caf78101b740751471f92844049a36",
+    "improvement/improvement_3/api/service.py": "78c890c155c57ff25efb0a2e940d1bf164d87af174c2de6d28b366cf5b12b606",
+    "improvement/improvement_3/api/__init__.py": "1fa3fc0c5dea4672fa76ab7eeb75176ae18ea428cbe78b8673bc42598729d1d1",
+    "improvement/improvement_3/cloud/benchmark.py": "cb386318b5cd97e381f83a6694ce0297b26bb8c135ef7267310b18825b072be3",
+    "improvement/improvement_3/cloud/connect.py": "ab183bd7bc8b80ce37eb4ddbf41e6d6ff60be811336a34fabbc51c4608bd105d",
+    "improvement/improvement_3/cloud/final_benchmark.py": "6c6a7871a282cc9e1147446645193ae1801d89a9068080f2906c38837d86b3dc",
+    "improvement/improvement_3/cloud/gpu.py": "b105bba2fa7570fe07e348c3cc12d83b91b9cdb19e14061a43c14ffd8133a96f",
+    "improvement/improvement_3/cloud/launch.py": "3aa7d24283534426ac4bc9db713dcc6af3fa5a57965bd306c3db598eafc15d4b",
+    "improvement/improvement_3/cloud/live_validate.py": "0996eb3661b0079ed3ddc6bbcbbbfa9f22b74ed498283c943909bc5530735ca6",
+    "improvement/improvement_3/cloud/modal_app.py": "44ac500911448cf374e83babd4edf90de36ed843486418fc15538cc563a5cdad",
+    "improvement/improvement_3/cloud/preflight.py": "865e7018bcffccca64ac8dd4179962ae057594d54fbc721eb6c99ec0db66aeea",
+    "improvement/improvement_3/cloud/redeploy.py": "3dc4903544746642c86eb47679a17007e5cd26afe560a5a3087d198b29fd3e9d",
+    "improvement/improvement_3/cloud/runtime.py": "b2e614a0553373f9767440a824e85e8b6a15b308d0f71007f0ef5cda6778fb2a",
+    "improvement/improvement_3/cloud/smoke.py": "d6ed67872e34cb9656000b2c1ac984da865ec3444482cccca66077a53d7c5e13",
+    "improvement/improvement_3/cloud/studio.py": "cb52ee0e09376f30b4b60a9a40f000a6bd53e1f469f6fc0153e0643b9fb34095",
+    "improvement/improvement_3/cloud/transfer.py": "f9e5387e49794ae09d6e909c4dad097ec74d13a60f7b19b6ffe0d120a6da1a5e",
+    "improvement/improvement_3/cloud/validate_source.py": "5ed0c75690db16a272a4b77771f0a77077de133e1235931193d7d2e70788488f",
+    "improvement/improvement_3/cloud/__init__.py": "b0431ad9edb272eceb525ec21103643eca727bfaf2d8486cdf770d874f823f50",
+    "improvement/improvement_3/evaluation/aggregate.py": "eb31a79aa18a6e2b4bd51086ffc14d04656bb0b6eb8199698be3dd55e30942e8",
+    "improvement/improvement_3/evaluation/auto_analysis.py": "90fa7205992843c19edfc97ca63aa15383cadb606f47fe6fbf0849c2d42108b3",
+    "improvement/improvement_3/evaluation/auto_replay.py": "79d9f16c59263c5e43179146f128955f2ec7c54302872d9967361dfc03c1cfd0",
+    "improvement/improvement_3/evaluation/auto_threshold.py": "d3fafa7e144201387358c53e8dde11024b5f220eb6f7e32272451ded38d9ed1d",
+    "improvement/improvement_3/evaluation/closure_plan.py": "e5da54255740cb6c1e338e93b3def7864971151a68e0195d05fe33caadd00f63",
+    "improvement/improvement_3/evaluation/f6.py": "6d54e5c512d35077f5a8efd29ec6578bb75e1d13d6b884cbbd7c81049a4df485",
+    "improvement/improvement_3/evaluation/final_analysis.py": "8a89b7de59c6514d52b38483bcefa825bec0c351e8b6d7da2dbbbf36b9fdbd3e",
+    "improvement/improvement_3/evaluation/final_launch.py": "cb14d479d95c6f6000be027734e7ccdd97019fe4eda96ca4616ca09b21e832a4",
+    "improvement/improvement_3/evaluation/final_merge.py": "c7a2c2f1fd2fd54b37375a8de42f341c87cb7433387b40ee9dbdab8dfd5843f3",
+    "improvement/improvement_3/evaluation/final_protocol.py": "2a8055dfa90d414519dee025a4cfcb3c57ef8f7252a5e2be2484a8ee882edc43",
+    "improvement/improvement_3/evaluation/launch.py": "e79e8ad702f9ab16e343cc0d47cb0c4024ddeed992fc1b89ee2d1dfa08b6d103",
+    "improvement/improvement_3/evaluation/merge.py": "a10eb5830696bc1d74d337e9bcf404fe834db62bd130e23cd17720ea52ae6f2d",
+    "improvement/improvement_3/evaluation/protocol.py": "385bd27611e2a8df5ede2b314b4c3207e7be499f6dcbf6cd9d0b54f1636e3330",
+    "improvement/improvement_3/evaluation/reservations.py": "d1e2a5e56ade8223ad7e6383ee96ab08ea5cd12dc3252d571f817844246374bf",
+    "improvement/improvement_3/evaluation/runner.py": "a37fe53c97c6d8527fc7ea589263eec52f4acab4bccb5c3f2ec09973d3b518bb",
+    "improvement/improvement_3/evaluation/schema.py": "4f9c1c977add7c3d03ffe2cc856d73e094aaceb48e610d78e1240d6799c6a029",
+    "improvement/improvement_3/evaluation/worker.py": "2940e6727152c20f4bbcd0a9e099094004621b891c6b736ce278152e69fc1340",
+    "improvement/improvement_3/evaluation/__init__.py": "5164a85c47cf38cecdd28e66fc5c142284050a9f66cd9333f9f8c33700f57047",
+    "improvement/improvement_3/kaggle/cohort_campaign.py": "133101ae2d96364bd448007228e2951d372f0b4765ae15b715af038718af0393",
+    "improvement/improvement_3/kaggle/cohort_checkpoint.py": "d7707c54619a8c29db3f233088fa4ef010896db43a5c0bb6979056cf4c233109",
+    "improvement/improvement_3/kaggle/cohort_results.py": "4d9b51aa14b0790fb6c1a22465249b9914e9866b00a570536e8ae915b0948491",
+    "improvement/improvement_3/kaggle/full_cohort.py": "3637af63057a484fc6a8c9497c962b8c8e00096a68470e6e7df440c9d25d5b1f",
+    "improvement/improvement_3/kaggle/notebook.py": "99e00d91837c91b6a2d2687a344d7ff275a474f5b5342d190c688dbf936def42",
+    "improvement/improvement_3/kaggle/package.py": "a1e9d76dc277bdfa5380320b17f84c186d2b3af152629e7abe77e69195099d5f",
+    "improvement/improvement_3/kaggle/portable.py": "d0d535869fcd28a5a6e0d8bf61c33e7167a3809d7785f6e8e42808a4261363ba",
+    "improvement/improvement_3/kaggle/results.py": "9b52ab1b03f2083aeeb5091177c94b8541949e36cad3edb80a447a478390717c",
+    "improvement/improvement_3/kaggle/runtime.py": "06284b98122411dc210901d3bbb7e5a70df57611bc7841b1631049b6cb555dd3",
+    "improvement/improvement_3/monitoring/compute_cost.py": "594f69c3ac6eb7578283a515db117683113964c7f024c8819f2fc690a9cd52aa",
+    "improvement/improvement_3/monitoring/inspection.py": "3bc18d5508f9e182b3f8f53bae3345928ec977c866d1d3dd9973c1b962fe7e2d",
+    "improvement/improvement_3/monitoring/metrics.py": "ac5b9f803d0d139082a3c741e03b008aa5420cfdaf5b881747d8e4ca8b5c1fa4",
+    "improvement/improvement_3/monitoring/storage.py": "5d4364dcf933dc77ce03b7e63b3afd2d5a71ab5cea9c4c887853792365052617",
+    "improvement/improvement_3/monitoring/trace.py": "2e7ab8cdb5059012cf963025ecd6ac383d38ba12c90d65e8ac7677eebc4d4cc4",
+    "improvement/improvement_3/monitoring/__init__.py": "f9f936dda6cc592ed2a9fddaae642ce34b2e847341dc41fd949795f9e4f0ea47",
+    "improvement/improvement_3/resources/bm25_owner.py": "142ac4a6a2b7840037ad2e1234f7dce54ef92eb9d47971272c9cf67807462628",
+    "improvement/improvement_3/resources/scifact_portable.py": "f3e44c0e6689608d466edcf3d1a00c780a5ae96a40816234481cbc5f652646f1",
+    "improvement/improvement_3/resources/scifact_transfer.py": "a27d4e14c6fec675af62c734f6e0bc458bbafcc89fda9c64fe5effe052223fd7",
+    "improvement/improvement_3/resources/__init__.py": "ff6781468fef734286057397ad57374957dc6897b2b154d9991ee2d8860e2679",
+    "improvement/improvement_3/tests/fixtures.py": "24b7bab72da18ec77b27bbfc2f3481d1210988e81b419f66a19f144a06636a57",
+    "improvement/improvement_3/tests/gemini_36_smoke.py": "f07758d0e81f7f007b117297a3c1d2be64e3f5a1ed93b7a110da2be3e65f5046",
+    "improvement/improvement_3/tests/gemini_recovery_smoke.py": "ffc076f612b1d51efe4fd28b2bb1e7fd9f047a5e8c530d859dc6fb59930f2fd6",
+    "improvement/improvement_3/tests/gemini_smoke.py": "ee5c06415aa33cc70485dea994470d0ddfaa4d74080349c4a02fdb33fa971387",
+    "improvement/improvement_3/tests/groq_citation_recovery_smoke.py": "4bfa050e82eb118d15cc268b16c9eee5811e68f1efb0194e971e9009d8364020",
+    "improvement/improvement_3/tests/groq_smoke.py": "3bda992388fa95405b7af2fefbcac4bae33a486824a66aa5b78a23c9ddb3fdb7",
+    "improvement/improvement_3/tests/run_offline_tests.py": "749bf443f29b2efb9f947778f02331dbaaf671034c65b8a8e2158102a732551b",
+    "improvement/improvement_3/tests/smoke_api_local_models.py": "ea34650996a47544f99061045844228b1058782dfed2a83ed37a3074b82de3d9",
+    "improvement/improvement_3/tests/smoke_local_models.py": "555961fafb3d4e95b4a4825eb7eca14a471dd7c07fdedc6f8b31f683d1903711",
+    "improvement/improvement_3/tests/studio_local_models.py": "9f53a780276722e310e6a337541abe018a695264795483ebcc7bf971297825df",
+    "improvement/improvement_3/tests/test_ag5_4.py": "91381a5ba07f4e8f5ad3a5bd7b144ee8ed3a46bced677598431758d598186e39",
+    "improvement/improvement_3/tests/test_ag5_5_admission.py": "6ce4385ddf14f22d3d5965c94837c2e490ac9cbb491d43686c8b03bb9f82023a",
+    "improvement/improvement_3/tests/test_api.py": "22b8fe011c5eedb52166c7ff37fe3c26e389527e70b7e787004631e12a9455aa",
+    "improvement/improvement_3/tests/test_auto.py": "c2174815fb0da0b95c6c2a9256661efb3f700b0fd2e1f5950f5e02447dfe12d5",
+    "improvement/improvement_3/tests/test_engine.py": "7d414034b2a13ad63f130339d77fce5be851f9bb532c2e2233e28b26ac67c1cd",
+    "improvement/improvement_3/tests/test_f6.py": "1a8452d6a31fd6f0cddbb7272da29a73a9ce575130cf50b53220dea08596842c",
+    "improvement/improvement_3/tests/test_final_readiness.py": "98a731502e37a34c3d43c95f65278e6fe6fe5935b43d86deeda9c1be0ada7685",
+    "improvement/improvement_3/tests/test_fiqa_campaign.py": "6fbf2a5ae1d50f962da3f9ac4f36f72f51be79736051047c2e877f6f33aa0285",
+    "improvement/improvement_3/tests/test_gemini.py": "e3de81aec46d9d01eac74d950fbcc04b3fb5e0dc6dd9f331c51f2fb830a240c4",
+    "improvement/improvement_3/tests/test_gemini_36.py": "ed7ff69ebd8ad5eb683922234934a9675044e08338becc6910d63e8ff291952c",
+    "improvement/improvement_3/tests/test_gemini_recovery.py": "c21d0120672f803058059480b2a7aa6051ba14342140e676682b32b4eca430b2",
+    "improvement/improvement_3/tests/test_generation.py": "3a01e7ea4123da28609126a97b6af74b6b1b7988892a4c788c6bee91aa991a01",
+    "improvement/improvement_3/tests/test_generation_offline.py": "2109ebea5664109ed2165482c5d3a7168148af76aee429ce6d5aa0bdc1bf845c",
+    "improvement/improvement_3/tests/test_groq.py": "c1f2665605fee69b618c3b704a471bc0bc8b3361c8575bc281a517f2a46e21c2",
+    "improvement/improvement_3/tests/test_groq_citations.py": "e875aa8f1cf57f7889efed8fdf8d22f1c4a2dbe639c54b18d81f701ab774af8b",
+    "improvement/improvement_3/tests/test_incremental.py": "7015d0ebf7f2847d19e2ca9253f1e83b0695089fd370b941ce6c637850672704",
+    "improvement/improvement_3/tests/test_kaggle_benchmark.py": "186cd9844aac137d67728d6d5e3956907e99e642c7e6412f0880eff8bc6a62e6",
+    "improvement/improvement_3/tests/test_kaggle_bin_transport.py": "775256919e451180e2919f53d35ff64888a3ded63563b81edde6461bb1db877a",
+    "improvement/improvement_3/tests/test_kaggle_full_cohort.py": "30810b83c67deb2bf6f10523a7035413882500e300046d6deb986ce8a4e07fe8",
+    "improvement/improvement_3/tests/test_modal_cloud.py": "0d8b29dae859e442df0b341e71dcc78f1d38709a67782f69117a034fe41324f8",
+    "improvement/improvement_3/tests/test_research_resources.py": "3c078d5a0c9338849d4a208e2a3947ae3c9a69d2ceaf98137f46323e0d6a87f8",
+    "improvement/improvement_3/tests/test_scifact_custodian_metadata.py": "0341e01a47f9ff9f61b30ce9c3b6da60cfaca41ecf2fec385eb953a415c63b2d",
+    "improvement/improvement_3/tests/test_scifact_transfer.py": "2b61dde93d3922cfc1f0e7489c10928e2d5ddc5dce8ca83cfb83d24001f54aff",
+    "improvement/improvement_3/tests/test_studio.py": "5b0aa3729f506fcd54a58fc6cad41553780572d28bfc1f3458d9e9be66984e9f",
+    "improvement/improvement_3/tests/__init__.py": "a7c7e776db459d9316ab6d76a075413d8f65dd52015adbc4c3188fa1a5f1f327",
+    "improvement/improvement_3/tools/bridge_scifact_analysis.py": "4f5fcbb8dda75187a96526e9f8f78650afc9a373d8fa860201697014e5ecda8c",
+    "improvement/improvement_3/tools/close_ag55.py": "0d9298769890cde2227a059c3ba62be6d88b14690a45a108987fb8a1cdd2de78",
+    "improvement/improvement_3/tools/combine_cross_domain.py": "38d66e7b90c0495b75cca0d321c7654cc8aac574a2cbb1f75f5e5d295b7783cf",
+    "improvement/improvement_3/tools/evaluate_ag55bc.py": "c02d0ec14346b2a4e348db54b64fc3cee84cd71d1d157ef5dc66c4bb5fa7d544",
+    "improvement/improvement_3/tools/evaluate_scifact_ag55a.py": "cf000d3f7861a14a272e59378b38ff77227faeefdbd7cecd197f22de85d04602",
+    "improvement/improvement_3/tools/f6_maintenance.py": "cd306cfb4372b13b2cf5a2d67ddc86cb0e5e5df419f3f8da1de9f5d75d7b9e9a",
+    "improvement/improvement_3/tools/finish_scifact_ag55a.py": "a1b5019886c33e5cf6e14bb2afbe82795ed3922e83079723617bd0aca799ad92",
+    "improvement/improvement_3/tools/import_ag55bc_cpu.py": "c2f3ca1763eef7b35e0b5a669c093cec1f85229a13f783b1dfee9c1bc0380743",
+    "improvement/improvement_3/tools/prepare_ag55bc_cpu.py": "20b6495c7da50deeed23fe235a9cdc99453edc962394a31b4e2eaff36b38959f",
+    "improvement/improvement_3/tools/prepare_fiqa_cohort_metadata.py": "968561238f2c2a70a8a457bb74bedab6a3966789e2b6be81fb58af430f9f1a45",
+    "improvement/improvement_3/tools/prepare_fiqa_kaggle.py": "d2b1e6d00488ffac1fd29df33a261db8bdaf8aa41d2a6458024908a06bb97009",
+    "improvement/improvement_3/tools/prepare_kaggle_bin_transport.py": "2e7282566018137b52854671519a62010472e1191ce197052d003f0eb2fcc9cd",
+    "improvement/improvement_3/tools/prepare_kaggle_full_cohort.py": "856f061b499abe12d3ece071482a8d5a940ce174d2b35d589036c460227f2d24",
+    "improvement/improvement_3/tools/prepare_scifact_test_metadata.py": "bf092e8988896f6f5d99debe459992c2aa35e1f21a6e14799906fea755392778",
+    "improvement/improvement_3/tools/report_ag55bc.py": "6cb2f4d43acbd753c38dbed48b6b0b9add264929a9a1d1fd1d6e1d0a443b554a",
+    "improvement/improvement_3/tools/report_scifact_ag55a.py": "16358371c1580cc3091541bb7e856caa74127c500d1bea80198f82b6a1e006df",
+    "improvement/improvement_3/tools/run_ag55bc_cpu.py": "f1285165dac224ae2eb39b2a5ad294cc6e7930930d8062b042231ea95024e83b",
+    "improvement/improvement_3/tools/validate_fiqa_package.py": "6a296e4a390fbf85b292fb1e364f722412a0220d32725329ded92b8fdba4c13f",
+    "improvement/improvement_3/tools/validate_kaggle_package.py": "55cdd12123b7abfd70b679d257e2130a2faf18dbd19dfcd6d259322aeb6e33ea",
+    "improvement/improvement_3/tools/verify_kaggle_session_output.py": "85f3cbc144b0dcc8fb5223937e035b5060bd3485775ff304a880b53b9a48304d",
+    "improvement/improvement_3/README.md": "876f07fe3319e0b6b28525dc7b0fcb444de521b5b23b97677255ed02b3826800",
+    "improvement/improvement_3/ui/features/experiments/page.tsx": "94a67124bd089d52bc3e87b38c752538980e812b024e4e191b4341aec1b97464",
+    "improvement/improvement_3/ui/features/playground/page.tsx": "ff6b433872d3a1ad7cded917aeb3132ad7e67f23f598f243ab7247cdc9eb8da0",
+    "improvement/improvement_3/ui/lib/api/execution-request.ts": "23de08dd3ae28dcb044e662b4a3169dc2c859ec3673f448bd077eecd21e2e20a",
+    "improvement/improvement_3/ui/lib/api/schemas.ts": "8ad38fd6fe4d344ad8b85219c90ccd5bb78d80261e665e48947f9adb96ecc7af",
+    "improvement/improvement_3/ui/tests/contract.test.ts": "982b97952f6ca00466f7898e196d339fef2ef3411040ad38c9dd065b43b333b7",
+    "improvement/improvement_3/ui/tests/gemini.test.tsx": "5497e966d371442e11114fe4ea891b30e0b40e4c340b9ca72125730b8c215ffb",
+    "improvement/improvement_3/ui/tests/groq.test.tsx": "322826165b253dbb5c6522a4d4d201bda310ede155beee962a57d21d8812329e",
+    "improvement/improvement_3/ui/tests/groq_recovery_saved.test.tsx": "c66d850830097a06946cb24a98a904e0e5d38a4ed16a1bd3f42e8d128b3f9ce7",
+    "improvement/improvement_3/ui/package.json": "d7a19b6a98098149404d4bb2f7cd08f1edb96b71324f9f41afff5950c1657e34",
+    "improvement/improvement_3/ui/package-lock.json": "b6c82c56b13791bf3179ab9082ceef3f2cc55f3561e94e04c91dae3628a60d8a"
+  },
+  "frozen_source_hashes": {
+    "improvement/pooladapt_router/src/strategies.py": "6b8070253898d25aef8e396872724eebfe7fc8a05163c4cf61cb67f50003772d",
+    "improvement/pooladapt_router/src/cache_adapter.py": "6a628e1d98584a1108b470ef9149c165ed1af606462542f7f112e83cb4fe9ef3",
+    "improvement/pooladapt_router/fiqa/f5.py": "bf7a208bd59d323c27c6984cbccff4cc3b4570a826053e898997ef9bc73430f7",
+    "improvement/improvement_3/configs/ag5_4b_auto_policy.json": "d2b3767388429d2d3ca5ec69b3372780857d41b3a348da6522549896a5c1dbe9"
+  },
+  "reproduction_commands": {
+    "offline_replay": ".f4-env/Scripts/python.exe -B -m improvement.improvement_3.evaluation.f6 --temp <outside-repo-temp>; use isolated workspace with only frozen F6 config at output path; refuses overwrite",
+    "backend": ".f4-env/Scripts/python.exe -B -m improvement.improvement_3.tests.run_offline_tests improvement/improvement_3/tests -q -p no:cacheprovider --basetemp <temp> --junitxml <temp>/final-tests.xml",
+    "runtime_dependencies": "Reuse existing uv cached pure-Python and cp311 packages listed in source environment; PYTHONPATH only, no installation. Existing Modal SDK and AG3 runtime_deps preserved.",
+    "manifest_self_checksum": "Excluded by definition; all other final outputs have SHA256; input protocol and canonical sources separately bound."
+  },
+  "permanent_created_files": [
+    "improvement/improvement_3/evaluation/f6.py",
+    "improvement/improvement_3/tests/test_f6.py",
+    "improvement/improvement_3/tools/f6_maintenance.py",
+    "results/improvement_3/f6/config.json",
+    "results/improvement_3/f6/dashboard_aggregates.json",
+    "results/improvement_3/f6/figures/controlled_2x2.png",
+    "results/improvement_3/f6/figures/quality_cost.png",
+    "results/improvement_3/f6/figures/stopping.png",
+    "results/improvement_3/f6/manifest.json",
+    "results/improvement_3/f6/metrics.csv",
+    "results/improvement_3/f6/provenance_sources.zip",
+    "results/improvement_3/f6/query_results.npz",
+    "results/improvement_3/f6/report_vi.md",
+    "results/improvement_3/f6/statistical_results.csv"
+  ],
+  "footprint": {
+    "created_files": 14,
+    "research_output_files": 11,
+    "new_source_test_modules": 3,
+    "created_bytes": 2341299,
+    "minimal_artifact_exception": "One compact provenance ZIP preserves pre-consolidation untracked source, exact executed source, cleanup inventory and validation; no model/cache duplicates or per-query files."
+  },
+  "input_hashes": {
+    "data/fiqa/corpus.jsonl": {
+      "bytes": 47949497,
+      "sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517"
+    },
+    "data/fiqa/qrels/dev.tsv": {
+      "bytes": 18327,
+      "sha256": "03b27e547cd29dc721c3b93ce8ddd70df6b2d0ce954d8ef3659d386e8cd72c11"
+    },
+    "data/scifact/qrels/validation.tsv": {
+      "bytes": 2994,
+      "sha256": "24e37902c9fd900049a5014b85372e7de871e511950fc00ac93df7844384f230"
+    },
+    "improvement/improvement_2b/cs1_cross_encoder_cache_scores.csv": {
+      "bytes": 3472489,
+      "sha256": "17537af31c665e7b97f270c1eb2ed73416a5fa7933c38e9aa30d4e103bedbb37"
+    },
+    "improvement/pooladapt_router/docs/f5_validation_protocol.md": {
+      "bytes": 14923,
+      "sha256": "2e520f6668b3ba8cccb12aaafe9ca4bb83bf86fa2545d7fee7d22f3662b307a1"
+    },
+    "results/cross_domain/fiqa_cache_complete/cache/document_ids.json": {
+      "bytes": 565630,
+      "sha256": "5ca5698cd3de6c10fb019abed0ef89912cffcd8c4628ab98a7a3b39fbf23fb87"
+    },
+    "results/cross_domain/fiqa_cache_complete/cache/embeddings.npy": {
+      "bytes": 88532096,
+      "sha256": "a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07"
+    },
+    "results/phase2/01_candidate_logging/candidate_features.csv": {
+      "bytes": 6908908,
+      "sha256": "bab7bc8bafb5c60857cde13ee096ef76537694259f2f0eff14a93aa8e9404b0f"
+    },
+    "results/pooladapt_router/fiqa/f5/kaggle/input_upload/scope_manifest.json": {
+      "bytes": 6436,
+      "sha256": "565ceecdcb5c9a3a1714ba512bbb458596101128a3adf33b98d623585ef594bd"
+    },
+    "results/pooladapt_router/fiqa/f5/kaggle_output/checkpoint.sqlite3": {
+      "bytes": 16437248,
+      "sha256": "770abacdb9db5d4ea44d2b50a40b75612aeea47ef3f154cb242f3b3c9a1b5e24"
+    },
+    "results/pooladapt_router/fiqa/f5/kaggle_output/f5_dev_output.sha256.json": {
+      "bytes": 104,
+      "sha256": "0ef8d85d44e107a40244b55936470151ce4b928f60bedc12449430b4d8500044"
+    },
+    "results/pooladapt_router/fiqa/f5/kaggle_output/f5_dev_output.zip": {
+      "bytes": 3962499,
+      "sha256": "69373c371ca1a48d04b2dddfcb72168c305f18effdf4459bf570886bde728c4e"
+    },
+    "results/pooladapt_router/fiqa/f5/manifest.json": {
+      "bytes": 89244,
+      "sha256": "7be800f1fd767af4f727bc0a6dcada746cca884a3cd672eb00c8cec6cba0f146"
+    },
+    "results/pooladapt_router/fiqa/f5/per_query_outcomes.npz": {
+      "bytes": 291930,
+      "sha256": "6e09bd7d17fdb401567907bc1ca78ae795e770e9b74384fcf9f69695bdb4c25a"
+    },
+    "results/pooladapt_router/r1/strategy_summary.csv": {
+      "bytes": 1495,
+      "sha256": "ec5d312238950ed6ff54e5d802fda9d403bcd22c8f702d7a94bc5e44431e5196"
+    },
+    "results/improvement_3/ag5/resources/scifact_dense_gpu_v1/embeddings.npy": {
+      "bytes": 7961216,
+      "sha256": "7029349ba716ebf2ff31d353ee5cc0f49d2f02f1ec983e3e339520689af9915b"
+    },
+    "results/improvement_3/ag5/resources/scifact_dense_gpu_v1/document_ids.json": {
+      "bytes": 60309,
+      "sha256": "cfeec836fffdc13715a2b9b676c5e1417a708bed0e28831b4d97439a84ff0826"
+    },
+    "results/improvement_3/ag5/resources/scifact_dense_gpu_v1/metadata.json": {
+      "bytes": 1789,
+      "sha256": "376dda4ba4ee9b3c966320dcbfc5754a447b7f0b0474ca35bb187cebbccaea1b"
+    },
+    "results/improvement_3/ag5/resources/scifact_dense_gpu_v1/resource_manifest.json": {
+      "bytes": 2737,
+      "sha256": "72fe0329c2d2b62dec57146930152e235a8a877996fa1898aede1f3f17dd93cb"
+    },
+    "results/improvement_3/ag5/resources/scifact_dense_gpu_v1/import_receipt.json": {
+      "bytes": 610,
+      "sha256": "49e53bc6261653040fa4be668a2f8329f5fedfa063d9bbf3a449102c87cd0c3b"
+    },
+    "data/scifact/splits/validation_query_ids.txt": {
+      "bytes": 840,
+      "sha256": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126"
+    },
+    "results/phase2/01_candidate_logging/pool_features.csv": {
+      "bytes": 134125,
+      "sha256": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9"
+    },
+    "results/pooladapt_router/fiqa/f5/final/manifest.json": {
+      "bytes": 23801,
+      "sha256": "2ced54c74e3e03d1af0bd4ffc223bd85b0da6a478367509922bb45ca0502346c"
+    },
+    "results/pooladapt_router/fiqa/f5/final/per_query_results.npz": {
+      "bytes": 1166575,
+      "sha256": "5ab0a069f7eb16e027ecd849622bbc8e573ddb69fe4ef775acb1585100b6b325"
+    },
+    "improvement/improvement_3/configs/ag5_4b_auto_policy.json": {
+      "bytes": 1477,
+      "sha256": "d2b3767388429d2d3ca5ec69b3372780857d41b3a348da6522549896a5c1dbe9"
+    }
+  },
+  "feature_definitions": {
+    "selector": "Only doc_id, RRF rank/score, BM25/Dense ranks and compatible cached document384 vectors; no labels, qrels, CE or query encoding",
+    "normalization": "Exact F5 minmax epsilon1e-8; float64 document re-L2 floor1e-12, cosine NxN clipped[0,1]",
+    "stability": "Ordered scored Top10 identity, one unchanged transition, minimum depth20; no factual sufficiency implication",
+    "pool_aware_comparator": "Existing TRAIN threshold and exact source Top20 overlap; no F6 fit",
+    "cohort_ids": "Namespaced query_ids in query_results.npz, identical order to checksummed F5 archive",
+    "fold_identities": "N/A: no training or cross-validation in F6"
+  },
+  "model_parameters": {
+    "Anchor": {
+      "rrf_weight": 0.5,
+      "anchor_mean_similarity_weight": 0.5,
+      "forced_anchors": "Best available BM25/Dense, deduplicated, RRF/id ordered; canonical fallback unchanged"
+    },
+    "StabilityController": {
+      "initial_k": 10,
+      "expansion_k": 10,
+      "stable_transitions": 1,
+      "rounds": 10,
+      "actions": 24,
+      "caps": [
+        20,
+        50,
+        100
+      ]
+    },
+    "models": "No models trained/loaded/inferred; verified cache model revisions/preprocessing in F5 receipt and original metadata; no CPU/GPU bitwise equivalence claim"
+  },
+  "random_seeds": {
+    "bootstrap": 10000,
+    "randomizations": 10000,
+    "seed": 5401,
+    "alpha": 0.05,
+    "practical_delta": 0.005,
+    "noninferiority_margin": null
+  }
+}

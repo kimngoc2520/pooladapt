@@ -60,6 +60,8 @@ def create_registry() -> ResourceRegistry:
                 CrossEncoderAdapter(CrossEncoderReranker(model=ce, device='cpu'), namespace), evaluator=ScoredCoverage(),
                 models={'dense': model_ref(dense_id), 'cross_encoder': model_ref(ce_id),
                         'budget_controller': None, 'candidate_selector': None, 'generator': None})
+    from ..adapters.provider_factory import create_selected_generator
+    resource.generator = create_selected_generator()
     return ResourceRegistry({'local': resource})
 
 
@@ -68,9 +70,11 @@ def main() -> None:
     import uvicorn
     from ..api.app import create_app
     from ..api.dependencies import ServiceLimits
+    from ..adapters.provider_factory import generation_enabled
     storage = Path(os.environ.get('POOLADAPT_STUDIO_SMOKE_STORAGE', 'results/improvement_3/ag4/local_demo/traces.sqlite3'))
     uvicorn.run(create_app(create_registry, storage_path=storage,
-                          limits=ServiceLimits(duration_ms=120000, full_fallback_enabled=True)),
+                          limits=ServiceLimits(duration_ms=180000, full_fallback_enabled=True,
+                              external_generation_authorized=generation_enabled())),
                 host='127.0.0.1', port=8000, workers=1, access_log=False)
 
 

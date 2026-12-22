@@ -1,5 +1,5 @@
 export function allowedRoute(path:string,method:string):boolean {
-  if(method==='POST')return path==='query';
+  if(method==='POST')return path==='query'||/^cloud\/ready\/(scifact|fiqa)$/.test(path);
   return method==='GET' && (/^(health|strategies|metrics|requests|experiments)$/.test(path)
     || /^(trace|inspection)\/[a-f0-9]{32}$/.test(path)
     || /^experiments\/[A-Za-z0-9_-]{1,64}$/.test(path));

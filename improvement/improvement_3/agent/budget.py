@@ -13,7 +13,7 @@ from .state import EngineConfig
 class BudgetManager:
     """Own all counters; dispatch is charged before an uncancellable model call."""
 
-    def __init__(self, config: EngineConfig, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, config: EngineConfig, clock: Callable[[], float] = time.perf_counter) -> None:
         self.config, self.clock = config, clock
         self.started = clock()
         self.deadline = self.started + config.duration_ms / 1000

@@ -20,13 +20,24 @@ SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas/execution_trace.sch
 def trace_schema(version: str = 'ag1-trace-v1') -> dict[str, Any]:
     """Resolve the additive AG3 vocabulary without changing the AG1 artifact."""
     schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
-    if version == 'ag3-trace-v1':
+    if version in ('ag3-trace-v1','ag5.4b-trace-v1'):
         extra = json.loads(SCHEMA_PATH.with_name('ag3_trace_extension.json').read_text(encoding='utf-8'))
         schema['properties']['schema_version']['const'] = extra['schema_version']
         schema['$defs']['reason']['enum'].extend(extra['additional_reason_codes'])
+        for key in ('requested_strategy_id', 'effective_strategy_id'):
+            schema['properties'][key]['enum'].extend(['ANCHOR', 'PREFIX_AGENTIC', 'POOLADAPT_AGENTIC'])
         # FULL fallback records newly selected remainder size (e.g. 90), not
         # the already-scored prefix plus remainder as a fictitious new 100 pairs.
         schema['$defs']['event']['properties']['requested_k'] = {'type': ['integer', 'null'], 'minimum': 1, 'maximum': 100}
+        if version=='ag5.4b-trace-v1':
+            extension=json.loads(SCHEMA_PATH.with_name('ag5_4b_trace_extension.json').read_text())
+            schema['properties']['schema_version']['const']=version
+            schema['properties']['requested_strategy_id']['enum'].extend(['AUTO','AUTO_STABILITY'])
+            schema['properties']['effective_strategy_id']['enum'].extend(['AUTO','AUTO_STABILITY'])
+            schema['$defs']['reason']['enum'].extend(extension['reason_codes'])
+            schema['required'].append('auto_decisions')
+            schema['properties']['auto_decisions']=copy.deepcopy(extension['auto_decisions'])
+            schema['properties']['auto_decisions']['items']['properties']['mode']['enum'].extend(['PREFIX_AGENTIC', 'POOLADAPT_AGENTIC'])
     elif version != 'ag1-trace-v1':
         raise ValueError('Unknown trace version')
     return schema
@@ -127,6 +138,23 @@ def validate_trace(trace: dict[str, Any]) -> str:
                     raise ValueError('Unpseudonymized ID')
     if previous is not None and trace['state'] != previous:
         raise ValueError('Terminal state mismatch')
+    if trace.get('schema_version')=='ag5.4b-trace-v1':
+        pool_ids={ref for event in trace['events'] for ref in event['pool_document_ids']}
+        prior_top=None;prior_round=0;stable=0;identities=set()
+        for decision in trace['auto_decisions']:
+            round_=decision['completed_rounds'];top=decision['top10_ids']
+            if (decision['mode']!=trace['requested_strategy_id'] or not set(top)<=pool_ids
+                or round_ not in (prior_round,prior_round+1)
+                or decision['reranking_depth']!=round_*10
+                or decision['budget_before']['logical_spent']!=round_*10):
+                raise ValueError('AUTO decision/ledger mismatch')
+            if round_>prior_round:
+                stable=stable+1 if prior_top is not None and top==prior_top else 0
+                prior_top=top
+            if decision['observed_stable_transitions']!=stable:
+                raise ValueError('AUTO stability mismatch')
+            identities.add(decision['policy_sha256']);prior_round=round_
+        if len(identities)>1:raise ValueError('AUTO policy changed within request')
     final = trace['final_budget']
     if final['unique_pairs'] > final['logical_spent']:
         raise ValueError('Unique/logical mismatch')
@@ -265,6 +293,12 @@ class TraceSession:
                              'orchestration_ms': self.metric(max(0, total - sum(state.stage_latencies.values()) * 1000), 'ms', 'derived residual wall time'),
                              'ce_ms': self.metric(state.stage_latencies.get('reranker', 0) * 1000, 'ms', 'CE adapter wall time including cache/lock'),
                              'llm_input_tokens': unavailable('tokens'), 'llm_output_tokens': unavailable('tokens'), 'monetary_cost': unavailable('currency_units')}}
+        if self.strategy in ('AUTO','AUTO_STABILITY','PREFIX_AGENTIC','POOLADAPT_AGENTIC'):
+            trace['schema_version']='ag5.4b-trace-v1'
+            trace['auto_decisions']=[{**decision,'top10_ids':[self.ref(x) for x in decision['top10_ids']]}
+                                      for decision in state.auto_decisions]
+        if self.strategy in ('ANCHOR', 'PREFIX_AGENTIC', 'POOLADAPT_AGENTIC'):
+            trace['source_commit'] = '7deff1dcde824d64b8ced8a5c5c4ebca280246bd'
         validate_trace(trace)
         try:
             for event in self.events:

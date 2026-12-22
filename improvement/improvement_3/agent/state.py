@@ -117,6 +117,8 @@ class AgentState:
     stage_latencies: dict[str, float] = field(default_factory=dict)
     selection_rounds: int = 0
     selection_history: list[dict[str, Any]] = field(default_factory=list)
+    auto_decisions: list[dict[str, Any]] = field(default_factory=list)
+    selection_order: tuple[str, ...] = ()
 
 
 

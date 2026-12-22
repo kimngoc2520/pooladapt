@@ -1,0 +1,12 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "service_tier": "on_demand",
+  "currency": "USD",
+  "input_per_million": "0.17",
+  "output_per_million": "0.36",
+  "reviewed_date": "2026-12-13",
+  "review_valid_through": "2026-12-31",
+  "source_url": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+  "basis": "Full uncached prompt_tokens and native completion_tokens. No double-counting of reasoning; cache discounts not assumed. Local review expiry, not an announced price guarantee. Estimates are not invoices or provider billing caps."
+}

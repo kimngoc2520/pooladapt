@@ -1,0 +1,84 @@
+{
+  "phase": "F6",
+  "version": "f6-controlled-integration-v1",
+  "frozen_at_utc": "2026-12-21T19:41:41.543773+00:00",
+  "cohorts": {
+    "scifact": {
+      "split": "VALIDATION",
+      "n": 162
+    },
+    "fiqa": {
+      "split": "DEV",
+      "n": 500
+    }
+  },
+  "exposure": "Exploratory controlled integration; both cohorts previously used in F5; no independent confirmation",
+  "anchor": "Canonical improvement/pooladapt_router/src/strategies.py order; float64 re-L2, full clipped NxN cosine, weights .5/.5; source-leading anchors forced; no retuning",
+  "controller": "agent.auto.AutoStoppingPolicy stability_only=True, initial/expansion=10, one unchanged Top10 transition, exact frozen boundaries; never sufficient evidence",
+  "fixed_k": [
+    10,
+    20,
+    50
+  ],
+  "caps": [
+    20,
+    50,
+    100
+  ],
+  "selection_rounds": 10,
+  "policy_actions": 24,
+  "duration_ms": 120000,
+  "retrieval_iterations": 1,
+  "primary_family": {
+    "A": "Anchor-K minus Prefix-K for K=10,20,50 on both datasets (6)",
+    "B": "PoolAdapt Agentic minus Prefix Agentic at caps20,50,100 on both datasets (6)",
+    "size": 12,
+    "holm": "joint12"
+  },
+  "secondary_family": {
+    "adaptive_vs_fixed_cap": "Both selectors x3caps x2datasets (12); equal maximum, not equal realized work",
+    "interaction": "(adaptive Anchor-Prefix) minus (fixed Anchor-Prefix at cap) x3caps x2datasets (6)",
+    "size": 18,
+    "holm": "joint18"
+  },
+  "matched_work": "Query-specific retrospective depth consistency only; exact selected-ID ranking parity, not deployable policy or adaptive benefit",
+  "matched_mean_reference": "NOT_SUPPORTED: no frozen feasible ex-ante matched-mean policy in existing methodology; do not fit to this cohort",
+  "statistics": {
+    "bootstrap": 10000,
+    "randomizations": 10000,
+    "seed": 5401,
+    "alpha": 0.05,
+    "practical_delta": 0.005,
+    "noninferiority_margin": null
+  },
+  "acceptance": {
+    "correctness": "All662 cohorts xK parity; no duplicates/leaks/budget violations/incomplete traces; regressions pass or dependency blocker documented",
+    "adaptive_anchor_advantage": "Exploratory only: B mean >=.005, CI lower >0, joint12 Holm <.05; work must separately reported, equal cap is not equal work",
+    "quality_preservation": "NOT_ESTABLISHED without justified noninferiority margin; nonsignificance insufficient",
+    "production": "NOT_VALIDATED: no physical GPU/E2E/queue/provider execution in F6"
+  },
+  "failure_handling": "Fail run for source/hash/cohort/parity/trace violations; no replacement cohorts; retain failed evidence; resources unavailable never silently change selector",
+  "cost": "Logical/unique historical CE pairs selected; replay uses read-only cache hits; physical CE=0, GPUlatency/actualmoney NOT_MEASURED; cached CPU selector/policy timing separate",
+  "timing": "Single BLAS/OMP thread; one replay per method/query; cold+warm environment exploratory, not physical latency benchmark",
+  "references": [
+    "skip",
+    "full100",
+    "PACE-EF frozen F5 selections"
+  ],
+  "SAGE": "Unavailable: partial learned-budget prefix adaptation exists but no accepted compatible model/SLO+latency/queue protocol; no training authorized",
+  "source_hashes": {
+    "improvement/pooladapt_router/src/strategies.py": "6b8070253898d25aef8e396872724eebfe7fc8a05163c4cf61cb67f50003772d",
+    "improvement/pooladapt_router/src/cache_adapter.py": "6a628e1d98584a1108b470ef9149c165ed1af606462542f7f112e83cb4fe9ef3",
+    "improvement/pooladapt_router/fiqa/f5.py": "bf7a208bd59d323c27c6984cbccff4cc3b4570a826053e898997ef9bc73430f7",
+    "improvement/improvement_3/configs/ag5_4b_auto_policy.json": "d2b3767388429d2d3ca5ec69b3372780857d41b3a348da6522549896a5c1dbe9"
+  },
+  "f5_final_npz_sha256": "5ab0a069f7eb16e027ecd849622bbc8e573ddb69fe4ef775acb1585100b6b325",
+  "restrictions": {
+    "raw_TEST": false,
+    "training": false,
+    "new_model_inference": false,
+    "providers": false,
+    "cloud": false,
+    "deploy": false
+  }
+}

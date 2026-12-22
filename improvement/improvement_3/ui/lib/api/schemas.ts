@@ -1,7 +1,7 @@
 import { z } from 'zod';
 const finite = z.number().finite();
 const count = z.number().int().nonnegative();
-export const strategyId = z.enum(['S0','S1','S2','S3','S4']);
+export const strategyId = z.enum(['S0','S1','S2','S3','S4','AUTO','AUTO_STABILITY','ANCHOR','PREFIX_AGENTIC','POOLADAPT_AGENTIC']);
 const kind = z.enum(['measured','mock','illustrative']);
 const status = z.enum(['evidence_only','answered','abstained','failed','timed_out']);
 const nullable = finite.nullable();
@@ -13,28 +13,45 @@ export const budget = z.object({logical_limit:count,logical_spent:count,logical_
   remaining_duration_ms:finite}).passthrough();
 const timings = z.object({retrieval:nullable,selector:nullable,reranker:nullable,generation:nullable,end_to_end:nullable});
 const metric = z.object({value:nullable,status:z.string(),unit:z.string(),source:z.string()});
+const generationAccounting=z.object({input_tokens:count.nullable(),output_tokens:count.nullable(),
+  total_tokens:count.nullable(),thinking_tokens:count.nullable().optional(),answer_output_tokens:count.nullable().optional(),
+  monetary_cost:z.string().regex(/^\d+(\.\d+)?$/).nullable(),cost_status:z.string(),
+  model_version:z.string().nullable().optional(),pricing:z.object({currency:z.string()}).nullable(),
+  synthetic:z.boolean()}).optional();
 const models = z.record(z.string(),z.object({model_id:z.string(),revision:z.string().nullable(),
   weights_sha256:z.string().nullable(),identity_status:z.string(),feature_schema_id:z.string().nullable()}).nullable());
+export const autoDecision=z.object({policy_version:z.string(),policy_sha256:z.string(),mode:z.enum(['AUTO','AUTO_STABILITY','PREFIX_AGENTIC','POOLADAPT_AGENTIC']),
+  feature_schema:z.string().nullable(),source_top20_overlap:nullable,top20_jaccard:nullable,threshold:finite,
+  required_stable_transitions:count.nullable(),observed_stable_transitions:count,completed_rounds:count,reranking_depth:count,
+  top10_ids:z.array(z.string()),reason_codes:z.array(z.string()),action:z.string(),stop_reason:z.string().nullable(),
+  logical_action_cost:count,expected_new_attempts:count.nullable(),budget_before:budget});
 export const queryRequest = z.object({query:z.string().min(1).max(4096).refine(x=>x.trim().length>0),
   corpus_id:z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/),strategy_id:strategyId,
+  fixed_k:z.union([z.literal(10),z.literal(20),z.literal(50)]).optional(),
   limits:z.object({logical_ce_pairs:count.max(1000),ce_attempt_pairs:count.max(1000),retrieval_iterations:count.min(1).max(10),
     selection_rounds:count.min(1).max(20),duration_ms:count.min(1).max(120000)}).strict(),
-  generation_mode:z.enum(['evidence_only','answer']),allow_fallback:z.boolean()}).strict();
+  generation_mode:z.enum(['evidence_only','answer']),allow_fallback:z.boolean()}).strict().refine(x=>x.fixed_k===undefined||x.strategy_id==='S0'||x.strategy_id==='ANCHOR',{message:'fixed_k requires a fixed selector'});
 export const execution = z.object({request_id:z.string().regex(/^[a-f0-9]{32}$/),trace_id:z.string().nullable(),status,
   answer:z.string().nullable(),citations:z.array(z.string()),
   evidence:z.array(z.object({id:z.string(),title:z.string().optional(),text:z.string().optional(),reranker_score:finite.optional()}).passthrough()),
   candidates:z.array(z.object({id:z.string(),rank:count.min(1),rrf_score:finite,reranker_score:finite.optional()})),
   selection_rounds:z.array(z.object({round:count,action:z.string(),reason:z.string(),document_ids:z.array(z.string())})),
   requested_strategy_id:strategyId,effective_strategy_id:strategyId.nullable(),actions:z.array(z.object({action:z.string().nullable(),reason_codes:z.array(z.string())})),
+  auto_decisions:z.array(autoDecision).default([]),
+  compute_accounting:z.object({status:z.string(),estimated_usd:nullable,actual_billed_usd:z.null(),
+    rate_version:z.string().optional(),scope:z.string().optional(),hardware:z.string().optional(),duration_ms:finite.optional(),
+    components_usd:z.record(z.string(),finite).optional()}).optional(),
   usage:budget.extend({cache_hits:count,selection_rounds:count,input_tokens:count.nullable(),output_tokens:count.nullable(),monetary_cost:z.null()}),
   latency_ms:timings,evidence_assessment:z.object({status:z.string(),reason:z.string(),assessor_version:z.string().nullable(),document_ids:z.array(z.string())}),
   termination_reason:z.string(),fallback_used:z.boolean(),generation:z.object({status:z.string(),provider:z.string().nullable(),model_id:z.string().nullable(),
-    input_tokens:count.nullable(),output_tokens:count.nullable(),error_code:z.string().nullable()}),models,config_sha256:z.string(),record_kind:kind});
+    input_tokens:count.nullable(),output_tokens:count.nullable(),error_code:z.string().nullable(),accounting:generationAccounting}),models,config_sha256:z.string(),record_kind:kind});
 export const health = z.object({liveness:z.boolean(),readiness:z.boolean(),registered_corpora:z.array(z.string()),reason_codes:z.array(z.string()),
+  resource_readiness:z.record(z.string(),z.object({registered:z.boolean(),initialized:z.boolean(),operational:z.boolean(),state:z.string(),reason_codes:z.array(z.string())})).optional(),
   worker_status:z.string(),dependency_status:z.string(),resource_identity_status:z.string(),
   corpus_capabilities:z.record(z.string(),z.object({generation_ready:z.boolean(),retry_ready:z.boolean(),reason_codes:z.array(z.string())})).optional()});
 export const strategies = z.object({schema_version:z.literal('ag3-strategies-v1'),server_limits:z.object({fixed_k:count,logical_ce_pairs:count,
   ce_attempt_pairs:count,retrieval_iterations:count,selection_rounds:count,duration_ms:count,policy_actions:count,full_fallback_enabled:z.boolean(),external_generation_authorized:z.boolean()}),
+  research_baselines:z.array(z.object({id:z.string(),display_name:z.string().optional(),available:z.boolean(),experimental:z.boolean(),research_only:z.boolean(),historical:z.boolean(),unavailable:z.boolean(),unavailable_reason:z.string().nullable()})).default([]),
   entries:z.array(z.object({id:strategyId,active:z.boolean(),budget_mode:z.string(),selector_id:z.string(),experimental:z.boolean(),unavailable_reasons:z.array(z.string()),conditions:z.array(z.string())}))});
 const event = z.object({event_id:z.string(),sequence:count,elapsed_ms:finite,phase:z.enum(['admitted','dispatched','completed','failed','internal','terminal']),
   state_before:z.string(),state_after:z.string(),action:z.string().nullable(),reason_codes:z.array(z.string()),pool_id:z.string().nullable(),
@@ -44,10 +61,10 @@ const event = z.object({event_id:z.string(),sequence:count,elapsed_ms:finite,pha
   error:z.object({safe_code:z.string(),stage:z.string(),retryable:z.boolean()}).nullable()});
 const service = z.object({record_kind:kind,status,strategy:strategyId,retry:z.boolean(),fallback:z.boolean(),usage:counters,latency_ms:timings,
   budget_utilization:nullable,input_tokens:count.nullable(),output_tokens:count.nullable(),generation_status:z.string()});
-export const trace = z.object({schema_version:z.literal('ag3-service-v1'),engine_trace:z.object({schema_version:z.enum(['ag1-trace-v1','ag3-trace-v1']),
+export const trace = z.object({schema_version:z.literal('ag3-service-v1'),engine_trace:z.object({schema_version:z.enum(['ag1-trace-v1','ag3-trace-v1','ag5.4b-trace-v1']),
   request_id:z.string(),record_kind:kind,id_encoding:z.string(),source_commit:z.string(),config_sha256:z.string(),corpus_sha256:z.string(),
   requested_strategy_id:strategyId,effective_strategy_id:strategyId.nullable(),models,state:z.string(),outcome:z.string(),termination_reason:z.string().nullable(),
-  events:z.array(event),final_budget:budget,metrics:z.record(z.string(),metric),trace_complete:z.boolean()}),service:service.nullable()});
+  events:z.array(event),final_budget:budget,metrics:z.record(z.string(),metric),trace_complete:z.boolean(),auto_decisions:z.array(autoDecision).default([])}),service:service.nullable()});
 export const ranking = z.object({document_id:z.string(),final_rank:count.min(1),ce_score:nullable,
   score_status:z.enum(['available','unavailable','unselected']),cache_status:z.enum(['hit','miss','unknown','not_applicable'])});
 export const candidate = z.object({document_id:z.string(),original_rrf_rank:count.min(1),rrf_score:finite,bm25_rank:count.nullable(),dense_rank:count.nullable(),
@@ -71,13 +88,14 @@ export const metrics=baseMetrics.extend({admission_and_validation_rejections:z.r
   regime_definition:z.string(),execution_regime:z.string(),regimes:z.array(baseMetrics.extend({regime:z.string()})),
   time_buckets:z.array(z.object({start_utc:z.string(),n:count,status_counts:z.record(z.string(),count),retry_count:count}))}).optional()});
 export const requestSummary=z.object({request_id:z.string(),trace_id:z.string(),created_at:z.string().nullable(),requested_strategy_id:strategyId,
+  auto_policy_sha256:z.string().optional(),auto_policy_version:z.string().optional(),
   effective_strategy_id:strategyId.nullable(),status,logical_limit:count.nullable(),ce_attempt_limit:count.nullable(),logical_spent:count,
   ce_attempts_dispatched:count,cache_hits:count,latency_ms:nullable,termination_reason:z.string().nullable(),record_kind:kind});
 export const history=z.object({schema_version:z.literal('ag4-requests-v1'),items:z.array(requestSummary),next_cursor:z.string().nullable(),coverage:z.string()});
-export const benchmark=z.object({id:z.string(),dataset:z.string(),split:z.string(),sample_count:count.min(1),method:z.string(),budget:count,
+export const benchmark=z.object({id:z.string(),dataset:z.string(),split:z.string(),sample_count:count.min(1),method:z.string(),display_name:z.string().optional(),strategy_id:z.string().optional(),budget:count,
   comparison_cohort_id:z.string(),hardware:z.string(),execution_regime:z.string(),cost_unit:z.string(),cost_definition:z.string(),
   models,quality:z.record(z.string(),nullable),cost:z.record(z.string(),nullable),budget_utilization:nullable,
-  provenance:z.object({artifact_id:z.string(),sha256:z.string(),source_commit:z.string(),approval_status:z.literal('approved')}),
+  provenance:z.object({artifact_id:z.string(),sha256:z.string(),source_commit:z.string(),approval_status:z.enum(['approved','exploratory_authorized'])}),
   frontier:z.record(z.string(),z.boolean())});
 export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),availability_reasons:z.array(z.string())});
 export type Execution=z.infer<typeof execution>;

@@ -1,0 +1,29 @@
+{
+  "version": "auto-top20-jaccard-stability-v1",
+  "dataset": "scifact",
+  "source_split": "TRAIN",
+  "train_count": 647,
+  "feature_schema": "ct2.4-p2-a1-v1",
+  "source_feature": "top20_overlap",
+  "source_definition": "intersection_of_source_top20_sets / 20",
+  "transform": "r / (2-r) = intersection / union for two unique sets of size 20",
+  "method": "median_of_train_jaccard",
+  "threshold": 0.17647058823529413,
+  "high_rule": ">= threshold",
+  "high_stable_transitions": 1,
+  "low_stable_transitions": 2,
+  "stability_only_transitions": 1,
+  "initial_k": 10,
+  "expansion_k": 10,
+  "scientific_status": "EXPERIMENTAL_NOT_CALIBRATED",
+  "provenance": {
+    "results/phase2/01_candidate_logging/pool_features.csv": "5f97dd8d7f9b50b93da4d03d72a15079a59c156d0591b29bb3a7f35e2f8f64c9",
+    "data/scifact/splits/train_query_ids.txt": "e31eb8ad41edaf534be7a0d9d83085e1bcdd9ca0aaf002a3eec166a8e27e3ad5",
+    "data/scifact/splits/validation_query_ids.txt": "30a3ac2b85bea79525de755d7c036c1532efc889594df6a450ec5f7030557126",
+    "data/scifact/splits/split_metadata.json": "3288fa76cb1c10b708255dde678f197a37daa86665fd01bd9c57bd9c7a1fc285",
+    "src/evaluation/phase2_inputs.py": "8d90c2aeeae0015c94263a4d9478830fb6daa1106b741692e0275a3f8d692595",
+    "improvement/improvement_2/configs/query_level_schema.yaml": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908"
+  },
+  "validation_outcomes_used": false,
+  "test_accessed": false
+}

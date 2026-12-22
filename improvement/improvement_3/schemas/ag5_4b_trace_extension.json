@@ -1,0 +1,143 @@
+{
+  "reason_codes": [
+    "AUTO_STABILITY_ONLY",
+    "AUTO_FEATURE_UNAVAILABLE",
+    "AUTO_HIGH_OVERLAP",
+    "AUTO_LOW_OVERLAP",
+    "AUTO_STABLE_TRANSITION",
+    "AUTO_RANKING_CHANGED",
+    "AUTO_STABLE_RANKING",
+    "AUTO_INITIAL_RERANK",
+    "AUTO_EXPAND"
+  ],
+  "auto_decisions": {
+    "type": "array",
+    "maxItems": 22,
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "policy_sha256",
+        "mode",
+        "feature_schema",
+        "source_top20_overlap",
+        "top20_jaccard",
+        "threshold",
+        "required_stable_transitions",
+        "observed_stable_transitions",
+        "completed_rounds",
+        "reranking_depth",
+        "top10_ids",
+        "reason_codes",
+        "action",
+        "stop_reason",
+        "logical_action_cost",
+        "expected_new_attempts",
+        "budget_before"
+      ],
+      "properties": {
+        "policy_version": {
+          "type": "string"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mode": {
+          "enum": [
+            "AUTO",
+            "AUTO_STABILITY"
+          ]
+        },
+        "feature_schema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_top20_overlap": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "top20_jaccard": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "required_stable_transitions": {
+          "enum": [
+            null,
+            1,
+            2
+          ]
+        },
+        "observed_stable_transitions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "reranking_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "top10_ids": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        },
+        "action": {
+          "type": "string"
+        },
+        "stop_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logical_action_cost": {
+          "enum": [
+            0,
+            10
+          ]
+        },
+        "expected_new_attempts": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "budget_before": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    }
+  }
+}

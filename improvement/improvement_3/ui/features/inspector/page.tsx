@@ -1,5 +1,6 @@
 'use client';
 import { useMemo,useState } from 'react';
+import {RecordedAutoDecisions} from '@/components/auto-decisions';
 import dynamic from 'next/dynamic';
 import { useReactTable,getCoreRowModel,getSortedRowModel,getFilteredRowModel,flexRender,type ColumnDef,type SortingState,type VisibilityState } from '@tanstack/react-table';
 import { useRead } from '@/lib/api/client';
@@ -15,7 +16,7 @@ const columns:ColumnDef<Row>[]=[
   ...['original_rrf_rank','final_rank','bm25_rank','dense_rank','rrf_score','bm25_score','dense_score','ce_score','selected_round'].map(key=>({accessorKey:key,header:key.replaceAll('_',' '),cell:(p:{getValue:()=>unknown})=>value(p.getValue() as number|null,5)})),
   {accessorKey:'cache_status',header:'Cache state'}];
 export default function Inspector(){return <><PageHeading eyebrow="CANDIDATE-LEVEL RESEARCH" title="Candidate Inspector" description="Explore the actual pool, incremental selection rounds and rank movement. Every score stays in its own domain."/><RequestScope>{id=><InspectionData id={id}/>}</RequestScope></>;}
-function InspectionData({id}:{id:string}){const data=useRead(`inspection/${id}`,inspection);return data.isPending?<Loading/>:data.isError?<Failure error={data.error} retry={()=>data.refetch()}/>:!data.data.pools.length?<Empty title="Candidate snapshots unavailable">{data.data.availability_reasons.join(', ')}. Older or expired traces are not reconstructed.</Empty>:<Explorer key={id} data={data.data}/>;}
+function InspectionData({id}:{id:string}){const data=useRead(`inspection/${id}`,inspection);return data.isPending?<Loading/>:data.isError?<Failure error={data.error} retry={()=>data.refetch()}/>:!data.data.pools.length?<Empty title="Candidate snapshots unavailable">{data.data.availability_reasons.join(', ')}. Older or expired traces are not reconstructed.</Empty>:<><RecordedAutoDecisions requestId={id}/><Explorer key={id} data={data.data}/></>;}
 function Explorer({data}:{data:Inspection}){
   const [poolIndex,setPoolIndex]=useState(0);const [roundIndex,setRoundIndex]=useState(-1);const [selectedId,setSelectedId]=useState('');
   const [search,setSearch]=useState('');const [sorting,setSorting]=useState<SortingState>([]);const [visibility,setVisibility]=useState<VisibilityState>({bm25_score:false,dense_score:false});

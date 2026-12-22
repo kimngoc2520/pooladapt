@@ -38,6 +38,7 @@ class SQLiteTraceStore(MemoryTraceStore):
             db.execute('INSERT OR IGNORE INTO ag3_owner VALUES (?)', ('pooladapt-ag3-v1',))
             db.execute('CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, trace TEXT NOT NULL, summary TEXT)')
             db.execute('CREATE TABLE IF NOT EXISTS ag4_metadata(id TEXT PRIMARY KEY, created_at TEXT NOT NULL, metadata TEXT NOT NULL, inspection TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS ag5_generation(id TEXT PRIMARY KEY, accounting TEXT NOT NULL)')
 
     def save(self, trace: dict[str, Any]) -> None:
         validate_trace(trace)
@@ -54,11 +55,56 @@ class SQLiteTraceStore(MemoryTraceStore):
             raise KeyError(request_id)
         with self.lock, closing(sqlite3.connect(self.path)) as db:
             row = db.execute('SELECT trace, summary FROM requests WHERE id=?', (request_id,)).fetchone()
+            generation = db.execute('SELECT accounting FROM ag5_generation WHERE id=?', (request_id,)).fetchone()
         if row is None:
             raise KeyError(request_id)
         trace = json.loads(row[0]); validate_trace(trace)
         return {'schema_version': 'ag3-service-v1', 'engine_trace': trace,
-                'service': json.loads(row[1]) if row[1] else None}
+                'service': json.loads(row[1]) if row[1] else None,
+                'generation_accounting': json.loads(generation[0]) if generation else None}
+
+    def save_generation(self, request_id: str, accounting: dict[str, Any]) -> None:
+        """Persist only a closed numerical sidecar; keep AG3 trace schema unchanged."""
+        from ..adapters.generation_contract import GenerationAccounting
+        safe = GenerationAccounting.model_validate(accounting).model_dump()
+        if not re.fullmatch('[a-f0-9]{32}', request_id):
+            raise ValueError('Invalid identity')
+        with self.lock, closing(sqlite3.connect(self.path)) as db, db:
+            if not db.execute('SELECT 1 FROM requests WHERE id=?', (request_id,)).fetchone():
+                raise KeyError(request_id)
+            db.execute('INSERT INTO ag5_generation VALUES (?, ?)', (request_id, json.dumps(safe, allow_nan=False)))
+            db.execute('DELETE FROM ag5_generation WHERE rowid NOT IN (SELECT rowid FROM ag5_generation ORDER BY rowid DESC LIMIT 10000)')
+
+    def generation_metrics(self, strategy: str | None, record_kind: str) -> dict[str, Any]:
+        """Aggregate known usage with missing counts over the same AG3 population."""
+        from decimal import Decimal
+        with self.lock, closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute('SELECT r.summary, g.accounting FROM requests r LEFT JOIN ag5_generation g ON g.id=r.id WHERE r.summary IS NOT NULL ORDER BY r.rowid DESC LIMIT 10000').fetchall()
+        population = [(json.loads(s), json.loads(g) if g else None) for s, g in rows]
+        selected = [g for s, g in population if s['record_kind'] == record_kind
+                    and (strategy is None or s['strategy'] == strategy)]
+        valid = [g for g in selected if g is not None]
+        usable = [g for g in valid if g['usage_status'] != 'invalid']
+        token_totals = {key: {'known_sum': sum(g[key] for g in usable if g[key] is not None),
+                              'n': sum(g[key] is not None for g in usable),
+                              'missing': len(selected)-sum(g[key] is not None for g in usable)}
+                        for key in ('input_tokens', 'output_tokens', 'total_tokens')}
+        costs: dict[str, Any] = {}
+        for g in valid:
+            if g['monetary_cost'] is not None and g['pricing'] is not None:
+                key = json.dumps(g['pricing'], sort_keys=True)
+                group = costs.setdefault(key, {'pricing': g['pricing'], 'known_sum': Decimal(0), 'n': 0})
+                group['known_sum'] += Decimal(g['monetary_cost']); group['n'] += 1
+        for group in costs.values():
+            group['known_sum'] = format(group['known_sum'], 'f')
+        return {'schema_version': 'ag5-generation-v1', 'population_n': len(selected), 'metadata_n': len(valid),
+                'missing_metadata': len(selected)-len(valid), 'tokens': token_totals,
+                'invocations': {key: sum(g[key] for g in valid) for key in ('invocation_attempts',
+                    'successful_provider_responses', 'valid_answers', 'failed_invocations', 'uncertain_invocations')},
+                'cost_groups': list(costs.values()),
+                'unknown_cost_invocations': sum(g['invocation_attempts'] for g in valid if g['cost_status'] == 'unavailable'),
+                'invalid_usage_records': sum(g['usage_status'] == 'invalid' for g in valid),
+                'scope': 'Latest 10000 persisted service observations; known sums are not complete totals when missing; no invoice claim'}
 
     def finish(self, request_id: str, summary: dict[str, Any]) -> None:
         """Accept only schema-checked aggregates, never raw provider data."""
@@ -87,11 +133,14 @@ class SQLiteTraceStore(MemoryTraceStore):
                     'status', 'logical_limit', 'ce_attempt_limit', 'logical_spent', 'ce_attempts_dispatched',
                     'cache_hits', 'latency_ms', 'termination_reason', 'record_kind', 'action_counts',
                     'budget_violation', 'cache_regime', 'execution_regime'}
-        if set(metadata) != required or metadata['request_id'] != request_id:
+        optional={'auto_policy_sha256','auto_policy_version'}
+        if not required<=set(metadata)<=required|optional or metadata['request_id'] != request_id:
             raise ValueError('Invalid service metadata')
+        if optional & set(metadata):
+            if not optional<=set(metadata) or not re.fullmatch('[a-f0-9]{64}',metadata['auto_policy_sha256']) or not re.fullmatch('[A-Za-z0-9_.-]{1,100}',metadata['auto_policy_version']):
+                raise ValueError('Invalid AUTO policy identity')
         # Metadata is assembled from already validated trace/service values only;
         # refuse arbitrary text at this durable boundary even from future callers.
-        import re
         if not re.fullmatch('[a-f0-9]{32}', request_id):
             raise ValueError('Invalid identity')
         for key in ('status', 'termination_reason', 'record_kind', 'cache_regime', 'execution_regime'):

@@ -18,7 +18,8 @@ from ..monitoring.storage import SQLiteTraceStore
 
 def create_app(resource_factory: Callable[[], ResourceRegistry] | None = None, *,
                storage_path: Path = Path('results/improvement_3/ag3/service/traces.sqlite3'),
-               limits: ServiceLimits | None = None, shared_roots: tuple[Path, ...] = ()) -> FastAPI:
+               limits: ServiceLimits | None = None, shared_roots: tuple[Path, ...] = (),
+               allowed_hosts: tuple[str, ...] = ('localhost', '127.0.0.1', '[::1]', 'testserver')) -> FastAPI:
     """Load injected resources once at lifespan entry; reject absent resources.
 
     Default factory is empty rather than an implicit synthetic or benchmark corpus.
@@ -28,14 +29,14 @@ def create_app(resource_factory: Callable[[], ResourceRegistry] | None = None, *
     async def lifespan(app: FastAPI):
         registry = resource_factory() if resource_factory else ResourceRegistry()
         try:
-            store = SQLiteTraceStore(storage_path, shared_roots=shared_roots)
+            store = SQLiteTraceStore(storage_path, shared_roots=(*shared_roots,*registry.shared_roots))
             app.state.service = QueryService(registry, store, limits)
             yield
         finally:
             registry.close()
 
     app = FastAPI(title='PoolAdapt AG3 local backend', version='ag3-working-tree', lifespan=lifespan)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', '[::1]', 'testserver'])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
     @app.middleware('http')
     async def local_boundary(request: Request, call_next):

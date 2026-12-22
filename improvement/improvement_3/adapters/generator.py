@@ -20,6 +20,7 @@ class GenerationResult:
     status: str = 'answered'
     error_code: str | None = None
     dispatched: bool = False
+    accounting: dict[str, Any] | None = None
 
 
 class AnswerGenerator(Protocol):

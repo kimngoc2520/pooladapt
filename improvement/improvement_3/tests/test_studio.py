@@ -82,7 +82,8 @@ def test_history_filters_metrics_and_pagination(tmp_path):
         assert sum(b['n'] for b in metrics['extensions']['time_buckets']) == 3
         assert metrics['extensions']['execution_regime'] == 'unknown'
         assert client.get('/metrics').json()['population']['n'] == 0
-        assert client.get('/experiments').json()['items'] == []
+        from ..api.experiments import f6_catalog
+        assert client.get('/experiments').json()['items'] == f6_catalog()
         assert client.get('/experiments/arbitrary').status_code == 404
 
 

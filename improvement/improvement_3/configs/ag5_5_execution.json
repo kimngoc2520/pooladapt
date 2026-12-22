@@ -1,0 +1,108 @@
+{
+  "version": "ag5.5-closure-proposal-v1",
+  "approval_status": "OWNER_APPROVAL_REQUIRED",
+  "strategies": [
+    "S0",
+    "S1",
+    "S3",
+    "AUTO_STABILITY",
+    "AUTO"
+  ],
+  "disabled_strategies": [
+    "S2",
+    "S4"
+  ],
+  "candidate_pool": 100,
+  "retrieval_top_k": 100,
+  "rrf_k": 60,
+  "fixed_k": 10,
+  "equal_caps": [
+    20,
+    50,
+    100
+  ],
+  "matched_replay": false,
+  "retrieval_iterations": 1,
+  "selection_rounds": 10,
+  "policy_actions": 24,
+  "duration_ms": 120000,
+  "context_top_k": 10,
+  "retry_enabled": false,
+  "skip_enabled": false,
+  "full_fallback_enabled": false,
+  "minimum_coverage": null,
+  "minimum_documents": 1,
+  "cache_conditions": [
+    "cold",
+    "warm"
+  ],
+  "warm_seed_repetitions": 1,
+  "measured_repetitions": 1,
+  "bootstrap_draws": 10000,
+  "seed": 5401,
+  "max_queries_per_batch": 10,
+  "max_batch_seconds": 1200,
+  "max_batch_estimated_usd": 0.25,
+  "external_generation": false,
+  "hardware": {
+    "gpu": "T4",
+    "cpu_cores": 2,
+    "ram_gib": 8,
+    "ce_batch_size": 8,
+    "dtype": "float32",
+    "tf32": false
+  },
+  "prices_usd_per_second": {
+    "gpu": 0.00015,
+    "cpu_core": 1.31e-05,
+    "ram_gib": 2.22e-06
+  },
+  "price_source": "https://modal.com/pricing",
+  "price_verified": "2026-12-14",
+  "primary_family": [
+    "scifact:S3-S0:20:ndcg10",
+    "scifact:S3-S0:50:ndcg10",
+    "scifact:S3-S0:100:ndcg10",
+    "fiqa:S3-S0:20:ndcg10",
+    "fiqa:S3-S0:50:ndcg10",
+    "fiqa:S3-S0:100:ndcg10"
+  ],
+  "multiplicity": "Holm, two-sided paired sign randomization p-values; paired bootstrap pointwise 95% CIs",
+  "test_release": "LOCKED",
+  "fixed_prefix_grid": [
+    10,
+    20,
+    30,
+    50,
+    100
+  ],
+  "auto_policy": "ag5_4b_auto_policy.json",
+  "auto_policy_sha256": "d2b3767388429d2d3ca5ec69b3372780857d41b3a348da6522549896a5c1dbe9",
+  "primary_caps": [
+    50,
+    100
+  ],
+  "diagnostic_cap": 20,
+  "alpha": 0.05,
+  "scientific_quality_cost_acceptance": "NOT_ACCEPTED_DEVELOPMENT_CLOSED",
+  "predecessor_sha256": "d97d71b14ba8e4228641c961607da8074dcdf4374be6c7abc27bdeb54d58b204",
+  "measured_arms_per_query_per_cache": 15,
+  "measured_trials_per_query": 30,
+  "warm_seeds_per_query": 15,
+  "maximum_expected_attempted_ce_pairs_per_query": 1640,
+  "live_runner_status": "VERSION_BOUND_FINAL_RUNNER_PREPARED_OFFLINE",
+  "matched_replay_scope": "conditional saved-score prefix; no extra inference or latency claim",
+  "artifact_reuse": "verified quality/scores only; no cross-arm cold-cache warming or timing substitution",
+  "auto_analysis_role": "EXPLORATORY_ONLY_NO_PROMOTION_CRITERION",
+  "frozen_artifacts": {
+    "ag5_4_protocol.json": "d97d71b14ba8e4228641c961607da8074dcdf4374be6c7abc27bdeb54d58b204",
+    "ag5_4b_auto_policy.json": "d2b3767388429d2d3ca5ec69b3372780857d41b3a348da6522549896a5c1dbe9",
+    "ag5_4b_evaluation.json": "4b51e80241f1241b20bd1cda3d50ecbf9fcd18bc90b90f4d1171805d2255add8"
+  },
+  "dataset_order": [
+    "scifact",
+    "fiqa"
+  ],
+  "policy_development": "CLOSED_NO_FURTHER_TUNING",
+  "cohort_counts": "OWNER_ATTESTATION_REQUIRED_NO_TEST_DISCOVERY"
+}

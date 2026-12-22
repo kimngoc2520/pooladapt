@@ -1,0 +1,5 @@
+{
+  "provider": "groq",
+  "external_generation_enabled": false,
+  "automatic_provider_switching": false
+}

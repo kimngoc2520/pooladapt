@@ -97,7 +97,18 @@ try {
         # A persistent PowerShell parent keeps npm.cmd and its Node children in one owned tree.
         $command = "& '" + $npm.Replace("'", "''") + "' run dev; exit `$LASTEXITCODE"
         $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-        $frontend = Start-Process -FilePath $shell -ArgumentList '-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded -WorkingDirectory $ui -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'frontend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'frontend.stderr.log')
+        # Only the backend inherits dedicated provider credentials. Never forward
+        # it even to the frontend's Node server; restore the caller environment.
+        $geminiKey = [Environment]::GetEnvironmentVariable('POOLADAPT_GEMINI_API_KEY', 'Process')
+        $groqKey = [Environment]::GetEnvironmentVariable('POOLADAPT_GROQ_API_KEY', 'Process')
+        try {
+            [Environment]::SetEnvironmentVariable('POOLADAPT_GEMINI_API_KEY', $null, 'Process')
+            [Environment]::SetEnvironmentVariable('POOLADAPT_GROQ_API_KEY', $null, 'Process')
+            $frontend = Start-Process -FilePath $shell -ArgumentList '-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded -WorkingDirectory $ui -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'frontend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'frontend.stderr.log')
+        } finally {
+            [Environment]::SetEnvironmentVariable('POOLADAPT_GEMINI_API_KEY', $geminiKey, 'Process')
+            [Environment]::SetEnvironmentVariable('POOLADAPT_GROQ_API_KEY', $groqKey, 'Process')
+        }
         $state.processes = @($state.processes) + (Get-StudioIdentity $frontend.Id)
         Save-StudioState $state
         Write-Host 'Waiting for the Next.js proxy to reach the ready backend...'

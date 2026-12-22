@@ -33,6 +33,56 @@ class FixedPrefixSelector:
         return ids
 
 
+class FrozenAnchorSelector:
+    """Request-local adapter to the immutable F5 implementation; no encoding.
+
+    The provider returns already verified corpus vectors in requested ID order.
+    Prepare once on the complete RRF pool; never recompute anchors on a remainder.
+    """
+    version = 'f5-anchor-equal-weight-forced-v1'
+
+    def __init__(self, vector_provider: Any) -> None:
+        self.vector_provider = vector_provider
+        self.ordered: tuple[str, ...] = ()
+        self.request_id: str | None = None
+
+    @classmethod
+    def from_dense(cls, dense: Any) -> FrozenAnchorSelector:
+        """Reference a preloaded dense cache, with no model initialization."""
+        vectors = getattr(dense, '_document_embeddings', None)
+        ids = getattr(dense, 'document_ids', None)
+        if vectors is None or ids is None or len(ids) != len(set(ids)):
+            raise EngineError('SELECTOR_UNAVAILABLE')
+        index = {doc: i for i, doc in enumerate(ids)}
+        return cls(lambda requested: vectors[[index[doc] for doc in requested]])
+
+    def prepare(self, context: QueryContext, pool: list[dict[str, Any]]) -> None:
+        """Use exact F5 float64 re-normalization and full cosine matrix."""
+        import numpy as np
+        from improvement.pooladapt_router.src.cache_adapter import Candidate
+        from improvement.pooladapt_router.src.strategies import order
+        if not pool:
+            raise EngineError('INVALID_SELECTION')
+        candidates = [Candidate(row['id'], row['rank'], row['rrf_score'],
+                                row.get('bm25_rank'), row.get('dense_rank')) for row in pool]
+        vectors = np.asarray(self.vector_provider([row.doc_id for row in candidates]), dtype=np.float64)
+        if (vectors.shape != (len(pool), 384) or not np.isfinite(vectors).all()
+                or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=2e-4)):
+            raise EngineError('INVALID_SELECTION')
+        vectors = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+        self.ordered = tuple(order(candidates, 'anchor', np.clip(vectors @ vectors.T, 0, 1)))
+        self.request_id = context.request_id
+
+    def select(self, context: QueryContext, pool: list[dict[str, Any]], features: FeatureBundle, k: int) -> list[str]:
+        """Take the next K eligible IDs from the once-prepared nested order."""
+        if self.request_id != context.request_id:
+            raise EngineError('INVALID_SELECTION')
+        eligible = {row['id'] for row in pool}
+        ids = [doc for doc in self.ordered if doc in eligible][:k]
+        validate_selection(ids, pool, k)
+        return ids
+
+
 class LearnedCandidateSelector:
     """Future verified-artifact adapter; construction does not train or load mocks."""
     def __init__(self, artifact: object) -> None:

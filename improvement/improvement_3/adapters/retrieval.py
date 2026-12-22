@@ -80,3 +80,14 @@ class HybridRetriever:
         result = RetrievalResult(pool, bundle)
         validate_result(result, context.request_id)
         return result
+
+
+class CachedPoolRetriever:
+    """Return verified saved pool/features without query text or retrieval."""
+    def __init__(self,pool: list[dict],overlap: float):self.pool,self.overlap=pool,overlap
+    def retrieve(self,context: Any) -> RetrievalResult:
+        fields=('bm25_rank','bm25_score','dense_rank','dense_score','rrf_score','local_rrf_margin','rank_displacement')
+        candidates=[{'query_id':context.request_id,'doc_id':row['id'],'rrf_rank':row['rank'],
+                     **{k:row[k] for k in fields}} for row in self.pool]
+        return RetrievalResult(self.pool,FeatureBundle(query_pool={'top20_overlap':self.overlap},
+            query_pool_schema='ct2.4-p2-a1-v1',candidates=candidates))

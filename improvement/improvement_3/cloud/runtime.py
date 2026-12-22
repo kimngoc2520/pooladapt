@@ -1,0 +1,329 @@
+"""One cloud owner, one active corpus, immutable inputs and committed runtime data."""
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+import gc
+import json
+import os
+from pathlib import Path
+import time
+import uuid
+from typing import Any, Callable
+
+from ..api.dependencies import ResourceRegistry, ServiceLimits
+from ..api.research_resources import ResearchSpec, scifact_factory, fiqa_factory
+from .gpu import SharedModels
+
+DEMO_QUERIES = {'scifact': 'How do immune cells respond to a viral infection?',
+                'fiqa': 'How do bond prices respond when interest rates rise?'}
+
+
+def cloud_specs(root: Path) -> dict[str, ResearchSpec]:
+    """Use only the checksum-verified portable owner declaration."""
+    from .transfer import verify
+    from ..api.research_resources import file_hash
+    expected = os.environ.get('POOLADAPT_RESOURCE_MANIFEST_SHA256')
+    if not expected or file_hash(root/'transfer_manifest.json') != expected:
+        raise ValueError('TRANSFER_MANIFEST_IDENTITY_MISMATCH')
+    verify(root)
+    config = json.loads((root/'registration.json').read_text())
+    if config['workspace'] != str(root):
+        raise ValueError('CLOUD_WORKSPACE_MISMATCH')
+    result = {}
+    for row in config['corpora']:
+        row = dict(row)
+        for key in ('workspace', 'corpus_path', 'dense_cache'):
+            row[key] = Path(row[key])
+        row['model_roots'] = tuple(Path(p) for p in row['model_roots'])
+        spec = ResearchSpec(**row)
+        result[spec.dataset] = spec
+    if set(result) != {'scifact', 'fiqa'}:
+        raise ValueError('CLOUD_CORPORA_MISMATCH')
+    return result
+
+
+class CloudOwner:
+    """Sequential corpus ownership; no shared experimental score caches."""
+
+    def __init__(self, specs: dict[str, ResearchSpec], runtime: Path, commit: Callable[[], None]) -> None:
+        self.specs, self.runtime, self.commit = specs, runtime, commit
+        self.registry = ResourceRegistry()
+        self.models = SharedModels()
+        self.measurements: dict[str, Any] = {}
+        self.active: str | None = None
+        self.started = time.perf_counter()
+        for name, spec in specs.items():
+            self.registry.register(name, (scifact_factory if name == 'scifact' else fiqa_factory)(spec))
+
+    def persist(self, name: str, value: Any) -> None:
+        """Bound metadata, atomically publish, then commit the runtime Volume."""
+        data = json.dumps(value, indent=2, allow_nan=False)
+        if len(data.encode()) > 8*1024*1024:
+            raise ValueError('RUNTIME_METADATA_LIMIT')
+        target = self.runtime/(name+'.json'); tmp = target.with_suffix('.tmp')
+        with tmp.open('w') as f:
+            f.write(data); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, target)
+        self.commit()
+
+    def initialize(self, dataset: str, *, lifecycle: bool = False) -> dict[str, Any]:
+        """Initialize through the existing >=3 GiB gated BM25 owner procedure."""
+        from ..resources.bm25_owner import prepare_owner
+        import psutil
+        if dataset not in self.specs:
+            raise ValueError('UNKNOWN_RESEARCH_CORPUS')
+        if self.active == dataset:
+            return self.registry.resource_readiness()
+        if not lifecycle and dataset == 'fiqa' and not self.measurements.get('scifact', {}).get('operational'):
+            raise ValueError('SCIFACT_VALIDATION_REQUIRED_FIRST')
+        if psutil.virtual_memory().available < 3*1024**3:
+            raise ValueError('BM25_DEFERRED_AVAILABLE_RAM')
+        if self.active is not None:
+            previous = self.registry.registrations[self.active]
+            resource = self.registry.corpora.pop(self.active, None)
+            if previous.resource is not None:
+                vectors = previous.resource.retriever.dense._document_embeddings
+                if hasattr(vectors, '_mmap'):
+                    vectors._mmap.close()
+            previous.resource = None; previous.bm25 = None
+            previous.state = 'registered'; previous.reason = 'EVICTED_SEQUENTIAL_OWNER'
+            del resource
+            gc.collect()
+            self.active = None
+        before = time.perf_counter()
+        from src.retrieval.bm25 import BM25Retriever
+        construction = {}
+        def timed_builder(corpus: Any) -> Any:
+            started = time.perf_counter()
+            value = BM25Retriever(corpus)
+            construction['bm25_seconds'] = time.perf_counter()-started
+            return value
+        owner = prepare_owner(self.specs[dataset], approved=True, builder=timed_builder)
+        bm25_seconds = time.perf_counter()-before
+        factory = owner.registrations.pop(dataset)
+        factory.model_loader = self.models.loader
+        self.registry.registrations[dataset] = factory
+        before_hydrate = time.perf_counter()
+        self.registry.initialize(dataset)
+        self.active = dataset
+        self.measurements[dataset] = {'initialization_seconds': time.perf_counter()-before,
+            'corpus_and_bm25_seconds': bm25_seconds,
+            'bm25_construction_seconds': construction['bm25_seconds'],
+            'corpus_loading_and_owner_seconds': bm25_seconds-construction['bm25_seconds'],
+            'verification_hydration_model_seconds': time.perf_counter()-before_hydrate,
+            'model_loading_seconds': self.models.loading_seconds,
+            'operational': False, 'memory': self.memory()}
+        self.persist('readiness', self.evidence())
+        return self.registry.resource_readiness()
+
+    def ready(self, dataset: str) -> dict[str, Any]:
+        """Explicit cold-owner admission, not a replay of the AG5.3B audit.
+
+        Either corpus may be selected after deployment qualification. Fresh
+        compatibility, memory, retrieval and CE checks still apply on every
+        owner/corpus initialization. Failed probes are sticky for this owner.
+        The outer HTTP gate serializes this with queries and corpus eviction.
+        """
+        from ..agent.state import QueryContext, EngineConfig
+        from ..agent.budget import BudgetManager
+        if dataset not in self.specs:
+            raise ValueError('UNKNOWN_RESEARCH_CORPUS')
+        if self.registry.registrations[dataset].state == 'operational':
+            return self.registry.resource_readiness()
+        prior = self.registry.registrations[dataset]
+        evicted = prior.state == 'registered' and prior.reason == 'EVICTED_SEQUENTIAL_OWNER'
+        if self.measurements.get(dataset, {}).get('lifecycle_probe_attempted') and not evicted:
+            raise ValueError('LIFECYCLE_PROBE_ALREADY_ATTEMPTED')
+        self.initialize(dataset, lifecycle=True)
+        factory = self.registry.registrations[dataset]
+        self.measurements[dataset]['lifecycle_probe_attempted'] = True
+        self.persist('readiness', self.evidence())
+        started = time.perf_counter()
+        try:
+            context = QueryContext('lifecycle-'+dataset, DEMO_QUERIES[dataset], DEMO_QUERIES[dataset])
+            result = factory.resource.retriever.retrieve(context)
+            ids = [row['id'] for row in result.pool]
+            if len(ids) != 100 or len(set(ids)) != 100:
+                raise ValueError('LIFECYCLE_POOL_INVALID')
+            budget = BudgetManager(EngineConfig(logical_ce_pairs=10, ce_attempt_pairs=10, duration_ms=120000))
+            scores = factory.resource.reranker.score(context, ids[:10], result.pool, budget)
+            if set(scores) != set(ids[:10]) or budget.logical != 10:
+                raise ValueError('LIFECYCLE_CE_INVALID')
+            factory.state = 'operational'; factory.reason = None
+            self.registry.corpora[dataset] = factory.resource
+            self.measurements[dataset].update(operational=True,
+                lifecycle_probe_seconds=time.perf_counter()-started,
+                lifecycle_probe_logical_pairs=budget.logical,
+                lifecycle_probe_attempted_pairs=budget.attempts)
+        except Exception:
+            self.registry.corpora.pop(dataset, None)
+            factory.state = 'unavailable'; factory.reason = 'LIFECYCLE_PROBE_FAILED'
+            self.persist('readiness', self.evidence())
+            raise
+        self.persist('readiness', self.evidence())
+        return self.registry.resource_readiness()
+
+    def memory(self) -> dict[str, Any]:
+        import resource
+        import psutil
+        import torch
+        return {'host_peak_rss_bytes': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                'host_current_rss_bytes': psutil.Process().memory_info().rss,
+                'host_available_bytes': psutil.virtual_memory().available,
+                'gpu_peak_allocated_bytes': torch.cuda.max_memory_allocated(),
+                'gpu_peak_reserved_bytes': torch.cuda.max_memory_reserved()}
+
+    def validate(self, dataset: str, service: Any) -> dict[str, Any]:
+        """Real demo queries only, bounded uncached/cache/budget and strategy probes."""
+        from ..api.schemas import QueryRequest
+        from ..agent.state import QueryContext, EngineConfig
+        from ..agent.budget import BudgetManager
+        from ..agent.fallback import EngineError
+        if self.active != dataset:
+            raise ValueError('RESOURCE_NOT_INITIALIZED')
+        if self.measurements[dataset].get('validation_attempted'):
+            raise ValueError('VALIDATION_ALREADY_ATTEMPTED_NO_AUTOMATIC_RETRY')
+        self.measurements[dataset]['validation_attempted'] = True
+        self.persist('readiness', self.evidence())
+        factory = self.registry.registrations[dataset]
+        resource = factory.resource
+        query = DEMO_QUERIES[dataset]
+        started = time.perf_counter()
+        retrieval_started = time.perf_counter()
+        context = QueryContext('demo-'+dataset, query, query)
+        result = resource.retriever.retrieve(context)
+        retrieval_ms = (time.perf_counter()-retrieval_started)*1000
+        assert len(result.pool) == 100 and len({r['id'] for r in result.pool}) == 100
+        # Incremental dispatch on disjoint prefixes, then a cache-only repeat.
+        budget = BudgetManager(EngineConfig(logical_ce_pairs=40, ce_attempt_pairs=20, duration_ms=120000))
+        ids = [r['id'] for r in result.pool]
+        resource.reranker.score(context, ids[:10], result.pool, budget)
+        resource.reranker.score(context, ids[10:20], result.pool, budget)
+        resource.reranker.score(context, ids[:20], result.pool, budget)
+        assert budget.attempts == budget.successful == 20 and budget.cache_hits == 20
+        try:
+            resource.reranker.score(context, ids[20:21], result.pool, budget)
+            raise AssertionError('BUDGET_NOT_ENFORCED')
+        except EngineError as e:
+            assert str(e) in ('LOGICAL_BUDGET_EXHAUSTED', 'CE_BUDGET_EXHAUSTED')
+        # Temporary activation is rolled back if any API/trace/GPU check fails.
+        self.registry.corpora[dataset] = resource
+        responses = []
+        try:
+            for strategy in ('S0', 'S1', 'S3'):
+                response = service.execute(QueryRequest(query=query, corpus_id=dataset, strategy_id=strategy,
+                    limits={'logical_ce_pairs': 100, 'ce_attempt_pairs': 100, 'duration_ms': 120000}))
+                assert response.status in ('evidence_only', 'abstained')
+                assert response.effective_strategy_id == strategy
+                assert response.usage['ce_attempts_dispatched'] <= 100
+                trace = service.store.get(response.request_id, response.request_id)
+                assert trace['engine_trace']['trace_complete'] is True
+                assert trace['engine_trace']['final_budget']['ce_attempts_dispatched'] == response.usage['ce_attempts_dispatched']
+                responses.append({'request_id': response.request_id, 'strategy': strategy,
+                                  'status': response.status, 'usage': response.usage, 'latency_ms': response.latency_ms})
+            encoder, ce = self.models.models
+            assert any(e['successful'] for e in encoder.events)
+            assert any(e['successful'] for e in ce.events)
+            factory.state = 'operational'; factory.reason = None
+            self.measurements[dataset].update(operational=True, retrieval_ms=retrieval_ms,
+                validation_seconds=time.perf_counter()-started, memory=self.memory(), responses=responses,
+                incremental_cache_probe={'physical_pairs': 20, 'cache_hits': 20, 'logical_pairs': 40, 'budget_rejection': True})
+            self.persist('readiness', self.evidence())
+            return self.evidence()
+        except Exception:
+            self.registry.corpora.pop(dataset, None)
+            factory.state = 'initialized'; factory.reason = 'OPERATIONAL_PROBE_FAILED'
+            self.persist('readiness', self.evidence())
+            raise
+
+    def evidence(self) -> dict[str, Any]:
+        """Expose numerical operational evidence, never query or corpus content."""
+        import torch
+        return {'resource_readiness': self.registry.resource_readiness(), 'measurements': self.measurements,
+                'gpu': {'available': torch.cuda.is_available(), 'device': torch.cuda.get_device_name(0),
+                        'model_devices': [m.device for m in self.models.models] if self.models.models else [],
+                        'inference_totals': {m.kind: dict(m.totals) for m in self.models.models} if self.models.models else {},
+                        'events': [dict(e) for m in self.models.models for e in m.events] if self.models.models else []},
+                'cold_owner_seconds': time.perf_counter()-self.started,
+                'cpu_gpu_parity': 'NOT_VERIFIED', 'external_generation': False}
+
+
+def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None]) -> Any:
+    """Mount existing API with proxy-auth upstream and a single persistent writer."""
+    from fastapi import HTTPException
+    from fastapi.responses import JSONResponse
+    from ..api.app import create_app
+    import anyio
+    owner = CloudOwner(cloud_specs(resources), runtime, commit)
+    runtime.mkdir(parents=True, exist_ok=True)
+    app = create_app(lambda: owner.registry, storage_path=runtime/'traces.sqlite3',
+                     limits=ServiceLimits(duration_ms=120000), shared_roots=(resources,),
+                     allowed_hosts=('*.modal.run', 'testserver', 'localhost'))
+    original = app.router.lifespan_context
+    @asynccontextmanager
+    async def lifespan(application: Any):
+        import fcntl
+        with (runtime/'owner.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            async with original(application):
+                application.state.cloud_owner = owner
+                yield
+            await anyio.to_thread.run_sync(commit)
+    app.router.lifespan_context = lifespan
+    gate = anyio.Lock()
+    @app.middleware('http')
+    async def persistence_boundary(request: Any, call_next: Any) -> Any:
+        try:
+            gate.acquire_nowait()
+        except anyio.WouldBlock:
+            return JSONResponse({'detail': 'ADMISSION_LIMIT'}, status_code=503)
+        try:
+            if request.method == 'POST':
+                if sum(p.stat().st_size for p in runtime.rglob('*') if p.is_file()) > 256*1024**2:
+                    return JSONResponse({'detail': 'RUNTIME_STORAGE_LIMIT'}, status_code=507)
+                if any(len(r.reranker._owned) >= 10000 for r in owner.registry.corpora.values()):
+                    return JSONResponse({'detail': 'RUNTIME_CACHE_LIMIT'}, status_code=507)
+                # Durable pre-dispatch ledger survives uncertain/terminated calls.
+                ledger = runtime/'dispatch.jsonl'
+                dispatch_id = uuid.uuid4().hex
+                with ledger.open('a') as f:
+                    f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(), 'state': 'attempt_started', 'path': request.url.path})+'\n')
+                    f.flush(); os.fsync(f.fileno())
+                await anyio.to_thread.run_sync(commit)
+            response = await call_next(request)
+            if request.method == 'POST':
+                with (runtime/'dispatch.jsonl').open('a') as f:
+                    f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(), 'state': 'attempt_completed',
+                                        'path': request.url.path, 'http_status': response.status_code})+'\n')
+                    f.flush(); os.fsync(f.fileno())
+                await anyio.to_thread.run_sync(lambda: owner.persist('cache_metadata', {'entries': {k: len(v.reranker._owned) for k,v in owner.registry.corpora.items()},
+                    'namespaces': {k: v.reranker.namespace_id for k,v in owner.registry.corpora.items()},
+                    'scores_persisted': False}))
+                if owner.models.models is not None:
+                    await anyio.to_thread.run_sync(lambda: owner.persist('gpu_execution', owner.evidence()['gpu']))
+                await anyio.to_thread.run_sync(commit)
+            return response
+        finally:
+            gate.release()
+    @app.post('/cloud/initialize/{dataset}')
+    def initialize(dataset: str) -> Any:
+        try:
+            return owner.initialize(dataset)
+        except Exception:
+            raise HTTPException(503, detail='CLOUD_INITIALIZATION_UNAVAILABLE') from None
+    @app.post('/cloud/validate/{dataset}')
+    def validate(dataset: str) -> Any:
+        try:
+            return owner.validate(dataset, app.state.service)
+        except Exception:
+            raise HTTPException(503, detail='CLOUD_VALIDATION_FAILED') from None
+    @app.post('/cloud/ready/{dataset}')
+    def ready(dataset: str) -> Any:
+        try:
+            return owner.ready(dataset)
+        except Exception:
+            raise HTTPException(503, detail='CLOUD_INITIALIZATION_UNAVAILABLE') from None
+    @app.get('/cloud/evidence')
+    def evidence() -> Any:
+        return owner.evidence()
+    return app

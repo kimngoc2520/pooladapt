@@ -36,6 +36,7 @@ def post(client, **changes):
 def generator(callback=None, **changes):
     def transport(payload, timeout):
         return {'answer': 'Synthetic cited answer for interface testing.',
+                'request_id': payload['request_id'], 'context_id': payload['context_id'],
                 'citation_document_ids': [payload['evidence'][0]['id']], 'input_tokens': 15, 'output_tokens': 7}
     return ConfigurableAnswerGenerator(callback or transport, provider='synthetic-provider', model_id='synthetic-generator',
                                        authorized=True, is_test_double=True, **changes)
@@ -88,7 +89,8 @@ def test_unavailable_learned_strategies_explicit(tmp_path, strategy):
 def test_static_full_and_incremental_available(tmp_path):
     with TestClient(app_for(tmp_path)) as client:
         entries = client.get('/strategies').json()['entries']
-        assert {row['id'] for row in entries if row['active']} == {'S0', 'S1', 'S3'}
+        assert {row['id'] for row in entries if row['active']} == {'S0', 'S1', 'S3','AUTO','AUTO_STABILITY','PREFIX_AGENTIC'}
+        assert all(row['experimental'] for row in entries if row['id'].startswith('AUTO'))
         assert post(client, strategy_id='S1').json()['usage']['logical_spent'] == 100
         assert post(client, corpus_id='missing').status_code == 409
         assert post(client, allow_fallback=True).status_code == 409
@@ -133,6 +135,7 @@ def test_safe_provider_failures(tmp_path, kind, code):
         if kind == 'timeout':
             raise TimeoutError('private-provider-secret')
         return {'answer': 'Synthetic answer', 'citation_document_ids': ['foreign'] if kind == 'citation' else [payload['evidence'][0]['id']],
+                'request_id': payload['request_id'], 'context_id': payload['context_id'],
                 'input_tokens': -1 if kind == 'tokens' else None}
     with TestClient(app_for(tmp_path, resources(generator=generator(transport)), ServiceLimits(external_generation_authorized=True))) as client:
         response = post(client, generation_mode='answer')
