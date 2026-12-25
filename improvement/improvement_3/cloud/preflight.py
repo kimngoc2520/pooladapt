@@ -153,6 +153,38 @@ class UserBudget(LiveBudget):
         super().__init__(path, {'authorization_id': 'user-'+day.date().isoformat(),
             'expires_at': (day+timedelta(days=1)).isoformat()}, commit)
 
+    def admit(self, *, dispatch_id: str | None, initialize: bool, cold: bool) -> None:
+        """Atomically admit one explicit action; rejections never burn reservations.
+
+        Deployment enforces startup_timeout=180, timeout=180 and idle=60.
+        Historical reservations remain unchanged, with no refunds or resets.
+        """
+        if time.time() > datetime.fromisoformat(self.approval['expires_at']).timestamp():
+            raise ValueError('LIVE_APPROVAL_EXPIRED')
+        charges = {'estimated_microusd': math.ceil(((240 if cold else 0)+180)*RATE_PER_SECOND*1000000)}
+        if dispatch_id is not None:
+            if not re.fullmatch('[a-f0-9]{32}', dispatch_id):
+                raise ValueError('LIVE_DISPATCH_ID_REQUIRED')
+            charges['queries'] = 1
+        if initialize:
+            charges['initializations'] = 1
+        identity = self.approval['authorization_id']
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            if dispatch_id is not None:
+                try:
+                    db.execute('INSERT INTO f74_dispatch VALUES (?,?)', (identity, dispatch_id))
+                except sqlite3.IntegrityError:
+                    raise ValueError('DUPLICATE_DISPATCH') from None
+            for name, amount in charges.items():
+                row = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity,name)).fetchone()
+                used = row[0] if row else 0
+                if used+amount > self.LIMITS[name]:
+                    raise ValueError('USER_SPENDING_ALLOWANCE_EXHAUSTED')
+                db.execute('INSERT OR REPLACE INTO f74_allowance VALUES (?,?,?)', (identity,name,used+amount))
+            db.execute('INSERT OR IGNORE INTO f74_allowance VALUES (?,?,?)', (identity,'started_at',time.time()))
+        self.commit()
+
     def reserve_estimate(self, seconds: float = 0, generation_usd: str = '0') -> None:
         """Reserve conservative estimated USD before dispatch, without refund/retry."""
         self.reserve('estimated_microusd', max(1, math.ceil((seconds*RATE_PER_SECOND+float(generation_usd))*1000000)))

@@ -802,10 +802,10 @@ build are required. Modal mode starts only Next.js, reusing ignored private
 connection.json; no local Groq key is needed. Only the verified PoolAdapt endpoint
 is accepted. After consolidated approval, the launching session may explicitly set
 `POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`; the private connection file also
-retains the approved initialization preference. Initialize/switch in Playground;
+retains the approved initialization preference. Select Dataset and Run Query;
 one corpus is resident. GET navigation/refresh/filtering reads local snapshots,
 never remote polling or retries. Readiness snapshots expire after 45 seconds;
-explicit initialization recovers from scale-to-zero. History filtering is labeled
+Run Query checks and initializes the selected corpus in the same owner/request, including after scale-to-zero. There is no separate dataset initialization control. History filtering is labeled
 as at most the latest 100 captured records. Preview text/quotes stay transient.
 
 Generate Answer is opt-in for the four primary methods. The existing Groq client
@@ -867,9 +867,9 @@ Owner-initiated queries use independent durable UTC-day safeguards. Configure
 `POOLADAPT_USER_LIMITS_JSON` in the deployment environment before the existing
 redeploy command; defaults are queries=100, ce_pairs=5000, generation=20,
 initializations=10 and estimated_usd=0.80. Browser controls cannot raise these
-limits. Conservative planning reserves up to 1260 seconds for each cold owner
+limits. Atomic admission reserves up to 240 seconds for each cold owner (enforced startup timeout 180 seconds plus idle 60)
 and 180 seconds per explicit request at the configured compute tariff, plus
-bounded Groq token estimates. Unused reservations are not refunded. The dollar
+bounded Groq token estimates. Rejected or duplicate admissions do not debit reservations; historical debits and uncertain attempts are never refunded or reset. Owner/container identity and initialization completion are recorded in the dispatch ledger. The dollar
 safeguard can stop use before the count limits; it is an estimate, not a provider
 invoice cap. It excludes independent image-build/storage charges. Per-query
 pair/deadline limits, authentication, no background GPU polling and opt-in
@@ -920,3 +920,16 @@ This is not an invoice; build/storage and one missing provider usage remain
 unreconciled. The $0.80 reservation and last-reported $19.07 credit are planning
 inputs, not freshly verified billing. Normal owner UTC-day safeguards remain
 independent. Studio is left in normal Modal mode, without the automated marker.
+
+Playground lifecycle incident (2026-12-25 UTC): v8 separated initialization from
+query execution; the failed queries arrived 426 seconds after the last ready
+completion, beyond the 60-second idle window. Daily reservations reached
+$0.628432, so another old cold-owner reservation exceeded the $0.80 safeguard.
+The UI concealed that deterministic 409 as an unknown outcome. The fix initializes
+within the same gated query/owner, records owner/container identity, and preserves
+all historical debits. Live Edge validation: SciFact Agentic cap50 used 40 CE pairs
+(stability stop), FiQA cap50 used 50 (budget stop), plus 20 admission CE pairs.
+Both returned 200; Inspector/Trace/Monitoring and corpus switching passed, zero
+Groq calls and no navigation POSTs. Service times: 11.039/14.511 seconds; browser:
+84.893/49.398 seconds. Daily reservation after both actions: $0.744809 of $0.80;
+this is conservative planning, not an actual invoice. F7.5 was not started.

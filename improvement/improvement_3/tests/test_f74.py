@@ -382,3 +382,98 @@ def test_live_quote_choice_contract_uses_existing_resolver(monkeypatch,verdict):
         assert result.citation_spans==({'document_id':'987654','quote':'Amber flowers need water.','start':0,'end':25},)
     elif verdict=='unknown_quote':assert result.status=='error' and result.answer is None
     else:assert result.status=='abstained' and result.answer is None
+
+
+def test_daily_atomic_admission_preserves_history_and_rejects_duplicates_without_spend(tmp_path):
+    from ..cloud.preflight import UserBudget,user_limits
+    path=tmp_path/'owned.sqlite3';SQLiteTraceStore(path)
+    budget=UserBudget(path,lambda:None,user_limits())
+    budget.reserve('estimated_microusd',628432)
+    budget.admit(dispatch_id='1'*32,initialize=True,cold=True)
+    def rows():
+        with sqlite3.connect(path) as db:
+            return db.execute('SELECT * FROM f74_allowance ORDER BY name').fetchall()
+    first=rows()
+    with pytest.raises(ValueError,match='DUPLICATE'):
+        budget.admit(dispatch_id='1'*32,initialize=True,cold=True)
+    assert rows()==first
+    budget.admit(dispatch_id='2'*32,initialize=True,cold=False)
+    second=rows()
+    assert next(r[2] for r in second if r[1]=='estimated_microusd')==744809
+    with pytest.raises(ValueError,match='USER_SPENDING_ALLOWANCE_EXHAUSTED'):
+        budget.admit(dispatch_id='3'*32,initialize=True,cold=True)
+    assert rows()==second
+    with sqlite3.connect(path) as db:
+        assert db.execute('SELECT count(*) FROM f74_dispatch').fetchone()==(2,)
+
+
+def test_explicit_query_initializes_same_owner_switches_and_recovers_after_scalezero(tmp_path,monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from ..cloud import runtime
+    from .test_research_resources import fixture
+    from .test_api import resources
+    spec,_,_=fixture(tmp_path/'source')
+    fiqa_spec,_,_=fixture(tmp_path/'fiqa-source','fiqa')
+    monkeypatch.setattr(runtime,'cloud_specs',lambda path:{'scifact':spec,'fiqa':fiqa_spec})
+    monkeypatch.setitem(sys.modules,'fcntl',SimpleNamespace(LOCK_EX=1,LOCK_NB=2,flock=lambda *a:None))
+    calls=[]
+    def run(index,dataset):
+        app=runtime.create_cloud_app(tmp_path/'source',tmp_path/'runtime',lambda:None)
+        with TestClient(app) as client:
+            owner=app.state.cloud_owner
+            owner.live_budget=LiveBudget(tmp_path/'runtime/traces.sqlite3',approval(),lambda:None)
+            def ready(name):
+                calls.append((owner.owner_id,name))
+                owner.registry.corpora.clear()
+                owner.registry.corpora[name]=resources()
+            monkeypatch.setattr(owner,'ready',ready)
+            body=dict(query='Synthetic amber flowers',corpus_id=dataset,strategy_id='S0',fixed_k=10,client_request_id=str(index)*32)
+            if index==1:
+                assert client.post('/query',json=body).status_code==403
+                assert not calls
+            response=client.post('/query',json=body,headers={'x-pooladapt-initialize':'1'})
+            assert response.status_code==200,response.text
+            assert response.headers['x-pooladapt-owner']==owner.owner_id==calls[-1][0]
+            if index==1:
+                body.update(corpus_id='fiqa',client_request_id='3'*32)
+                assert client.post('/query',json=body,headers={'x-pooladapt-initialize':'1'}).status_code==200
+                assert calls[-1]==(owner.owner_id,'fiqa')
+            return owner.owner_id
+    first=run(1,'scifact')
+    second=run(2,'scifact')
+    assert first!=second
+    ledger=[json.loads(line) for line in (tmp_path/'runtime/dispatch.jsonl').read_text().splitlines()]
+    assert len([r for r in ledger if r['state']=='initialization_completed'])==3
+    for started in [r for r in ledger if r['state']=='attempt_started']:
+        events=[r for r in ledger if r['dispatch_id']==started['dispatch_id']]
+        assert len({r['owner_id'] for r in events})==1
+        assert events[-1]['http_status']==200
+
+
+def test_initialization_failure_never_dispatches_or_retries_query(tmp_path,monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from ..cloud import runtime
+    from .test_research_resources import fixture
+    spec,_,_=fixture(tmp_path/'source')
+    monkeypatch.setattr(runtime,'cloud_specs',lambda path:{'scifact':spec})
+    monkeypatch.setitem(sys.modules,'fcntl',SimpleNamespace(LOCK_EX=1,LOCK_NB=2,flock=lambda *a:None))
+    app=runtime.create_cloud_app(tmp_path/'source',tmp_path/'runtime',lambda:None)
+    calls=[]
+    with TestClient(app) as client:
+        owner=app.state.cloud_owner
+        owner.live_budget=LiveBudget(tmp_path/'runtime/traces.sqlite3',approval(),lambda:None)
+        def fail(name):
+            calls.append(name)
+            raise ValueError('BM25_DEFERRED_AVAILABLE_RAM')
+        monkeypatch.setattr(owner,'ready',fail)
+        body=dict(query='Synthetic amber flowers',corpus_id='scifact',strategy_id='S0',fixed_k=10,client_request_id='f'*32)
+        response=client.post('/query',json=body,headers={'x-pooladapt-initialize':'1'})
+        assert response.status_code==503
+        assert response.json()['detail']=='BM25_DEFERRED_AVAILABLE_RAM'
+        assert calls==['scifact']
+        with sqlite3.connect(tmp_path/'runtime/traces.sqlite3') as db:
+            assert db.execute('SELECT count(*) FROM requests').fetchone()==(0,)
+        events=[json.loads(line) for line in (tmp_path/'runtime/dispatch.jsonl').read_text().splitlines()]
+        assert events[-2]['state']=='initialization_failed' and events[-1]['http_status']==503

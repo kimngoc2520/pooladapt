@@ -19,9 +19,16 @@ function remember(key:string,body:string,status:number){
   snapshots.set(key,{body,status,at:Date.now()});
   while(snapshots.size>40||[...snapshots.values()].reduce((n,v)=>n+Buffer.byteLength(v.body),0)>16*1024*1024)snapshots.delete(snapshots.keys().next().value!);
 }
-function initialHealth(){return {liveness:true,readiness:false,registered_corpora:['scifact','fiqa'],reason_codes:['EXPLICIT_CLOUD_INITIALIZATION_REQUIRED'],
+function initialHealth(){return {liveness:true,readiness:false,registered_corpora:['scifact','fiqa'],reason_codes:['OWNER_CHECK_ON_RUN'],
   worker_status:'not_checked',dependency_status:'not_checked',resource_identity_status:'not_checked',
-  resource_readiness:Object.fromEntries(['scifact','fiqa'].map(id=>[id,{registered:true,initialized:false,operational:false,state:'not_initialized',reason_codes:['EXPLICIT_CLOUD_INITIALIZATION_REQUIRED']}]))};}
+  resource_readiness:Object.fromEntries(['scifact','fiqa'].map(id=>[id,{registered:true,initialized:false,operational:false,state:'not_checked',reason_codes:['OWNER_CHECK_ON_RUN']}]))};}
+// Deployment-qualified capabilities, not a claim that a container is resident.
+function initialStrategies(){
+  const definitions=[['S0','Fixed Prefix-K',[10,20,50]],['S1','Full Reranking',[100]],['ANCHOR','Anchor Selection',[10,20,50]],['POOLADAPT_AGENTIC','PoolAdapt Agentic',[20,50,100]]] as const;
+  return {schema_version:'ag3-strategies-v1',server_limits:{fixed_k:10,logical_ce_pairs:100,ce_attempt_pairs:100,retrieval_iterations:2,selection_rounds:10,duration_ms:120000,policy_actions:24,full_fallback_enabled:false,external_generation_authorized:false},
+    surfaces:{playground:definitions.map(d=>d[0]),research_dashboard:definitions.map(d=>d[0])},research_baselines:[],
+    entries:definitions.map(([id,display_name,supported_budgets])=>({id,display_name,supported_budgets,active:false,experimental:id==='ANCHOR'||id==='POOLADAPT_AGENTIC',budget_mode:id==='POOLADAPT_AGENTIC'?'autonomous_stopping':'fixed',selector_id:id==='S1'?'full':id==='S0'?'prefix':'f5_anchor',unavailable_reasons:['OWNER_CHECK_ON_RUN'],conditions:['Compatibility and resource ownership are verified within the explicit Run Query request.']}))};
+}
 export async function proxy(request:NextRequest,path:string){
   if(!allowedRoute(path,request.method)||!allowedParams(path,request.nextUrl.searchParams))return fail('ROUTE_NOT_ALLOWED',400);
   if(path.startsWith('cloud/ready/')&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED!=='1')return fail('CLOUD_INITIALIZATION_NOT_AUTHORIZED',403);
@@ -30,6 +37,7 @@ export async function proxy(request:NextRequest,path:string){
   let target:ReturnType<typeof backendTarget>;
   try{target=backendTarget(process.env);}catch{return fail('BACKEND_CONFIGURATION_INVALID',503);}
   const {base,headers,cloud}=target;
+  if(cloud&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED==='1')headers['X-PoolAdapt-Initialize']='1';
   if(cloud&&process.env.POOLADAPT_AUTOMATED_VALIDATION==='1')headers['X-PoolAdapt-Validation']='1';
   const key=base.origin+'/'+path+request.nextUrl.search;
   if(cloud&&request.method==='GET'){
@@ -39,6 +47,7 @@ export async function proxy(request:NextRequest,path:string){
       return NextResponse.json({...payload,execution_environment:'modal_gpu',snapshot_only:true,
         cloud_initialization_authorized:process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED==='1'},{headers:{'Cache-Control':'no-store'}});
     }
+    if(path==='strategies'&&(!saved||Date.now()-saved.at>=1800000))return NextResponse.json(initialStrategies(),{headers:{'Cache-Control':'no-store'}});
     if(path==='requests'&&!saved){
       const history=snapshots.get(base.origin+'/requests?limit=100');
       if(history&&Date.now()-history.at<1800000){
@@ -95,7 +104,9 @@ export async function proxy(request:NextRequest,path:string){
         }
       }
     }
-    return new NextResponse(result,{status:response.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+    return new NextResponse(result,{status:response.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',
+      ...(response.headers.get('X-PoolAdapt-Owner')?{'X-PoolAdapt-Owner':response.headers.get('X-PoolAdapt-Owner')!}:{}),
+      ...(response.headers.get('X-PoolAdapt-Initialization-Ms')?{'X-PoolAdapt-Initialization-Ms':response.headers.get('X-PoolAdapt-Initialization-Ms')!}:{})}});
   }catch{return fail(request.method==='POST'?'EXECUTION_OUTCOME_UNKNOWN':'BACKEND_UNAVAILABLE',502);}
   finally{if(cloud)state.pooladaptBusy=false;}
 }

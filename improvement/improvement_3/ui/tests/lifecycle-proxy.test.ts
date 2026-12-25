@@ -59,3 +59,20 @@ it('captures inspection and trace after a typed provider failure without repeati
  expect((await proxy(new NextRequest('http://localhost:3103/api/pooladapt/trace/'+id),'trace/'+id)).status).toBe(200);
  expect(fetcher).toHaveBeenCalledTimes(before);
 });
+
+it('declares cold-run capabilities locally and only the server grants automatic initialization',async()=>{
+ const fetcher=setup();
+ const result=await proxy(new NextRequest('http://localhost:3103/api/pooladapt/strategies'),'strategies');
+ const catalog=await result.json();
+ expect(catalog.entries.find((r:{id:string})=>r.id==='POOLADAPT_AGENTIC').supported_budgets).toContain(50);
+ expect(catalog.entries.every((r:{active:boolean})=>!r.active)).toBe(true);
+ expect(fetcher).not.toHaveBeenCalled();
+ await proxy(request('{}'),'cloud/ready/scifact');
+ expect(fetcher.mock.calls[0][1].headers['X-PoolAdapt-Initialize']).toBe('1');
+});
+it('preserves an explicit spending rejection instead of reporting an uncertain outcome',async()=>{
+ const fetcher=setup();fetcher.mockResolvedValueOnce(new Response(JSON.stringify({detail:'USER_SPENDING_ALLOWANCE_EXHAUSTED'}),{status:409}));
+ const result=await proxy(request('{}'),'cloud/ready/scifact');
+ expect(result.status).toBe(409);expect(await result.json()).toEqual({detail:'USER_SPENDING_ALLOWANCE_EXHAUSTED'});
+ expect(fetcher).toHaveBeenCalledTimes(1);
+});

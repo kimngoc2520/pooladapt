@@ -52,6 +52,8 @@ class CloudOwner:
         self.measurements: dict[str, Any] = {}
         self.active: str | None = None
         self.started = time.perf_counter()
+        self.owner_id = uuid.uuid4().hex
+        self.container_id = os.environ.get('MODAL_TASK_ID', 'local')
         self.live_budget: Any = None
         self.live_approval: dict[str, Any] | None = None
         self.validation_budget: Any = None
@@ -277,7 +279,9 @@ class CloudOwner:
     def evidence(self) -> dict[str, Any]:
         """Expose numerical operational evidence, never query or corpus content."""
         import torch
-        return {'resource_readiness': self.registry.resource_readiness(), 'measurements': self.measurements,
+        return {'owner_id': self.owner_id, 'container_id': self.container_id,
+                'source_sha256': os.environ.get('POOLADAPT_SOURCE_SHA256'),
+                'resource_readiness': self.registry.resource_readiness(), 'measurements': self.measurements,
                 'gpu': {'available': torch.cuda.is_available(), 'device': torch.cuda.get_device_name(0),
                         'model_devices': [m.device for m in self.models.models] if self.models.models else [],
                         'inference_totals': {m.kind: dict(m.totals) for m in self.models.models} if self.models.models else {},
@@ -311,6 +315,8 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                 if owner.live_approval is not None:
                     owner.live_budget = LiveBudget(runtime/'traces.sqlite3', owner.live_approval, commit)
                     owner.validation_budget = owner.live_budget
+                print(json.dumps({'event': 'owner_started', 'owner_id': owner.owner_id,
+                    'container_id': owner.container_id, 'source_sha256': os.environ.get('POOLADAPT_SOURCE_SHA256')}), flush=True)
                 yield
             await anyio.to_thread.run_sync(commit)
     app.router.lifespan_context = lifespan
@@ -332,14 +338,12 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                         else:
                             from .preflight import UserBudget, user_limits
                             owner.live_budget = UserBudget(runtime/'traces.sqlite3', commit, user_limits())
-                            if not owner.normal_cold_reserved:
-                                await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve_estimate(seconds=1260))
-                                owner.normal_cold_reserved = True
-                            await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve_estimate(seconds=180))
                 except ValueError:
                     return JSONResponse({'detail': 'USER_SPENDING_ALLOWANCE_EXHAUSTED'}, status_code=409)
                 if owner.live_budget is None:
                     return JSONResponse({'detail': 'LIVE_APPROVAL_REQUIRED'}, status_code=403)
+                dataset = request.url.path.rsplit('/', 1)[-1]
+                parsed = None
                 try:
                     if request.url.path == '/query':
                         from ..api.schemas import QueryRequest
@@ -352,11 +356,26 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                         parsed = QueryRequest.model_validate_json(request._body)
                         if not parsed.client_request_id:
                             return JSONResponse({'detail': 'LIVE_DISPATCH_ID_REQUIRED'}, status_code=422)
-                        await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('queries', dispatch_id=parsed.client_request_id))
-                    elif request.url.path.startswith(('/cloud/ready/', '/cloud/initialize/', '/cloud/validate/')):
-                        await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('initializations'))
-                except ValueError:
-                    return JSONResponse({'detail': 'LIVE_ALLOWANCE_OR_REQUEST_REJECTED'}, status_code=409)
+                        dataset = parsed.corpus_id
+                    if dataset not in owner.specs:
+                        return JSONResponse({'detail': 'CORPUS_UNAVAILABLE'}, status_code=409)
+                    needs_initialization = dataset not in owner.registry.corpora
+                    if parsed is not None and needs_initialization and request.headers.get('x-pooladapt-initialize') != '1':
+                        return JSONResponse({'detail': 'CLOUD_INITIALIZATION_NOT_AUTHORIZED'}, status_code=403)
+                    from .preflight import UserBudget
+                    if isinstance(owner.live_budget, UserBudget):
+                        await anyio.to_thread.run_sync(lambda: owner.live_budget.admit(
+                            dispatch_id=parsed.client_request_id if parsed else None,
+                            initialize=needs_initialization, cold=not owner.normal_cold_reserved))
+                        owner.normal_cold_reserved = True
+                    else:
+                        if parsed is not None:
+                            await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('queries', dispatch_id=parsed.client_request_id))
+                        if needs_initialization:
+                            await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('initializations'))
+                except ValueError as exc:
+                    code = str(exc) if str(exc) in ('DUPLICATE_DISPATCH', 'USER_SPENDING_ALLOWANCE_EXHAUSTED') else 'LIVE_ALLOWANCE_OR_REQUEST_REJECTED'
+                    return JSONResponse({'detail': code}, status_code=409)
                 if sum(p.stat().st_size for p in runtime.rglob('*') if p.is_file()) > 256*1024**2:
                     return JSONResponse({'detail': 'RUNTIME_STORAGE_LIMIT'}, status_code=507)
                 if any(len(r.reranker._owned) >= 10000 for r in owner.registry.corpora.values()):
@@ -365,14 +384,42 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                 ledger = runtime/'dispatch.jsonl'
                 dispatch_id = uuid.uuid4().hex
                 with ledger.open('a') as f:
-                    f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(), 'state': 'attempt_started', 'path': request.url.path})+'\n')
+                    f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(), 'state': 'attempt_started', 'path': request.url.path,
+                        'owner_id': owner.owner_id, 'container_id': owner.container_id, 'dataset': dataset,
+                        'client_request_id': parsed.client_request_id if parsed else None,
+                        'initialization_required': needs_initialization})+'\n')
                     f.flush(); os.fsync(f.fileno())
                 await anyio.to_thread.run_sync(commit)
-            response = await call_next(request)
+            initialization_ms = 0.0
+            initialization_error = None
+            if request.method == 'POST' and parsed is not None:
+                if needs_initialization:
+                    started = time.perf_counter()
+                    try:
+                        await anyio.to_thread.run_sync(lambda: owner.ready(dataset))
+                    except Exception as exc:
+                        known = {'BM25_DEFERRED_AVAILABLE_RAM', 'LIFECYCLE_PROBE_ALREADY_ATTEMPTED',
+                            'LIFECYCLE_POOL_INVALID', 'LIFECYCLE_CE_INVALID', 'LIVE_ALLOWANCE_EXHAUSTED', 'LIVE_APPROVAL_EXPIRED'}
+                        initialization_error = str(exc) if str(exc) in known else 'CLOUD_INITIALIZATION_UNAVAILABLE'
+                        print(json.dumps({'event': 'initialization_failed', 'owner_id': owner.owner_id,
+                            'dataset': dataset, 'exception_type': type(exc).__name__}), flush=True)
+                    initialization_ms = (time.perf_counter()-started)*1000
+                    with (runtime/'dispatch.jsonl').open('a') as f:
+                        f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(),
+                            'state': 'initialization_failed' if initialization_error else 'initialization_completed',
+                            'owner_id': owner.owner_id, 'dataset': dataset, 'initialization_ms': initialization_ms})+'\n')
+                        f.flush(); os.fsync(f.fileno())
+                    await anyio.to_thread.run_sync(commit)
+                if not initialization_error:
+                    owner.registry.corpora[dataset].initialization_ms = initialization_ms
+            response = (JSONResponse({'detail': initialization_error}, status_code=503)
+                        if initialization_error else await call_next(request))
+            response.headers['X-PoolAdapt-Owner'] = owner.owner_id
+            response.headers['X-PoolAdapt-Initialization-Ms'] = str(round(initialization_ms, 3))
             if request.method == 'POST':
                 with (runtime/'dispatch.jsonl').open('a') as f:
                     f.write(json.dumps({'dispatch_id': dispatch_id, 'time': time.time(), 'state': 'attempt_completed',
-                                        'path': request.url.path, 'http_status': response.status_code})+'\n')
+                                        'path': request.url.path, 'http_status': response.status_code, 'owner_id': owner.owner_id})+'\n')
                     f.flush(); os.fsync(f.fileno())
                 await anyio.to_thread.run_sync(lambda: owner.persist('cache_metadata', {'entries': {k: len(v.reranker._owned) for k,v in owner.registry.corpora.items()},
                     'namespaces': {k: v.reranker.namespace_id for k,v in owner.registry.corpora.items()},

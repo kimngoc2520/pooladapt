@@ -88,7 +88,7 @@ runtime = modal.Volume.from_name('pooladapt-runtime', environment_name='main', c
 @app.function(image=image, gpu='T4', cpu=(2, 2), memory=(8192, 8192),
               volumes={'/resources': resources, '/runtime': runtime},
               min_containers=0, max_containers=1, buffer_containers=0,
-              scaledown_window=60, timeout=180, startup_timeout=1200,
+              scaledown_window=60, timeout=180, startup_timeout=180,
               include_source=False,
               secrets=[modal.Secret.from_name('pooladapt-groq', environment_name='main',
                        required_keys=['POOLADAPT_GROQ_API_KEY'])])
