@@ -74,16 +74,16 @@ class ConfigurableAnswerGenerator:
         accounting = GenerationAccounting(provider=self.provider, model_id=self.model_id, synthetic=self.is_test_double,
                                           pricing=self.pricing.snapshot() if self.pricing else None)
         validated_spans: tuple[dict[str, Any], ...] = ()
-        def complete(answer: str | None, citations: tuple[str, ...], code: str | None) -> GenerationResult:
+        def complete(answer: str | None, citations: tuple[str, ...], code: str | None, abstention: str | None = None) -> GenerationResult:
             accounting.latency_ms = (time.monotonic()-started)*1000
             accounting.invocation_attempts = int(dispatched)
             accounting.failed_invocations = int(dispatched and code is not None)
-            accounting.valid_answers = int(code is None)
+            accounting.valid_answers = int(code is None and abstention is None)
             if dispatched and accounting.cost_status == 'not_dispatched':
                 accounting.cost_status = 'unavailable'
             return GenerationResult(answer, citations, self.model_id, accounting.input_tokens,
                                     accounting.output_tokens, self.provider, accounting.latency_ms,
-                                    'error' if code else 'answered', code, dispatched, accounting.model_dump(),
+                                    'error' if code else 'abstained' if abstention else 'answered', code or abstention, dispatched, accounting.model_dump(),
                                     validated_spans if code is None else ())
         def failed(code: str) -> GenerationResult:
             return complete(None, (), code)
@@ -153,6 +153,8 @@ class ConfigurableAnswerGenerator:
                 accounting.cost_status = 'usage_based_estimate'
             if allowance.remaining_seconds() <= 0 or time.monotonic()-started > remaining:
                 return failed('DEADLINE_EXCEEDED')
+            if response.get('citation_failure_origin') in ('inline_markers','source_membership_or_quote'):
+                accounting.citation_failure_origin=response['citation_failure_origin']
             provider_error = response.get('provider_error')
             if provider_error in {'GENERATION_NOT_AUTHORIZED','GENERATION_CONFIGURATION_INVALID','PRICING_EXPIRED',
                     'PROVIDER_AUTHENTICATION_FAILED','PROVIDER_RATE_LIMITED','PROVIDER_FAILED','DEADLINE_EXCEEDED',
@@ -160,6 +162,8 @@ class ConfigurableAnswerGenerator:
                     'GEMINI_USAGE_UNAVAILABLE','INVALID_GENERATION','UNEXPECTED_PROVIDER_TOOL',
                     'UNSUPPORTED_CITATION','CITATION_CONTEXT_MISMATCH','INVALID_CITATION_SPAN'}:
                 return failed(provider_error)
+            if response.get('evidence_status') in ('insufficient','conflicting'):
+                return complete(None,(),None,'EVIDENCE_CONFLICTING' if response['evidence_status']=='conflicting' else 'EVIDENCE_INSUFFICIENT')
             answer, citations = response.get('answer'), response.get('citation_document_ids')
             if type(answer) is not str or not answer.strip() or len(answer) > self.config.max_answer_characters:
                 return failed('INVALID_GENERATION')

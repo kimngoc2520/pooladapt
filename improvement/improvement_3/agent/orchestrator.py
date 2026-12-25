@@ -287,7 +287,7 @@ class AgentEngine:
         if payload['outcome'] == 'failed':
             outcome, reason = 'failed', payload['termination_reason']
         return AgentResult('evidence_only' if outcome == 'completed' else outcome, reason,
-                           state.ranking[:self.config.context_top_k] if outcome == 'completed' or auto is not None and outcome=='abstained' else [], payload,
+                           state.ranking[:self.config.context_top_k] if outcome == 'completed' or auto is not None and outcome=='abstained' or outcome=='abstained' and state.evidence.signals.get('generation_eligible') else [], payload,
                            usage={**budget.snapshot(), 'cache_hits': budget.cache_hits,
                                   'selection_rounds': state.selection_rounds,
                                   'stage_latency_ms': {key: value * 1000 for key, value in state.stage_latencies.items()}},

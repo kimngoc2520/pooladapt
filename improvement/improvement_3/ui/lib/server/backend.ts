@@ -85,7 +85,7 @@ export async function proxy(request:NextRequest,path:string){
     if(cloud){
       snapshots.delete(base.origin+'/health');
       // Only this explicit POST permits a bounded metadata snapshot. GET navigation is local.
-      if(response.ok){
+      if(response.ok||(parsedResult.trace_id===parsedResult.request_id&&/^[a-f0-9]{32}$/.test(parsedResult.request_id)&&['failed','timed_out'].includes(parsedResult.status))){
         const paths=['health','strategies','experiments','metrics','requests?limit=100','metrics?record_kind=mock','metrics?record_kind=measured','metrics?record_kind=illustrative'];
         if(path==='query'&&/^[a-f0-9]{32}$/.test(parsedResult.request_id))paths.push(`trace/${parsedResult.request_id}`,`inspection/${parsedResult.request_id}`);
         for(const snapshotPath of paths){

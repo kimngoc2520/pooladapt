@@ -96,6 +96,7 @@ class EvidenceAssessment:
     reason: str = "EVIDENCE_UNKNOWN"
     document_ids: tuple[str, ...] = ()
     assessor_version: str | None = None
+    signals: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

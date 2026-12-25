@@ -129,9 +129,11 @@ class QueryService:
         latency['initialization'] = getattr(resource, 'initialization_ms', None)
         calls = 0
         accounting = GenerationAccounting(synthetic=resource.record_kind == 'mock').model_dump()
-        if status == 'evidence_only' and request.generation_mode == 'answer':
-            # Engine completed only after an explicit sufficient-evidence verdict.
-            # Pass the verdict's supported IDs, not arbitrary unscored tail rows.
+        eligible = (result.assessment.assessor_version == 'live-hybrid-evidence-v2'
+                    and result.assessment.signals.get('generation_eligible') is True)
+        if (status == 'evidence_only' or status == 'abstained' and eligible) and request.generation_mode == 'answer':
+            # Frozen gates require SUFFICIENT; live v2 UNKNOWN permits only a
+            # bounded answerability check on explicitly eligible CE-scored IDs.
             supported = set(result.assessment.document_ids)
             evidence = [row for row in result.evidence if row['id'] in supported]
             if getattr(resource.generator, 'bounded_live_evidence', False):
@@ -155,7 +157,10 @@ class QueryService:
                     generation = {'status': generated.status, 'provider': generated.provider, 'model_id': generated.model_id,
                                   'input_tokens': generated.input_tokens, 'output_tokens': generated.output_tokens,
                                   'error_code': generated.error_code}
-                    if generated.status != 'answered':
+                    if generated.status == 'abstained' and generated.error_code in ('EVIDENCE_INSUFFICIENT','EVIDENCE_CONFLICTING'):
+                        status, reason = 'abstained', generated.error_code
+                        generation['citation_validation'] = 'not_requested'
+                    elif generated.status != 'answered':
                         status, reason = ('timed_out' if generated.error_code == 'DEADLINE_EXCEEDED' else 'failed'), generated.error_code or 'PROVIDER_FAILED'
                     elif (not isinstance(generated.answer, str) or not generated.answer.strip()
                           or not generated.citation_document_ids or not set(generated.citation_document_ids) <= supported):
@@ -177,8 +182,16 @@ class QueryService:
         elif status == 'evidence_only':
             generation['status'] = 'evidence_only'
         accounting['citation_status'] = generation.get('citation_validation', 'rejected' if calls else 'not_requested')
-        if calls and status != 'answered':
+        if calls and status not in ('answered','abstained'):
             accounting['citation_status'] = 'rejected'
+        if result.assessment.assessor_version == 'live-hybrid-evidence-v2':
+            signals=result.assessment.signals
+            accounting.update({key:signals[key] for key in ('generation_eligible','lexical_coverage',
+                'supporting_documents','max_ce_logit','max_dense_cosine','evidence_reason')})
+            accounting.update(evidence_policy=result.assessment.assessor_version,evidence_verdict=result.assessment.status,
+                answer_support_status='provider_reports_supported' if status=='answered' else
+                'provider_reports_conflicting' if calls and reason=='EVIDENCE_CONFLICTING' else
+                'provider_reports_insufficient' if calls and status=='abstained' else 'not_assessed')
         generation['accounting'] = accounting
         latency['end_to_end'] = (time.perf_counter()-started)*1000
         used = {name: result.usage.get(name, 0) for name in COUNTERS}
@@ -192,8 +205,8 @@ class QueryService:
                        'input_tokens': generation['input_tokens'], 'output_tokens': generation['output_tokens'],
                        'generation_status': generation['status']}
         try:
-            self.store.finish(request_id, observation)
             self.store.save_generation(request_id, accounting)
+            self.store.finish(request_id, observation)
             from collections import Counter
             actions = Counter(event['action'] for event in result.trace['events']
                               if event['phase'] == 'admitted' and event['action'] is not None)

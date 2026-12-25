@@ -107,6 +107,16 @@ class GenerationAccounting(BaseModel):
     citation_status: Literal['not_requested', 'validated_exact_quotes', 'validated_membership', 'rejected'] = 'not_requested'
     actual_billed_usd: float | None = Field(default=None, ge=0)
     synthetic: bool = False
+    citation_failure_origin: Literal['inline_markers','source_membership_or_quote'] | None = None
+    evidence_policy: Literal['live-hybrid-evidence-v2'] | None = None
+    evidence_verdict: Literal['UNKNOWN','INSUFFICIENT'] | None = None
+    generation_eligible: bool | None = None
+    lexical_coverage: float | None = Field(default=None, ge=0, le=1)
+    supporting_documents: int | None = Field(default=None, ge=0, le=3)
+    max_ce_logit: float | None = None
+    max_dense_cosine: float | None = None
+    evidence_reason: Literal['RELEVANT_REQUIRES_ANSWERABILITY','NO_CORROBORATED_RELEVANCE'] | None = None
+    answer_support_status: Literal['not_assessed','provider_reports_supported','provider_reports_insufficient','provider_reports_conflicting'] = 'not_assessed'
 
 
 def build_grounded_request(context: QueryContext, documents: list[dict[str, str]], *,

@@ -106,7 +106,7 @@ def validate_observation(row: dict[str, Any]) -> None:
                 for value in (*row['latency_ms'].values(), row['budget_utilization'])))
     require(row['budget_utilization'] is None or row['budget_utilization'] <= 1)
     require(all(value is None or (type(value) is int and value >= 0) for value in (row['input_tokens'], row['output_tokens'])))
-    require(row['generation_status'] in ('evidence_only', 'answered', 'error', 'not_requested'))
+    require(row['generation_status'] in ('evidence_only', 'answered', 'abstained', 'error', 'not_requested'))
 
 
 def aggregate(rows: list[dict[str, Any]], *, strategy: str | None = None, record_kind: str = 'measured') -> dict[str, Any]:

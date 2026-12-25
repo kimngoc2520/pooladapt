@@ -44,3 +44,18 @@ it('never contacts Modal on GET navigation, refresh, or uninitialized health',as
  }
  expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('captures inspection and trace after a typed provider failure without repeating the POST',async()=>{
+ const fetcher=setup(),id='a'.repeat(32);
+ fetcher.mockImplementationOnce(async()=>new Response(JSON.stringify({request_id:id,trace_id:id,status:'failed'}),{status:503}));
+ const body={query:'Authored synthetic request',corpus_id:'scifact',strategy_id:'S0',fixed_k:10,
+  limits:{logical_ce_pairs:10,ce_attempt_pairs:10,retrieval_iterations:1,selection_rounds:1,duration_ms:30000},generation_mode:'answer',allow_fallback:false};
+ const incoming=new NextRequest('http://127.0.0.1:3103/api/pooladapt/query',{method:'POST',headers:{host:'127.0.0.1:3103',origin:'http://127.0.0.1:3103','content-type':'application/json','X-PoolAdapt-Validation':'1'},body:JSON.stringify(body)});
+ expect((await proxy(incoming,'query')).status).toBe(503);
+ expect(fetcher.mock.calls.filter(call=>call[1]?.method==='POST')).toHaveLength(1);
+ expect(fetcher.mock.calls[0][1].headers['X-PoolAdapt-Validation']).toBeUndefined();
+ expect(fetcher.mock.calls.some(call=>call[0].toString().endsWith('/trace/'+id))).toBe(true);
+ const before=fetcher.mock.calls.length;
+ expect((await proxy(new NextRequest('http://localhost:3103/api/pooladapt/trace/'+id),'trace/'+id)).status).toBe(200);
+ expect(fetcher).toHaveBeenCalledTimes(before);
+});

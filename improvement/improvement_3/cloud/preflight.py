@@ -52,8 +52,8 @@ def live_approval() -> dict[str, Any] | None:
             or (now > expires and os.environ.get('POOLADAPT_NORMAL_OPERATION') != '1')
             or value.get('source_sha256') != os.environ.get('POOLADAPT_SOURCE_SHA256')
             or value.get('resource_sha256') != os.environ.get('POOLADAPT_RESOURCE_MANIFEST_SHA256')
-            or value.get('evidence_policy') not in ('disabled', 'live-exact-coverage-v1')
-            or value.get('billing_verified') is not True
+            or value.get('evidence_policy') not in ('disabled', 'live-exact-coverage-v1', 'live-hybrid-evidence-v2')
+            or not (value.get('billing_verified') is True or value.get('evidence_policy') == 'live-hybrid-evidence-v2' and value.get('credit_attestation') == 'last_reported_not_fresh')
             or type(value.get('available_credit_usd')) not in (int, float)
             or not math.isfinite(value['available_credit_usd'])
             or type(value.get('estimated_total_usd')) not in (int, float)
@@ -61,7 +61,27 @@ def live_approval() -> dict[str, Any] | None:
             or value['available_credit_usd'] < value.get('estimated_total_usd', 2)
             or not 0 < value.get('estimated_total_usd', 2) < 1):
         raise ValueError('LIVE_APPROVAL_INVALID')
+    if value.get('evidence_policy') == 'live-hybrid-evidence-v2':
+        validation_limits(value)
+        window=value.get('dispatch_window_seconds',1800)
+        projected=value.get('projected_active_gpu_seconds')
+        if (type(window) is not int or not 0 < window <= 3600
+                or window>1800 and (value.get('planned_gpu_seconds')!=1800
+                    or value.get('planning_basis')!='owned_dispatch_intervals_with_cold_idle_metadata_margins'
+                    or type(projected) not in (int,float) or not math.isfinite(projected)
+                    or not 0 < projected <= 1800 or projected*RATE_PER_SECOND >= value['estimated_total_usd'])):
+            raise ValueError('LIVE_GPU_PLANNING_EVIDENCE_REQUIRED')
     return value
+
+
+def validation_limits(approval: dict[str, Any]) -> dict[str, int]:
+    """Permit narrower execution plans, never exceed the explicit F7.4B scope."""
+    maximum = {'queries':16,'ce_pairs':700,'generation':10,'initializations':9}
+    limits = approval.get('campaign_limits', maximum | {'initializations':4})
+    if (type(limits) is not dict or set(limits) != set(maximum)
+            or any(type(limits[k]) is not int or not 0 < limits[k] <= maximum[k] for k in maximum)):
+        raise ValueError('LIVE_CAMPAIGN_LIMITS_INVALID')
+    return dict(limits)
 
 
 class LiveBudget:
@@ -75,6 +95,12 @@ class LiveBudget:
 
     def __init__(self, path: Path, approval: dict[str, Any], commit: Any) -> None:
         self.path, self.approval, self.commit = path, approval, commit
+        if approval.get('evidence_policy') == 'live-hybrid-evidence-v2':
+            self.LIMITS = validation_limits(approval)
+            window=approval.get('dispatch_window_seconds',1800)
+            if type(window) is not int or not 0 < window <= 3600:
+                raise ValueError('LIVE_DISPATCH_WINDOW_INVALID')
+            self.WINDOW_SECONDS=window
         with closing(sqlite3.connect(path)) as db, db:
             if db.execute('SELECT owner FROM ag3_owner').fetchall() != [('pooladapt-ag3-v1',)]:
                 raise ValueError('LIVE_STORAGE_NOT_OWNED')

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { render,screen,cleanup } from '@testing-library/react';
+import { render,screen,cleanup,fireEvent } from '@testing-library/react';
 import { afterEach,it,expect,vi } from 'vitest';
 import Playground from '@/features/playground/page';
 import { execution } from '@/lib/api/schemas';
@@ -59,4 +59,17 @@ it('renders validated quotes with a request-bound Candidate Inspector link',()=>
  expect(screen.getByText('Amber flowers')).toBeTruthy();
  expect(screen.getByText(/Exact citations do not prove semantic faithfulness/)).toBeTruthy();
  expect((screen.getByRole('checkbox',{name:'Generate Answer'}) as HTMLInputElement).checked).toBe(false);
+});
+
+it('opens actual highlighted evidence when a numbered citation is clicked',()=>{
+ state.result=execution.parse({...fixture,answer:'Amber flowers need water [1].',
+  candidate_previews:[{document_id:'hmac-note',source_id:'fictional-note',title:'Garden note',text:'Amber flowers need water.'}],
+  evidence_assessment:{...fixture.evidence_assessment,status:'UNKNOWN',assessor_version:'live-hybrid-evidence-v2',signals:{generation_eligible:true,lexical_coverage:.4}},
+  generation:{...fixture.generation,citation_validation:'validated_exact_quotes',citation_spans:[{document_id:'fictional-note',quote:'Amber flowers',start:0,end:13}]}});
+ render(<Playground/>);
+ fireEvent.click(screen.getByRole('link',{name:/^\[1\]$/}));
+ const mark=screen.getByText('Amber flowers',{selector:'mark'});
+ expect(mark.closest('details')?.open).toBe(true);
+ expect(screen.getByText('live-hybrid-evidence-v2')).toBeTruthy();
+ expect(screen.getByLabelText('Recorded execution stages')).toBeTruthy();
 });

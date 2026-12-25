@@ -840,8 +840,9 @@ by the approved owner-safeguard update. Both corpora and all four primary method
 ran with real BM25, stored dense vectors, RRF and Tesla T4 CUDA CE inference.
 The browser checked Inspector, Trace, Dashboard and Monitoring without navigation
 query dispatch. Three approved smoke questions abstained under the unchanged
-experimental lexical gate; no Groq request was dispatched. Live provider output
-and citation validation therefore remain unverified. The earlier image-build
+experimental lexical gate; no Groq request was dispatched. At that checkpoint,
+live provider output and citations were unverified; the F7.4B results below
+supersede that status. The earlier image-build
 failure was safely rolled back before this corrected deployment. No actual
 invoice amount is asserted; retain the minimal consumed approval receipts.
 The completed browser run used 12 queries, 360 physical CE attempts including
@@ -874,3 +875,48 @@ invoice cap. It excludes independent image-build/storage charges. Per-query
 pair/deadline limits, authentication, no background GPU polling and opt-in
 Groq generation remain enforced. Normal usage does not expire with the short
 automated-validation receipt; validation calls still expire and retain their caps.
+
+
+F7.4B live-hybrid-evidence-v2 is experimental; v1 and 00a69e0 remain rollback points.
+The previous manual smoke traces had finite CE logits/dense similarities, but
+100% original-token coverage on three 1200-character prefixes blocked generation.
+V2 requires actually CE-scored relevance: absolute Identity logit >=0 plus cosine
+>=0.25 or content-token coverage >=0.25; it retains entities/numbers/negation and
+requires explicit query numbers in an admitted prefix. These are engineering
+floors, not thresholds calibrated on answer-sufficiency labels. Authored dev
+fixtures are separate from live questions; no TEST/qrels, new models, corpus
+encoding, pool normalization or frozen policy changes are involved.
+
+Pre-generation UNKNOWN can permit a bounded answerability check, never a claim
+of sufficient support. The existing Groq transport returns supported claims or
+insufficient/conflicting abstention. In live mode, each claim selects a bounded
+quote_id from the supplied CE-selected sources; the backend renders references
+and runs the existing unique-literal-quote/context resolver for Unicode offsets.
+Unknown choices/IDs, mismatched quotes and invalid output fail closed. Citation
+structure is deterministic; semantic support is provider-reported and still
+needs review. Small smoke tests do not establish scientific answer quality.
+Only numeric signals/accounting persist; raw queries, answers and previews stay
+transient. Playground citations open highlighted passages with CE/rank metadata
+and Inspector links; no missing source titles/URLs are invented.
+
+The new campaign completed 12 queries, 470 physical CE attempts including 80
+admission pairs, and 10 Groq attempts. All four strategies ran; the final browser
+run demonstrated cited answers for SciFact and FiQA and two SciFact negative
+controls abstaining without generation. Eight earlier attempts were rejected
+or failed before compatibility fixes; they remain consumed. One early provider
+abstention hit the old metrics validator before usage persistence: its tokens
+are N/A, not reconstructed. Known usage is 12625 input + 3198 output = 15823
+reported tokens for nine provider attempts; known Groq estimate is $0.00329753.
+Known service end-to-end latency spans 2.888-69.493s across eleven summaries.
+Final successful answers took 7.105s/6.880s service and 2.147s/2.003s generation.
+
+The original grant is <=16 queries/700 CE/10 Groq and 1800 planned active GPU
+seconds. The executed narrower ledger caps are 12/480/10 with lifecycle actions
+for compatibility restarts; the same authorization ID/counters survived every
+redeploy. A one-hour dispatch/receipt window includes offline debugging and is
+separate from GPU allocation. Owned dispatch intervals measured 366.4s; adding
+cold/idle/metadata margins estimates 1284.3 allocation seconds (~$0.249 compute).
+This is not an invoice; build/storage and one missing provider usage remain
+unreconciled. The $0.80 reservation and last-reported $19.07 credit are planning
+inputs, not freshly verified billing. Normal owner UTC-day safeguards remain
+independent. Studio is left in normal Modal mode, without the automated marker.

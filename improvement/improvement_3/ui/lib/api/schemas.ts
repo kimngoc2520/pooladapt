@@ -17,7 +17,9 @@ const generationAccounting=z.object({input_tokens:count.nullable(),output_tokens
   total_tokens:count.nullable(),thinking_tokens:count.nullable().optional(),answer_output_tokens:count.nullable().optional(),
   monetary_cost:z.string().regex(/^\d+(\.\d+)?$/).nullable(),cost_status:z.string(),
   provider:z.string().nullable().optional(),citation_status:z.string().optional(),model_version:z.string().nullable().optional(),pricing:z.object({currency:z.string()}).nullable(),
-  synthetic:z.boolean()}).optional();
+  latency_ms:nullable.optional(),evidence_policy:z.string().nullable().optional(),evidence_verdict:z.string().nullable().optional(),generation_eligible:z.boolean().nullable().optional(),
+  lexical_coverage:nullable.optional(),supporting_documents:count.nullable().optional(),max_ce_logit:nullable.optional(),max_dense_cosine:nullable.optional(),
+  evidence_reason:z.string().nullable().optional(),answer_support_status:z.string().optional(),synthetic:z.boolean()}).optional();
 const models = z.record(z.string(),z.object({model_id:z.string(),revision:z.string().nullable(),
   weights_sha256:z.string().nullable(),identity_status:z.string(),feature_schema_id:z.string().nullable()}).nullable());
 export const autoDecision=z.object({policy_version:z.string(),policy_sha256:z.string(),mode:z.enum(['AUTO','AUTO_STABILITY','PREFIX_AGENTIC','POOLADAPT_AGENTIC']),
@@ -43,7 +45,7 @@ export const execution = z.object({candidate_previews:z.array(z.object({document
     rate_version:z.string().optional(),scope:z.string().optional(),hardware:z.string().optional(),duration_ms:finite.optional(),
     components_usd:z.record(z.string(),finite).optional()}).optional(),
   usage:budget.extend({cache_hits:count,selection_rounds:count,input_tokens:count.nullable(),output_tokens:count.nullable(),monetary_cost:z.null()}),
-  latency_ms:timings,evidence_assessment:z.object({status:z.string(),reason:z.string(),assessor_version:z.string().nullable(),document_ids:z.array(z.string())}),
+  latency_ms:timings,evidence_assessment:z.object({status:z.string(),reason:z.string(),assessor_version:z.string().nullable(),document_ids:z.array(z.string()),signals:z.record(z.string(),z.union([finite,z.string(),z.boolean(),z.null()])).default({})}),
   termination_reason:z.string(),fallback_used:z.boolean(),generation:z.object({status:z.string(),provider:z.string().nullable(),model_id:z.string().nullable(),
     input_tokens:count.nullable(),output_tokens:count.nullable(),error_code:z.string().nullable(),citation_validation:z.string().optional(),citation_spans:z.array(z.object({document_id:z.string(),quote:z.string(),start:count,end:count}).passthrough()).default([]),accounting:generationAccounting}),models,config_sha256:z.string(),record_kind:kind});
 export const health = z.object({execution_environment:z.string().optional(),snapshot_only:z.boolean().optional(),cloud_initialization_authorized:z.boolean().optional(),liveness:z.boolean(),readiness:z.boolean(),registered_corpora:z.array(z.string()),reason_codes:z.array(z.string()),

@@ -180,12 +180,18 @@ class CloudOwner:
         resource.compute_rates = ComputeRates('modal-public-2026-12-25', 'T4 FP32; 2 CPU; 8 GiB',
             0.000150, 2*0.0000131, 8*0.00000222)
         resource.initialization_ms = self.measurements[self.active]['initialization_seconds']*1000
-        if self.live_approval['evidence_policy'] == 'live-exact-coverage-v1':
-            from ..agent.evidence import LiveEvidenceEvaluator
+        if self.live_approval['evidence_policy'] in ('live-exact-coverage-v1','live-hybrid-evidence-v2'):
+            from ..agent.evidence import LiveEvidenceEvaluator, LiveHybridEvidenceEvaluator
             from ..adapters.groq import GroqConfig, create_groq_generator
-            resource.evaluator = LiveEvidenceEvaluator()
+            hybrid = self.live_approval['evidence_policy'] == 'live-hybrid-evidence-v2'
+            if hybrid:
+                ce = resource.reranker.reranker._model.model
+                if (resource.reranker.identity['model_id'] != 'cross-encoder/ms-marco-MiniLM-L-6-v2'
+                        or type(ce.activation_fn).__name__ != 'Identity' or ce.num_labels != 1):
+                    raise ValueError('LIVE_EVIDENCE_CE_LOGIT_SEMANTICS_REQUIRED')
+            resource.evaluator = LiveHybridEvidenceEvaluator() if hybrid else LiveEvidenceEvaluator()
             resource.generator = create_groq_generator(
-                config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True),
+                config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True, assess_answerability=hybrid,quote_choice_mode=hybrid),
                 reserve=self.reserve_generation)
 
     def reserve_generation(self, amount: str) -> None:
