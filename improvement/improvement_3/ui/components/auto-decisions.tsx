@@ -3,12 +3,13 @@ import {z} from 'zod';
 import {autoDecision,trace,type Execution} from '@/lib/api/schemas';
 import {useRead} from '@/lib/api/client';
 import {Panel,DefinitionList,Badge} from '@/components/shared';
+import {strategyName} from '@/lib/research';
 
 export function AutoDecisions({decisions}:{decisions:z.infer<typeof autoDecision>[]}){
   if(!decisions.length)return null;
   const last=decisions[decisions.length-1];
-  return <Panel title="Experimental AUTO decisions" description="Observe → Decide → Act → Observe. Recorded proposals; actual admissions and outcomes are in Agent Trace. No correctness prediction.">
-    <Badge>{last.mode} · Experimental</Badge>
+  return <details className="secondary-section"><summary>Recorded stopping signals &amp; policy details</summary><Panel title={last.mode==='POOLADAPT_AGENTIC'||last.mode==='PREFIX_AGENTIC'?'Adaptive stopping decisions':'Experimental AUTO decisions'} description="Observe → Decide → Act → Observe. Recorded proposals; actual admissions and outcomes are in Agent Trace. No correctness prediction.">
+    <Badge>{strategyName(last.mode)} · Experimental</Badge>
     <DefinitionList items={{policy:last.policy_version,policy_identity:last.policy_sha256,top20_jaccard:last.top20_jaccard,
       threshold:last.threshold,source_overlap_fraction:last.source_top20_overlap,reranking_depth:last.reranking_depth,
       required_stable_transitions:last.required_stable_transitions,observed_stable_transitions:last.observed_stable_transitions,
@@ -16,7 +17,8 @@ export function AutoDecisions({decisions}:{decisions:z.infer<typeof autoDecision
     <div className="table-scroll"><table><thead><tr><th>Completed rounds</th><th>Decision</th><th>Reasons</th><th>Stable / required</th><th>Proposed logical cost / cache misses</th><th>Remaining budget</th><th>Ordered Top-10</th></tr></thead>
       <tbody>{decisions.map((d,index)=><tr key={index}><td>{d.completed_rounds}</td><td>{d.action}</td><td>{d.reason_codes.join(', ')}</td><td>{d.observed_stable_transitions} / {d.required_stable_transitions??'Disabled'}</td><td>{d.logical_action_cost} / {d.expected_new_attempts??'Unknown'}</td><td>{d.budget_before.logical_remaining}</td><td><details><summary>Recorded IDs</summary>{d.top10_ids.map(id=><p key={id}><code>{id}</code></p>)}</details></td></tr>)}</tbody></table></div>
     <p>Ranking stability stops retrieval only. UNKNOWN evidence does not authorize an answer or external LLM call.</p>
-  </Panel>;
+    {last.mode==='POOLADAPT_AGENTIC'||last.mode==='PREFIX_AGENTIC'?<p className="footer-note">Stability-only decisions do not use the historical pool-overlap threshold; its retained value is provenance only.</p>:null}
+  </Panel></details>;
 }
 
 export function RecordedAutoDecisions({requestId}:{requestId:string}){
@@ -37,9 +39,9 @@ export function RecordedActions({requestId}:{requestId:string}){
 
 export function InferenceCost({result}:{result:Execution}){
   const full=result.candidates.length===100?100:null;
-  return <Panel title="Inference accounting" description="Logical pair reduction is separate from monetary savings.">
+  return <Panel id="cost" title="Inference accounting" description={result.record_kind==='mock'?'Demo arithmetic fixture calls; no neural inference was performed. Logical pair reduction is separate from money.':'Logical pair reduction is separate from monetary savings.'}>
     <DefinitionList items={{maximum_logical_pairs:result.usage.logical_limit,logical_pairs:result.usage.logical_spent,
-      actual_dispatched_pairs:result.usage.ce_attempts_dispatched,successful_pairs:result.usage.successful_pairs,
+      unique_pairs:result.usage.unique_pairs,actual_dispatched_pairs:result.usage.ce_attempts_dispatched,successful_pairs:result.usage.successful_pairs,
       uncertain_pairs:result.usage.uncertain_pairs,cache_hits:result.usage.cache_hits,remaining_logical:result.usage.logical_remaining,
       remaining_attempts:result.usage.ce_attempts_remaining,reranking_ratio:full?result.usage.logical_spent/full:null,
       cache_reuse_fraction:result.usage.logical_spent?result.usage.cache_hits/result.usage.logical_spent:null,

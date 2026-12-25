@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { render,screen,cleanup,fireEvent } from '@testing-library/react';
+import { render,screen,cleanup } from '@testing-library/react';
 import { afterEach,it,expect,vi } from 'vitest';
 import Playground from '@/features/playground/page';
 import { execution } from '@/lib/api/schemas';
@@ -28,19 +28,19 @@ const fixture={request_id:'a'.repeat(32),trace_id:'a'.repeat(32),status:'answere
 
 afterEach(cleanup);
 it('renders answer, citations, generation usage/cost/latency and existing CE metrics',()=>{
-  state.result=execution.parse(fixture);state.ready=true;render(<Playground/>);fireEvent.change(screen.getByRole('combobox',{name:'Strategy'}),{target:{value:'S3'}});
+  state.result=execution.parse(fixture);state.ready=true;render(<Playground/>);
   for(const text of ['SYNTHETIC MOCK answer','Citation IDs: fictional-note','0.0002625 USD',
       'output tokens including thinking','thinking tokens','generation latency ms','Logical CE pairs','Actual CE attempts']){
     expect(screen.getByText(text)).toBeTruthy();
   }
   expect(screen.getByText('gemini-3.6-flash')).toBeTruthy();
-  expect((screen.getByRole('option',{name:'Answer · requires authorized provider'}) as HTMLOptionElement).disabled).toBe(false);
+  expect(screen.queryByRole('option',{name:'Answer · requires authorized provider'})).toBeNull();
 });
-it('disables the answer option without provider readiness and preserves evidence-only',()=>{
+it('does not offer generation in this review and preserves evidence-only',()=>{
   state.result=execution.parse({...fixture,status:'evidence_only',answer:null,citations:[],
     generation:{status:'evidence_only',provider:null,model_id:null,input_tokens:null,output_tokens:null,error_code:null}});
-  state.ready=false;render(<Playground/>);fireEvent.change(screen.getByRole('combobox',{name:'Strategy'}),{target:{value:'S3'}});
-  expect((screen.getByRole('option',{name:'Answer · requires authorized provider'}) as HTMLOptionElement).disabled).toBe(true);
+  state.ready=false;render(<Playground/>);
+  expect(screen.queryByRole('option',{name:'Answer · requires authorized provider'})).toBeNull();
   expect(screen.queryByText('SYNTHETIC MOCK answer')).toBeNull();
   expect(screen.getByText(/Evidence-only completion/)).toBeTruthy();
 });

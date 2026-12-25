@@ -196,6 +196,7 @@ def load_pinned_runtime(spec: ResearchSpec, corpus: dict[str, Any], bm25: Any, v
     from src.reranking.cross_encoder import CrossEncoderReranker
     from ..adapters.retrieval import HybridRetriever
     from ..adapters.reranker import CrossEncoderAdapter
+    from .local_resources import loaded_model_reference as ref
     offline_models()
     import torch
     torch.set_num_threads(2)
@@ -204,10 +205,6 @@ def load_pinned_runtime(spec: ResearchSpec, corpus: dict[str, Any], bm25: Any, v
     ce = CrossEncoder(spec.ce_model['local_snapshot'],device='cpu',local_files_only=True)
     if ce.max_length != spec.ce_max_length:
         raise ResourceError('CE_PREPROCESSING_INCOMPATIBLE')
-    def ref(model: dict[str, Any]) -> dict[str, Any]:
-        weight = next(name for name in ('model.safetensors','pytorch_model.bin') if name in model['files'])
-        return {'model_id':model['model_id'],'revision':model['revision'],'weights_sha256':model['files'][weight],
-                'identity_status':'verified_loaded','feature_schema_id':None}
     namespace = {'corpus_sha256':spec.corpus_sha256,'model_id':spec.ce_model['model_id'],
                  'model_revision':spec.ce_model['revision'],'weights_sha256':ref(spec.ce_model)['weights_sha256'],
                  'preprocessing':{'text':'original corpus text','files':spec.ce_model['files'],'max_length':ce.max_length}}

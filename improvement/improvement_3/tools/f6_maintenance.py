@@ -5,14 +5,17 @@ No glob deletion, runtime shutdown, model/cache removal or historical rewrites.
 """
 from __future__ import annotations
 from collections import defaultdict
+from contextlib import ExitStack, contextmanager
 import argparse
 import ast
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
-from typing import Any
+import tempfile
+from typing import Any, BinaryIO, Iterator
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -20,6 +23,155 @@ from ..evaluation.auto_threshold import sha as hash_file
 
 ROOT=Path(__file__).resolve().parents[3]
 SCOPES=('improvement/improvement_3','results/improvement_3')
+
+
+def recovery_path(name: str) -> Path:
+    """Resolve a recorded local artifact inside the authorized results scope."""
+    path = Path(name)
+    target = (ROOT/path).resolve()
+    if (path.is_absolute() or '..' in path.parts or '\\' in name or ':' in name
+            or not target.is_relative_to((ROOT/'results/improvement_3').resolve())
+            or (ROOT/path).is_symlink()):
+        raise ValueError('RECOVERY_PATH_INVALID')
+    return target
+
+
+@contextmanager
+def recovery_stream(item: dict[str, Any], archives: dict[str, zipfile.ZipFile]) -> Iterator[BinaryIO]:
+    """Read one opaque archive member, including bounded nested checkpoint parts."""
+    name = item['member']
+    if Path(name).is_absolute() or '..' in Path(name).parts or '\\' in name or ':' in name:
+        raise ValueError('RECOVERY_MEMBER_INVALID')
+    archive = archives[item['archive']]
+    if 'part' not in item:
+        with archive.open(name) as source:
+            yield source
+        return
+    part = item['part']
+    if Path(part).is_absolute() or '..' in Path(part).parts or '\\' in part or ':' in part:
+        raise ValueError('RECOVERY_MEMBER_INVALID')
+    info = archive.getinfo(part)
+    if info.file_size > 64*1024**2:
+        raise ValueError('RECOVERY_PART_SIZE_LIMIT')
+    with tempfile.SpooledTemporaryFile(max_size=8*1024**2) as spool:
+        with archive.open(part) as source:
+            shutil.copyfileobj(source, spool, 1024*1024)
+        spool.seek(0)
+        with zipfile.ZipFile(spool) as nested, nested.open(name) as source:
+            yield source
+
+
+def recover(*, group: str | None = None, restore: bool = False) -> dict[str, int]:
+    """Verify retained transports and optionally restore a named historical group.
+
+    Hash opaque bytes only; never parse trials, qrels or model artifacts. Verify
+    the complete group before writing, check free disk, and never overwrite files.
+    """
+    with zipfile.ZipFile(ROOT/'results/improvement_3/archive/ag5_history.zip') as archive:
+        manifest = json.loads(archive.read('cleanup_manifest.json'))
+    entries = manifest.get('recoverable', {})
+    if group is not None:
+        entries = {name: item for name, item in entries.items() if item['group'] == group}
+        if not entries:
+            raise ValueError('RECOVERY_GROUP_UNKNOWN')
+    if restore and group is None:
+        raise ValueError('RECOVERY_EXPLICIT_GROUP_REQUIRED')
+    missing = []
+    with ExitStack() as stack:
+        archives = {}
+        archive_hashes: dict[str, str] = {}
+        for name, item in entries.items():
+            target = recovery_path(name)
+            retained = recovery_path(item['archive'])
+            if item['archive'] not in archives:
+                archive_hashes[item['archive']] = hash_file(retained)
+                if archive_hashes[item['archive']] != item['archive_sha256']:
+                    raise ValueError('RECOVERY_ARCHIVE_HASH_FAILED')
+                archives[item['archive']] = stack.enter_context(zipfile.ZipFile(retained))
+            if archive_hashes[item['archive']] != item['archive_sha256']:
+                raise ValueError('RECOVERY_ARCHIVE_HASH_FAILED')
+            with recovery_stream(item, archives) as source:
+                size = 0
+                digest = hashlib.sha256()
+                for block in iter(lambda: source.read(1024*1024), b''):
+                    digest.update(block)
+                    size += len(block)
+            if size != item['bytes'] or digest.hexdigest() != item['sha256']:
+                raise ValueError('RECOVERY_MEMBER_HASH_FAILED')
+            if target.exists():
+                if not target.is_file() or hash_file(target) != item['sha256']:
+                    raise ValueError('RECOVERY_EXISTING_FILE_DIFFERS')
+            else:
+                missing.append((target, item))
+        restored = 0
+        if restore:
+            required = sum(item['bytes'] for _, item in missing)
+            if shutil.disk_usage(ROOT).free < required + 256*1024**2:
+                raise ValueError('RECOVERY_INSUFFICIENT_DISK_SPACE')
+            for target, item in missing:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                temporary = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.pooladapt-restore-', delete=False) as destination:
+                        temporary = Path(destination.name)
+                        with recovery_stream(item, archives) as source:
+                            shutil.copyfileobj(source, destination, 1024*1024)
+                    if hash_file(temporary) != item['sha256']:
+                        raise ValueError('RECOVERY_RESTORE_HASH_FAILED')
+                    # Publish complete verified bytes atomically; fail if another
+                    # process created the target, without replacing its work.
+                    os.link(temporary, target)
+                finally:
+                    if temporary is not None and temporary.exists():
+                        temporary.unlink()
+                restored += 1
+    result = {'verified_members': len(entries), 'missing': len(missing), 'restored': restored}
+    print('RECOVERY_VERIFIED', result, flush=True)
+    return result
+
+
+def history(temp: Path | None = None, *, restore: bool = False) -> dict[str, Any]:
+    """Verify the maintenance archive; optionally restore missing original paths.
+
+    Existing files are never overwritten. Frozen manifests inside the archive
+    remain byte-identical; restoration performs no imports or research work.
+    ``temp`` is accepted for compatibility with the existing maintenance CLI.
+    """
+    archive = ROOT/'results/improvement_3/archive/ag5_history.zip'
+    with zipfile.ZipFile(archive) as handle:
+        manifest = json.loads(handle.read('cleanup_manifest.json'))
+        if manifest.get('format') != 'pooladapt-maintenance-history-v1':
+            raise ValueError('HISTORY_FORMAT_INVALID')
+        entries = manifest['archived']
+        if len(handle.namelist()) != len(entries)+1 or set(handle.namelist()) != {*entries, 'cleanup_manifest.json'}:
+            raise ValueError('HISTORY_MEMBER_SET_INVALID')
+        # Validate every member and target before any restoration writes.
+        for name, expected in entries.items():
+            target = (ROOT/name).resolve()
+            if (Path(name).is_absolute() or '..' in Path(name).parts or '\\' in name
+                    or not target.is_relative_to((ROOT/'results/improvement_3/ag5').resolve())
+                    or (ROOT/name).is_symlink()):
+                raise ValueError('HISTORY_PATH_INVALID')
+            with handle.open(name) as stream:
+                digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            if handle.getinfo(name).file_size != expected['bytes'] or digest != expected['sha256']:
+                raise ValueError('HISTORY_HASH_FAILED')
+            if target.exists() and (not target.is_file() or hash_file(target) != digest):
+                raise ValueError('HISTORY_EXISTING_FILE_DIFFERS')
+        restored = 0
+        if restore:
+            for name in entries:
+                target = ROOT/name
+                if not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with handle.open(name) as source, target.open('xb') as destination:
+                        shutil.copyfileobj(source, destination, 1024*1024)
+                    if hash_file(target) != entries[name]['sha256']:
+                        raise ValueError('HISTORY_RESTORE_HASH_FAILED')
+                    restored += 1
+        result = {'verified_members': len(entries), 'restored': restored}
+        print('HISTORY_VERIFIED', result, flush=True)
+        return result
 
 
 def summary() -> dict:
@@ -266,5 +418,11 @@ def finalize(temp: Path) -> dict:
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['inventory','apply','finalize']);p.add_argument('--temp',type=Path,required=True);a=p.parse_args()
-    {'inventory':inventory,'apply':apply,'finalize':finalize}[a.action](a.temp)
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['inventory','apply','finalize','history-verify','history-restore','recover-verify','recover']);p.add_argument('--temp',type=Path);p.add_argument('--group');a=p.parse_args()
+    if a.action in ('recover', 'recover-verify'):
+        recover(group=a.group, restore=a.action=='recover')
+    elif a.action.startswith('history-'):
+        history(a.temp, restore=a.action=='history-restore')
+    else:
+        if a.temp is None:p.error('--temp is required for inventory/apply/finalize')
+        {'inventory':inventory,'apply':apply,'finalize':finalize}[a.action](a.temp)

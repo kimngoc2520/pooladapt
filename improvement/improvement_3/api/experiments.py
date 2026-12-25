@@ -6,6 +6,51 @@ from typing import Any
 CATALOG: tuple[dict[str, Any], ...] = ()
 
 
+def statistical_evidence() -> list[dict[str, Any]]:
+    """Read only allowlisted, hash-verified aggregate CSVs; never open query data."""
+    import csv
+    import hashlib
+    import io
+    import json
+    import math
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[3]
+    records: list[dict[str, Any]] = []
+    sources = (
+        ('F6', 'results/improvement_3/f6', 'statistical_results.csv'),
+        ('F5', 'results/pooladapt_router/fiqa/f5/final', 'statistical_results.csv'),
+        ('F5 ablation', 'results/pooladapt_router/fiqa/f5/final', 'ablation_diagnostics.csv'),
+    )
+    for protocol, folder, name in sources:
+        try:
+            manifest_path = root / folder / 'manifest.json'
+            path = root / folder / name
+            if manifest_path.stat().st_size > 1024 * 1024 or path.stat().st_size > 512 * 1024:
+                continue
+            manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+            if manifest.get('status') != 'COMPLETE':
+                continue
+            payload = path.read_bytes()
+            if hashlib.sha256(payload).hexdigest() != manifest['outputs'][f'{folder}/{name}']['sha256']:
+                continue
+            for row in csv.DictReader(io.StringIO(payload.decode('utf-8-sig'))):
+                if row.get('dataset') not in ('scifact', 'fiqa'):
+                    continue
+                if protocol == 'F5 ablation' and row.get('kind') != 'PRESPECIFIED_ABLATION':
+                    continue
+                numbers = {key: float(row[key]) for key in ('n', 'difference', 'ci95_low', 'ci95_high', 'holm_p', 'family_size')}
+                if not all(math.isfinite(v) for v in numbers.values()):
+                    continue
+                records.append({**numbers, 'protocol': protocol, 'dataset': row['dataset'],
+                    'split': 'DEV' if row['dataset'] == 'fiqa' else 'VALIDATION',
+                    'family': row['family'], 'method': row.get('left', row.get('method', '')),
+                    'baseline': row.get('right', row.get('baseline', '')), 'metric': row['metric'],
+                    'artifact_id': f'{folder}/{name}', 'sha256': hashlib.sha256(payload).hexdigest()})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return records
+
+
 def pareto(points: list[dict[str, float]]) -> list[bool]:
     """Maximize quality and minimize cost; preserve identical nondominated ties."""
     import math

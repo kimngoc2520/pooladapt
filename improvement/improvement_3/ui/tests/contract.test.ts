@@ -30,3 +30,34 @@ describe('controlled F6 strategy contracts',()=>{
     for(const strategy_id of ['AUTO','S3','POOLADAPT_AGENTIC'])expect(queryRequest.safeParse({...body,strategy_id,fixed_k:20}).success).toBe(false);
   });
 });
+
+// Research display derives from verified records; fixtures are never benchmark results.
+import {frontier,cohortCount,anchorIdentity,methodStrategy,strategyName} from '@/lib/research';
+import {benchmark,strategies as registrySchema} from '@/lib/api/schemas';
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+const aggregates=JSON.parse(readFileSync(path.resolve(import.meta.dirname,'../../../../results/improvement_3/f6/dashboard_aggregates.json'),'utf8')).map((r:unknown)=>benchmark.parse(r));
+describe('current research and strategy presentation',()=>{
+  it('keeps all 40 verified aggregates, unique cohorts and exact observed frontier',()=>{
+    expect(aggregates).toHaveLength(40);expect(cohortCount(aggregates)).toBe(662);
+    const rows=aggregates.filter((r:typeof aggregates[number])=>r.dataset==='fiqa');
+    const names=rows.filter((r:typeof aggregates[number])=>frontier(rows,'nDCG@10').has(r.id)).map((r:typeof aggregates[number])=>r.method);
+    expect(names.sort()).toEqual(['skip','anchor_10','anchor_20','anchor_agentic_20'].sort());
+    expect(frontier(aggregates,'nDCG@10').size).toBe(0);
+    const r=rows[0];expect(frontier([r,{...r,id:'tied'}],'nDCG@10').size).toBe(2);
+  });
+  it('does not relabel historical AUTO or S3 as current agentic methods',()=>{
+    expect(methodStrategy('auto_pool_20')).toBe('AUTO');expect(methodStrategy('anchor_agentic_20')).toBe('POOLADAPT_AGENTIC');
+    expect(strategyName('S3')).toContain('Historical');expect(strategyName('AUTO')).not.toBe(strategyName('POOLADAPT_AGENTIC'));
+  });
+  it('marks only recorded source-leading anchors',()=>{
+    expect(anchorIdentity({bm25_rank:1,dense_rank:1} as Parameters<typeof anchorIdentity>[0])).toBe('Shared anchor');
+    expect(anchorIdentity({bm25_rank:null,dense_rank:null} as Parameters<typeof anchorIdentity>[0])).toBeNull();
+  });
+  it('retains current backend metadata and rejects unavailable method execution IDs',()=>{
+    const parsed=registrySchema.parse({schema_version:'ag3-strategies-v1',server_limits:{fixed_k:10,logical_ce_pairs:100,ce_attempt_pairs:100,retrieval_iterations:2,selection_rounds:5,duration_ms:30000,policy_actions:20,full_fallback_enabled:false,external_generation_authorized:false},surfaces:{playground:['S0','S1','ANCHOR','POOLADAPT_AGENTIC'],research_dashboard:[]},entries:[{id:'ANCHOR',active:true,budget_mode:'fixed',selector_id:'anchor',experimental:true,conditions:[],unavailable_reasons:[],display_name:'Anchor Selection',supported_budgets:[10,20,50]}]});
+    expect(parsed.entries[0].supported_budgets).toEqual([10,20,50]);
+    expect(queryRequest.safeParse({...body,strategy_id:'SAGE_ADAPTED'}).success).toBe(false);
+    expect(queryRequest.safeParse({...body,strategy_id:'PACE_EF'}).success).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
 <# Starts only the authorized AG4 fictional demo, using installed dependencies. #>
 [CmdletBinding()]
-param([ValidateRange(10, 1800)][int]$TimeoutSeconds = 300, [switch]$NoBrowser)
+param([ValidateRange(10, 1800)][int]$TimeoutSeconds = 300, [switch]$NoBrowser, [switch]$FixtureDemo, [switch]$Production)
 
 . (Join-Path $PSScriptRoot 'stop_local.ps1') -AsLibrary
 
@@ -85,17 +85,22 @@ try {
             $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
             [Environment]::SetEnvironmentVariable($name, $variables[$name], 'Process')
         }
-        $backend = Start-Process -FilePath $python -ArgumentList '-B', '-m', 'improvement.improvement_3.tests.studio_local_models' -WorkingDirectory $script:StudioRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'backend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'backend.stderr.log')
+        $backendArguments = @('-B', '-m', 'improvement.improvement_3.tests.studio_local_models')
+        if ($FixtureDemo) {
+            $backendArguments = @('-B', '-m', 'improvement.improvement_3.api.serve', '--resource-factory', 'improvement.improvement_3.tests.fixtures:studio_registry', '--storage', 'results/improvement_3/ag4/local_demo/traces.sqlite3')
+        }
+        $backend = Start-Process -FilePath $python -ArgumentList $backendArguments -WorkingDirectory $script:StudioRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'backend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'backend.stderr.log')
         $state.processes = @((Get-StudioIdentity $backend.Id))
         Save-StudioState $state
         Write-Host 'Waiting for FastAPI readiness and registered local demo resources...'
         Wait-StudioEndpoint 'http://127.0.0.1:8000/health' {
             param($response)
-            $response.liveness -eq $true -and $response.readiness -eq $true -and 'local' -in $response.registered_corpora
+            $response.liveness -eq $true -and $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0)
         } $state 8000
 
         # A persistent PowerShell parent keeps npm.cmd and its Node children in one owned tree.
-        $command = "& '" + $npm.Replace("'", "''") + "' run dev; exit `$LASTEXITCODE"
+        $frontendMode = if ($Production) { 'start' } else { 'dev' }
+        $command = "& '" + $npm.Replace("'", "''") + "' run " + $frontendMode + "; exit `$LASTEXITCODE"
         $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
         # Only the backend inherits dedicated provider credentials. Never forward
         # it even to the frontend's Node server; restore the caller environment.
@@ -114,7 +119,7 @@ try {
         Write-Host 'Waiting for the Next.js proxy to reach the ready backend...'
         Wait-StudioEndpoint 'http://127.0.0.1:3000/api/pooladapt/health' {
             param($response)
-            $response.readiness -eq $true -and 'local' -in $response.registered_corpora
+            $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0)
         } $state 3000
         Update-StudioChildren $state
     } finally {

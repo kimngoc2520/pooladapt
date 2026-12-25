@@ -16,7 +16,7 @@ const metric = z.object({value:nullable,status:z.string(),unit:z.string(),source
 const generationAccounting=z.object({input_tokens:count.nullable(),output_tokens:count.nullable(),
   total_tokens:count.nullable(),thinking_tokens:count.nullable().optional(),answer_output_tokens:count.nullable().optional(),
   monetary_cost:z.string().regex(/^\d+(\.\d+)?$/).nullable(),cost_status:z.string(),
-  model_version:z.string().nullable().optional(),pricing:z.object({currency:z.string()}).nullable(),
+  provider:z.string().nullable().optional(),citation_status:z.string().optional(),model_version:z.string().nullable().optional(),pricing:z.object({currency:z.string()}).nullable(),
   synthetic:z.boolean()}).optional();
 const models = z.record(z.string(),z.object({model_id:z.string(),revision:z.string().nullable(),
   weights_sha256:z.string().nullable(),identity_status:z.string(),feature_schema_id:z.string().nullable()}).nullable());
@@ -48,11 +48,18 @@ export const execution = z.object({request_id:z.string().regex(/^[a-f0-9]{32}$/)
 export const health = z.object({liveness:z.boolean(),readiness:z.boolean(),registered_corpora:z.array(z.string()),reason_codes:z.array(z.string()),
   resource_readiness:z.record(z.string(),z.object({registered:z.boolean(),initialized:z.boolean(),operational:z.boolean(),state:z.string(),reason_codes:z.array(z.string())})).optional(),
   worker_status:z.string(),dependency_status:z.string(),resource_identity_status:z.string(),
-  corpus_capabilities:z.record(z.string(),z.object({generation_ready:z.boolean(),retry_ready:z.boolean(),reason_codes:z.array(z.string())})).optional()});
+  corpus_capabilities:z.record(z.string(),z.object({generation_ready:z.boolean(),retry_ready:z.boolean(),record_kind:kind.optional(),anchor_ready:z.boolean().optional(),reason_codes:z.array(z.string())})).optional()});
+const strategyMetadata={display_name:z.string().optional(),strategy_id:z.string().optional(),selection_mechanism:z.string().optional(),
+  budget_mechanism:z.string().optional(),supported_budgets:z.array(count).optional(),supported_datasets:z.array(z.string()).optional(),
+  required_resources:z.array(z.string()).optional(),available:z.boolean().optional(),live_executable:z.boolean().optional(),
+  offline_results_available:z.boolean().optional(),experimental_status:z.string().optional(),unavailable_reason:z.string().nullable().optional(),
+  availability:z.object({live:z.boolean(),offline_benchmark:z.boolean(),fixture_adapter:z.boolean()}).optional()};
 export const strategies = z.object({schema_version:z.literal('ag3-strategies-v1'),server_limits:z.object({fixed_k:count,logical_ce_pairs:count,
   ce_attempt_pairs:count,retrieval_iterations:count,selection_rounds:count,duration_ms:count,policy_actions:count,full_fallback_enabled:z.boolean(),external_generation_authorized:z.boolean()}),
-  research_baselines:z.array(z.object({id:z.string(),display_name:z.string().optional(),available:z.boolean(),experimental:z.boolean(),research_only:z.boolean(),historical:z.boolean(),unavailable:z.boolean(),unavailable_reason:z.string().nullable()})).default([]),
-  entries:z.array(z.object({id:strategyId,active:z.boolean(),budget_mode:z.string(),selector_id:z.string(),experimental:z.boolean(),unavailable_reasons:z.array(z.string()),conditions:z.array(z.string())}))});
+  surfaces:z.object({playground:z.array(z.string()),research_dashboard:z.array(z.string())}).optional(),
+  research_baselines:z.array(z.object({...strategyMetadata,id:z.string(),available:z.boolean(),experimental:z.boolean(),research_only:z.boolean(),historical:z.boolean(),unavailable:z.boolean(),unavailable_reason:z.string().nullable()})).default([]),
+  entries:z.array(z.object({...strategyMetadata,id:strategyId,active:z.boolean(),budget_mode:z.string(),selector_id:z.string(),experimental:z.boolean(),unavailable_reasons:z.array(z.string()),conditions:z.array(z.string())}))});
+
 const event = z.object({event_id:z.string(),sequence:count,elapsed_ms:finite,phase:z.enum(['admitted','dispatched','completed','failed','internal','terminal']),
   state_before:z.string(),state_after:z.string(),action:z.string().nullable(),reason_codes:z.array(z.string()),pool_id:z.string().nullable(),
   pool_document_ids:z.array(z.string()),query_reference:z.string(),selected_document_ids:z.array(z.string()),requested_k:count.nullable(),
@@ -64,7 +71,7 @@ const service = z.object({record_kind:kind,status,strategy:strategyId,retry:z.bo
 export const trace = z.object({schema_version:z.literal('ag3-service-v1'),engine_trace:z.object({schema_version:z.enum(['ag1-trace-v1','ag3-trace-v1','ag5.4b-trace-v1']),
   request_id:z.string(),record_kind:kind,id_encoding:z.string(),source_commit:z.string(),config_sha256:z.string(),corpus_sha256:z.string(),
   requested_strategy_id:strategyId,effective_strategy_id:strategyId.nullable(),models,state:z.string(),outcome:z.string(),termination_reason:z.string().nullable(),
-  events:z.array(event),final_budget:budget,metrics:z.record(z.string(),metric),trace_complete:z.boolean(),auto_decisions:z.array(autoDecision).default([])}),service:service.nullable()});
+  events:z.array(event),final_budget:budget,metrics:z.record(z.string(),metric),trace_complete:z.boolean(),auto_decisions:z.array(autoDecision).default([])}),service:service.nullable(),generation_accounting:generationAccounting.nullable()});
 export const ranking = z.object({document_id:z.string(),final_rank:count.min(1),ce_score:nullable,
   score_status:z.enum(['available','unavailable','unselected']),cache_status:z.enum(['hit','miss','unknown','not_applicable'])});
 export const candidate = z.object({document_id:z.string(),original_rrf_rank:count.min(1),rrf_score:finite,bm25_rank:count.nullable(),dense_rank:count.nullable(),
@@ -76,7 +83,7 @@ export const inspection = z.object({schema_version:z.literal('ag4-inspection-v1'
       selected_document_ids:z.array(z.string()),budget_before:budget,budget_after:budget,ranking:z.array(ranking)})).max(20)})).max(10),
   models:models.optional(),config_sha256:z.string().optional()});
 const rate = z.object({numerator:count,denominator:count,value:nullable});
-const quantiles=z.object({n:count,missing:count,p50:nullable,p95:nullable});
+const quantiles=z.object({n:count,missing:count,p50:nullable,p95:nullable,mean:nullable.optional()});
 const baseMetrics = z.object({population:z.object({n:count,record_kind:kind,strategy_id:strategyId.nullable(),window:z.string()}),
   strategy_distribution:z.record(z.string(),count),status_counts:z.record(z.string(),count),usage_totals:counters,
   latency_ms:z.record(z.string(),quantiles),rates:z.object({retry:rate,fallback:rate,error:rate,abstention:rate}),
@@ -97,7 +104,9 @@ export const benchmark=z.object({id:z.string(),dataset:z.string(),split:z.string
   models,quality:z.record(z.string(),nullable),cost:z.record(z.string(),nullable),budget_utilization:nullable,
   provenance:z.object({artifact_id:z.string(),sha256:z.string(),source_commit:z.string(),approval_status:z.enum(['approved','exploratory_authorized'])}),
   frontier:z.record(z.string(),z.boolean())});
-export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),availability_reasons:z.array(z.string())});
+export const statistic=z.object({protocol:z.string(),dataset:z.string(),split:z.string(),family:z.string(),method:z.string(),baseline:z.string(),metric:z.string(),n:count,
+  difference:finite,ci95_low:finite,ci95_high:finite,holm_p:finite.min(0).max(1),family_size:count,artifact_id:z.string(),sha256:z.string()});
+export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),statistics:z.array(statistic).default([]),availability_reasons:z.array(z.string())});
 export type Execution=z.infer<typeof execution>;
 export type Inspection=z.infer<typeof inspection>;
 export type Trace=z.infer<typeof trace>;

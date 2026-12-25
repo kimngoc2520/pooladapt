@@ -20,6 +20,22 @@ from ..api.research_resources import create_research_registry
 from .test_api import resources
 
 
+@pytest.mark.parametrize('revision_key', ['revision', 'local_snapshot_directory_revision'])
+@pytest.mark.parametrize('weights', [
+    {'model.safetensors': 'safe', 'pytorch_model.bin': 'bin'},
+    {'pytorch_model.bin': 'bin'},
+])
+def test_loaded_model_reference_preserves_both_identity_contracts(revision_key, weights):
+    from ..api.local_resources import loaded_model_reference
+    model = {'model_id': 'fictional/model', revision_key: 'pinned', 'files': weights}
+    assert loaded_model_reference(model) == {
+        'model_id': 'fictional/model', 'revision': 'pinned',
+        'weights_sha256': weights.get('model.safetensors', 'bin'),
+        'identity_status': 'verified_loaded', 'feature_schema_id': None,
+    }
+    assert model == {'model_id': 'fictional/model', revision_key: 'pinned', 'files': weights}
+
+
 def fixture(tmp_path: Path, dataset: str = 'scifact'):
     """Create tiny pinned corpus/model/cache files; fake weights are never loaded."""
     corpus=tmp_path/'data'/dataset/'corpus.jsonl';corpus.parent.mkdir(parents=True)

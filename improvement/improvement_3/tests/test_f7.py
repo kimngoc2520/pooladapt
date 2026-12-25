@@ -177,3 +177,37 @@ def test_modal_import_closure_and_startup_syntax():
     for path in paths:
         if path.suffix == '.py':
             ast.parse(path.read_text(encoding='utf-8-sig'))
+
+
+def test_dashboard_paired_evidence_sanitized_and_protocol_families():
+    from ..api.experiments import statistical_evidence, f6_catalog
+    rows = statistical_evidence()
+    assert rows
+    assert {r['family_size'] for r in rows if r['protocol'] == 'F6' and r['family'] == 'primary'} == {12}
+    assert {r['family_size'] for r in rows if r['protocol'] == 'F5' and r['family'] == 'primary'} == {4}
+    assert all(not any(t in key for t in ('query_id', 'qrels', 'text', 'credential')) for row in rows for key in row)
+    assert all(r['ci95_low'] <= r['ci95_high'] and 0 <= r['holm_p'] <= 1 for r in rows)
+    assert len(f6_catalog()) == 40
+
+
+def test_dashboard_corrupt_statistics_fail_closed(monkeypatch):
+    from ..api.experiments import statistical_evidence
+    original = Path.read_bytes
+    def corrupt(path):
+        if path.as_posix().endswith('f6/statistical_results.csv'):
+            return b'corrupt'
+        return original(path)
+    monkeypatch.setattr(Path, 'read_bytes', corrupt)
+    rows = statistical_evidence()
+    assert not any(r['protocol'] == 'F6' for r in rows)
+    assert any(r['protocol'] == 'F5' for r in rows)
+
+
+def test_opt_in_studio_fixture_factory_has_no_neural_models():
+    from .fixtures import studio_registry
+    registry = studio_registry()
+    assert set(registry.corpora) == {'demo'}
+    resource = registry.corpora['demo']
+    assert resource.record_kind == 'mock' and resource.generator is None
+    assert resource.retriever.is_test_double
+    assert resource.reranker.reranker._model.is_test_double

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { existsSync,readFileSync } from 'node:fs';
 import path from 'node:path';
-import { cleanup,render,screen,fireEvent } from '@testing-library/react';
+import { cleanup,render,screen } from '@testing-library/react';
 import { afterEach,expect,it,vi } from 'vitest';
 import Playground from '@/features/playground/page';
 import { execution,trace } from '@/lib/api/schemas';
@@ -29,7 +29,7 @@ it.skipIf(!existsSync(saved))('parses and renders the actual saved Groq recovery
   trace.parse(artifact.trace);
   state.result=execution.parse(artifact.answer);state.active=artifact.answer.request_id;
   expect(artifact.answer.status).toBe('answered');
-  render(<Playground/>);fireEvent.change(screen.getByRole('combobox',{name:'Strategy'}),{target:{value:'S3'}});
+  render(<Playground/>);
   for(const text of [artifact.answer.answer,'Citation IDs: AG3-HANDCRAFT-000',
     'openai/gpt-oss-20b','0.00020545 USD','usage_based_estimate',
     'Logical CE pairs','Actual CE attempts','generation latency ms']){

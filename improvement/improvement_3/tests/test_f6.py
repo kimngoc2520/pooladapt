@@ -174,3 +174,87 @@ def test_archive_interoperability_and_pre_consolidation_source():
         data=z.read('improvement/improvement_3/evaluation/auto_replay.py')
         assert hashlib.sha256(data).hexdigest() in z.read('RESTORE.txt').decode()
         assert 'class ReplayRetriever' in data.decode()
+
+
+@pytest.mark.parametrize('failure', [None, 'tampered', 'existing', 'traversal'])
+def test_maintenance_history_verifies_before_restoring(tmp_path, monkeypatch, failure):
+    import hashlib
+    import zipfile
+    from ..tools import f6_maintenance
+    monkeypatch.setattr(f6_maintenance, 'ROOT', tmp_path)
+    name = 'results/improvement_3/ag5/old_report.md'
+    if failure == 'traversal':
+        name = 'results/improvement_3/ag5/../outside.md'
+    payload = b'unique historical negative finding'
+    manifest = {'format': 'pooladapt-maintenance-history-v1', 'archived': {
+        name: {'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}}}
+    archive = tmp_path/'results/improvement_3/archive/ag5_history.zip'
+    archive.parent.mkdir(parents=True)
+    with zipfile.ZipFile(archive, 'x') as handle:
+        handle.writestr('cleanup_manifest.json', json.dumps(manifest))
+        handle.writestr(name, b'tampered' if failure == 'tampered' else payload)
+    target = tmp_path/name
+    if failure == 'existing':
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b'preserve this newer work')
+    if failure:
+        with pytest.raises(ValueError):
+            f6_maintenance.history(restore=True)
+        if failure == 'existing':
+            assert target.read_bytes() == b'preserve this newer work'
+        else:
+            assert not target.exists()
+    else:
+        assert f6_maintenance.history() == {'verified_members': 1, 'restored': 0}
+        assert not target.exists()
+        assert f6_maintenance.history(restore=True) == {'verified_members': 1, 'restored': 1}
+        assert target.read_bytes() == payload
+        assert f6_maintenance.history(restore=True) == {'verified_members': 1, 'restored': 0}
+
+
+@pytest.mark.parametrize('nested', [False, True])
+@pytest.mark.parametrize('failure', [None, 'changed_archive', 'existing'])
+def test_recover_transport_members_without_running_research(tmp_path, monkeypatch, nested, failure):
+    import hashlib
+    import io
+    import zipfile
+    from ..tools import f6_maintenance as maintenance
+    monkeypatch.setattr(maintenance, 'ROOT', tmp_path)
+    payload = b'opaque fictional checkpoint bytes'
+    source = tmp_path/'results/improvement_3/retained.bin'
+    source.parent.mkdir(parents=True)
+    if nested:
+        part = io.BytesIO()
+        with zipfile.ZipFile(part, 'w') as handle:
+            handle.writestr('checkpoint.txt', payload)
+    with zipfile.ZipFile(source, 'w') as handle:
+        handle.writestr('parts/batch.bin' if nested else 'checkpoint.txt', part.getvalue() if nested else payload)
+    target = 'results/improvement_3/old/checkpoint.txt'
+    item = {'archive': source.relative_to(tmp_path).as_posix(),
+            'archive_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+            'member': 'checkpoint.txt', 'group': 'fixture', 'bytes': len(payload),
+            'sha256': hashlib.sha256(payload).hexdigest()}
+    if nested:
+        item['part'] = 'parts/batch.bin'
+    archive = tmp_path/'results/improvement_3/archive/ag5_history.zip'
+    archive.parent.mkdir()
+    with zipfile.ZipFile(archive, 'w') as handle:
+        handle.writestr('cleanup_manifest.json', json.dumps({'recoverable': {target: item}}))
+    if failure == 'changed_archive':
+        source.write_bytes(b'corrupt transport')
+    if failure == 'existing':
+        (tmp_path/target).parent.mkdir()
+        (tmp_path/target).write_bytes(b'preserve newer work')
+    if failure:
+        with pytest.raises(ValueError):
+            maintenance.recover(group='fixture', restore=True)
+        if failure == 'existing':
+            assert (tmp_path/target).read_bytes() == b'preserve newer work'
+        else:
+            assert not (tmp_path/target).exists()
+    else:
+        assert maintenance.recover(group='fixture') == {'verified_members': 1, 'missing': 1, 'restored': 0}
+        assert not (tmp_path/target).exists()
+        assert maintenance.recover(group='fixture', restore=True)['restored'] == 1
+        assert (tmp_path/target).read_bytes() == payload
+        assert maintenance.recover(group='fixture', restore=True)['restored'] == 0

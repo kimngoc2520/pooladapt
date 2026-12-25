@@ -84,3 +84,20 @@ def adapter(model: SyntheticCE | None = None, shared: Any = None) -> CrossEncode
 def engine(**kwargs: Any) -> AgentEngine:
     return AgentEngine(kwargs.pop('retriever', SyntheticRetriever()), kwargs.pop('reranker', adapter()),
                        evaluator=kwargs.pop('evaluator', SyntheticEvidence()), record_kind='mock', **kwargs)
+
+
+def studio_registry() -> Any:
+    """Explicit local Demo factory using existing arithmetic fixtures, no models.
+
+    The real API, canonical Anchor selector, ledger, traces and SQLite store are
+    exercised. Invented vectors/scores are never benchmark or physical latency.
+    """
+    from types import SimpleNamespace
+    import numpy as np
+    from ..api.dependencies import CorpusResources, ResourceRegistry
+    retriever = SyntheticRetriever()
+    vectors = np.random.default_rng(5401).normal(size=(100, 384))
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    retriever.dense = SimpleNamespace(document_ids=[f'synthetic-doc-{i:03}' for i in range(100)],
+                                      _document_embeddings=vectors)
+    return ResourceRegistry(corpora={'demo': CorpusResources(retriever, adapter(), record_kind='mock')})

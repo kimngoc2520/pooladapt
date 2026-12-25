@@ -58,6 +58,7 @@ def health(request: Request):
                                          if service.registry.registrations else 'owner-registered preloaded resources'),
             'reason_codes': [] if service.registry.corpora else ['CORPUS_UNAVAILABLE'],
             'corpus_capabilities': {key: {'generation_ready': service.generation_available(value),
+                                          'record_kind': value.record_kind,
                                           'retry_ready': value.reformulations is not None,
                                           'anchor_ready': service._anchor_ready(value),
                                           'f6_status': 'experimental_not_live_validated', 'reason_codes': []}
@@ -95,9 +96,11 @@ def requests(request: Request, limit: int = Query(25, ge=1, le=100), cursor: str
 
 @router.get('/experiments')
 def experiments():
-    from .experiments import CATALOG, f6_catalog
-    return {'schema_version': 'ag4-experiments-v1', 'items': list(CATALOG)+f6_catalog(),
-            'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not CATALOG and not f6_catalog() else []}
+    from .experiments import CATALOG, f6_catalog, statistical_evidence
+    rows = list(CATALOG) + f6_catalog()
+    return {'schema_version': 'ag4-experiments-v1', 'items': rows,
+            'statistics': statistical_evidence(),
+            'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not rows else []}
 
 
 @router.get('/experiments/{experiment_id}')

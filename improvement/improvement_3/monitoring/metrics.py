@@ -119,7 +119,7 @@ def aggregate(rows: list[dict[str, Any]], *, strategy: str | None = None, record
                 return None
             index = (len(values)-1)*p; low = int(index); high = min(low+1, len(values)-1)
             return values[low] + (values[high]-values[low])*(index-low)
-        return {'n': len(values), 'missing': count-len(values), 'p50': quantile(.5), 'p95': quantile(.95)}
+        return {'n': len(values), 'missing': count-len(values), 'p50': quantile(.5), 'p95': quantile(.95), 'mean': sum(values)/len(values) if values else None}
     return {'population': {'n': count, 'record_kind': record_kind, 'strategy_id': strategy, 'window': 'last 10000 persisted service observations'},
             'strategy_distribution': dict(Counter(row['strategy'] for row in selected)),
             'status_counts': dict(Counter(row['status'] for row in selected)),

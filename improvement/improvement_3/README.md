@@ -1,4 +1,174 @@
-# Improvement 3 - current entry point: F6.6 / F7.0
+# Improvement 3 - current entry point: Studio F7.1-F7.3
+
+## Tai nguyen va bao tri (2026-12-25, dung truoc F7.4)
+
+Các đường dẫn dưới đây tính từ repository root. Điểm vào hiện tại là README
+này; không thay đổi protocol, kết quả khoa học hoặc trạng thái F7.1–F7.3.
+
+- Runtime source: `agent/`, `adapters/`, `api/`, `resources/`, `cloud/`,
+  `monitoring/`, `schemas/`, `ui/`; kiểm thử ở `tests/`, `ui/tests/`.
+  `evaluation/`, `kaggle/`, `tools/`, `docs/` giữ vai trò tái lập và vận hành.
+- Kết quả chuẩn: [F6](../../results/improvement_3/f6/report_vi.md),
+  [AG5.5 closure](../../results/improvement_3/ag5/ag5_5_closure/),
+  `ag5/ag5_5a_scifact_evaluation/`, `ag5/ag5_5bc_cpu_import_v1/`.
+  Các nhóm AG1–AG4 và AG5 khác là bằng chứng lịch sử; không coi chúng là trạng
+  thái runtime hiện tại. Giữ nguyên đường dẫn frozen của kết quả và ledger.
+- Runtime SQLite local vẫn ở `results/improvement_3/ag4/local_demo/`;
+  lifecycle/log ở `ag4/local_dev/`. Giữ installed dependencies và `.next/`
+  đang phục vụ frontend. Không dời runtime chỉ để làm đẹp cây thư mục.
+
+**Nguồn cấu hình hiện có:** `api/research_resources.py:ResearchSpec` và
+`create_research_registry` là hợp đồng đăng ký; `resources/scifact_transfer.py:local_spec`
+đọc `results/improvement_3/ag5/ag5_3a/resource_registration.json`.
+`api/research_app.py` dùng `POOLADAPT_RESEARCH_CONFIG` và
+`POOLADAPT_RESEARCH_STORAGE`; đăng ký không đồng nghĩa với initialize.
+Không thêm registry thứ hai. `configs/ag3_local.example.json` chỉ là ví dụ.
+
+- SciFact corpus: `data/scifact/corpus.jsonl` (8,106,566 byte).
+  Cache dùng lại được: `results/improvement_3/ag5/resources/scifact_dense_gpu_v1/`
+  (`embeddings.npy`: 7,961,216 byte; 5,183 × 384 float32, đủ 5,183 hàng).
+  **Đăng ký local AG5.3A vẫn có `dense_cache: null` cho SciFact**; cache này
+  đã kiểm chứng nhưng chưa được khai báo làm runtime local thật. Cloud transfer
+  hiện chọn nó một cách tường minh; không sửa manifest lịch sử để giả định đã nạp.
+- FiQA corpus: `data/fiqa/corpus.jsonl` (47,949,497 byte).
+  Cache local đã khai báo: `results/cross_domain/fiqa_cache/dense/ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517/14140360f409a20890fbe0f01e9b58e9c661eb11289e947dd38a53777f13b99e/`
+  (`embeddings.npy`: 88,532,096 byte; 57,638 × 384 float32, đủ 57,638 hàng).
+  Không sao chép cache shared này vào Improvement 3.
+- Hai cache trên đã qua `verified_inputs`: SHA256 của corpus/vector/ID, thứ tự
+  document, model revision/files, L2 normalization theo block, title + space + text
+  không strip và max length 256 đều khớp. Embedding SHA256 lần lượt là
+  `7029349ba716ebf2ff31d353ee5cc0f49d2f02f1ec983e3e339520689af9915b` và
+  `a86cdf362d651c446044c5f9b4df0af80a717e1a1e8180deff2490b101186a07`.
+- Model lấy từ `local_snapshot` trong khai báo hiện có, không hardcode đường dẫn
+  máy cá nhân vào runtime source. MiniLM `all-MiniLM-L6-v2` revision
+  `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`; CE `ms-marco-MiniLM-L-6-v2`
+  revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`. Weights và tokenizer local
+  đã khớp SHA256. `api/local_resources.loaded_model_reference` dùng chung metadata
+  sau khi load thành công cho local và GPU; không thay đổi adapter Anchor/SAGE.
+
+**Các bản khác:** `ag5_3b_modal/transfer/` là transport copy, không phải cache
+local chuẩn. FiQA `results/cross_domain/fiqa_cache_complete/cache/` và hai bản
+`results/pooladapt_router/fiqa/f1/validation_extracted*/.../resource/` trùng hash
+với cache FiQA chuẩn (hai bản Router dùng chung hard link). Cache FiQA đuôi
+`491c78c4054cfd80209ec7e9c483cbd4eb9c17af8f53ea7cf9455bb40ce1d101` có hash khác;
+đây là checkpoint `INCOMPLETE` mới hoàn tất 4,352/57,638 hàng, không thay thế cho
+cache đã khai báo. 5,500 query embedding tại
+`results/pooladapt_router/fiqa/f2_f3/imports/run_v1/query_embeddings/` chỉ phục vụ
+research. Checkpoint, CE evaluation cache và query embedding không được gắn vào
+registry hay dọn theo tên file.
+
+**Local và Modal:** PID backend đã quan sát dùng
+`tests.fixtures:studio_registry` (FixtureDemo); frontend Next dùng proxy localhost.
+FixtureDemo không nạp corpus embeddings; mặc định `start_local.ps1` dùng demo
+fictional với model thật, không phải SciFact/FiQA. Không restart tiến trình trong
+lần bảo trì này. `cloud/modal_app.py` khai báo app `pooladapt-api`, workspace
+`mth1805`, environment `main`, resource version `pooladapt-modal-resources-v1`:
+`pooladapt-resources` mount read-only `/resources`, `pooladapt-runtime` mount
+`/runtime`. T4, 2 CPU, 8 GiB, scale-to-zero; source được đóng gói bằng allowlist.
+
+Kiểm tra Modal chỉ đọc xác nhận app deployed/0 tasks; đủ corpus, embeddings,
+ID/metadata và hai model/tokenizer trong Volume. Remote `registration.json`,
+metadata, IDs và transfer manifest khớp hash local; SHA256 transfer manifest là
+`160d90967ce20ec42d966e982e95e68d4b605012653f6df5e647a8401f65d1c8`.
+Corpus/vector/weights lớn chỉ xác nhận path + size và manifest-reported hash,
+chưa checksum lại nội dung remote; trạng thái `REUSABLE_PENDING_VERIFICATION`.
+Runtime có `traces.sqlite3`, `dispatch.jsonl`, `readiness.json`,
+`gpu_execution.json`, `cache_metadata.json`, `owner.lock`; chỉ kiểm tra hiện diện.
+Không thấy persisted BM25 trong resource listing; quy trình hiện có dựng BM25
+trong RAM khi owner initialize (`REBUILD_AT_RUNTIME`), chưa chạy bước đó.
+Không có tài nguyên corpus/model nào được xác định là thiếu hoặc cần upload lại.
+Deploy code tiếp theo có thể dùng lại Volume, nhưng không được coi là đã kiểm
+chứng init/GPU. F6 Dashboard đọc aggregate local có kiểm hash; Modal allowlist
+hiện chưa đóng gói `results/improvement_3/f6/`, nên dashboard cloud có thể rỗng.
+Nếu cần cloud parity, đóng gói F6 `manifest.json`, `dashboard_aggregates.json`,
+`statistical_results.csv`; thống kê F5 còn cần `manifest.json`,
+`statistical_results.csv`, `ablation_diagnostics.csv` từ
+`results/pooladapt_router/fiqa/f5/final/`. Đây là aggregate nhỏ có kiểm hash,
+thuộc bước tiếp theo; không upload raw research hay tài nguyên lớn lần nữa.
+
+### Historical archive and recovery
+
+[Archive local](../../results/improvement_3/archive/ag5_history.zip) giữ 46 tệp
+báo cáo/manifest/test evidence cũ với đường dẫn gốc và một `cleanup_manifest.json`
+chứa SHA256; archive không được publish (đã được gitignore). Hash ZIP:
+`78c26c0dfa3cba1c422c617d20dc074a933ce026d7ff6893d2c6f478442c349a`.
+Ba lần operational validation được gom tại đây, gồm cả thất bại. AG5 giảm từ
+42 xuống 16 nhóm; giữ các nhóm còn lại vì dependency và provenance.
+Các link lịch sử bên trong frozen documents/manifests cần phục hồi trước khi dùng;
+không viết lại hash hay đường dẫn trong chúng. Từ repository root:
+
+```powershell
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance history-verify
+# Chỉ khi cần mở lại tài liệu cũ / chạy verification lịch sử:
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance history-restore
+```
+
+Restore kiểm tra toàn bộ archive trước khi ghi, không ghi đè tệp khác nội dung,
+không chạy nghiên cứu. Ba bản transport byte-identical được thay bằng hard link,
+giữ nguyên đường dẫn `resource_upload_v1/fiqa_resources.bin` và hai
+`full_cohort_v1/inputs*/checkpoint_previous.bin`; bản giữ lại và hash nằm trong
+manifest của archive. Xem các package này là immutable. Nội dung logical không
+đổi; giảm 284,288,778 byte dữ liệu tệp duy nhất, chưa tính allocation NTFS.
+`npm test` nay chỉ in kết quả; muốn JUnit, đặt `POOLADAPT_TEST_REPORT_PATH` vào
+thư mục tạm. Lần kiểm tra đầu của bảo trì đã ghi đè log JUnit generated cũ
+`ag4/frontend_tests.xml`; chưa tìm thấy bản lưu để khôi phục log đó. Kết quả
+khoa học, protocol và ledger không bị ghi lại.
+
+### Second-pass cleanup and recovery (2026-12-25)
+
+?? b? c?c b?n checkpoint gi?i n?n SciFact (phi?n ??u + cumulative) v? FiQA,
+kh?ng b? d? li?u nghi?n c?u: m?i byte ?? kh?p archive g?c v? manifest/sidecar.
+Gi? nguy?n compressed output, final metrics, per-query results, frozen source
+packages, corpus/model/embedding, provider ledger v? database runtime. ?? x?a
+98 database pytest ??ng, output pytest c?, UV download cache; gi? SDK ?? c?i.
+Staging CPU ???c thay b?ng ch? d?n ph?c h?i t? package CPU g?c; m?t probe source
+kh?c bi?t n?m trong archive l?ch s? hi?n c?. Kh?ng th?m report/source file m?i.
+
+`cleanup_manifest.json` **b?n trong archive hi?n c?** ghi 287 ?nh x? ph?c h?i,
+hash archive/member, m?t probe source ???c l?u v? danh s?ch disposable ?? x?a.
+Kh?ng s?a immutable research manifests. Tr??c khi d?ng c?ng c? t?i l?p c?n c?c
+th? m?c gi?i n?n ho?c `prepare_ag55bc_cpu`, ph?c h?i nh?m t??ng ?ng t? repo root:
+
+```powershell
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance recover-verify
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance recover --group scifact-checkpoints
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance recover --group fiqa-checkpoints
+.\.f4-env\Scripts\python.exe -B -m improvement.improvement_3.tools.f6_maintenance recover --group cpu-staging
+```
+
+Ch? ch?y l?nh cho nh?m c?n d?ng; ki?m tra free space + 256 MiB d? ph?ng, hash
+m?i member tr??c khi ghi, kh?ng ghi ?? t?p kh?c n?i dung, kh?ng ch?y evaluator.
+Nh?m SciFact c?n kho?ng 1.29 GB; FiQA 2.60 GB; CPU staging 50.44 MB. C? th? d?ng
+`--group` v?i `recover-verify` ?? ch? ki?m tra m?t nh?m. Mu?n ph?c h?i probe source
+?? l?u c?ng c?c b?o c?o c?, d?ng `history-restore` ? tr?n. C?c l?nh ph?c h?i ch?
+??c archive local, kh?ng inference, qrels evaluation, cloud ho?c c?i dependency.
+Website v? Dashboard d?ng aggregate kh?ng c?n gi?i n?n checkpoint. C?c input
+packages v1/v2 v?n gi? v? kh?c frozen source/manifest; kh?ng coi l? tr?ng theo t?n.
+
+Studio now uses the current strategy metadata across its six existing routes.
+Overview explains the selection pipeline; Playground has four primary methods;
+Inspector links recorded candidates and source anchors; Agent Trace shows actual
+rounds; Research Dashboard separates verified replay evidence/statistical families;
+Monitoring separates logical work, attempts, cache reuse and unknown billing.
+Historical IDs/defaults remain compatible. SAGE is Pending Calibration; PACE is
+an offline adapted baseline. No F5/F6 result or frozen selection policy changed.
+
+For local review without neural inference, first run `npm.cmd run build` inside
+`ui/`, then from this repository root run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\improvement\improvement_3\start_local.ps1 -FixtureDemo -Production -NoBrowser
+```
+
+This opt-in uses the existing arithmetic test fixtures through the real FastAPI,
+engine, canonical selector and existing local demo SQLite store. All such records
+are labeled Demo/mock; they are not benchmark findings or physical neural latency.
+Omit `-Production` for development after stopping the managed instance. The
+existing `stop_local.ps1` stops only lifecycle-verified owned processes. The
+original model-demo startup default remains unchanged; `-FixtureDemo` is required
+for a no-neural-inference review. Generation is not offered in this review UI;
+previously saved answers/usage remain readable. Live generation/cloud validation
+remain separate work. No cloud initialization occurs from page navigation.
 
 F6 completes controlled offline integration of the frozen F5 Anchor selector.
 Engineering parity succeeds; adaptive Anchor does not establish an incremental
@@ -266,7 +436,7 @@ by this status. AG5.1 overall remains pending AG5.1B real-provider validation.
 
 See [generation configuration and accounting](docs/generation_configuration.md),
 [AG5.1B instructions (not executed)](docs/ag5_1b_provider_smoke.md), and the local
-[AG5.1A report](../../results/improvement_3/ag5/ag5_1a_report.md). PoolAdapt Studio
+[AG5.1A report (archived; recovery above)](#historical-archive-and-recovery). PoolAdapt Studio
 v0.1 stays unchanged; optional monetary estimates are in additive backend generation
 accounting while AG4's legacy monetary fields remain null. Synthetic answers and
 synthetic tariff arithmetic are functional test evidence, never research results.
