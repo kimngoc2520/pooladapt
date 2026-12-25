@@ -64,9 +64,6 @@ image = (modal.Image.debian_slim(python_version='3.11')
           'POOLADAPT_SOURCE_SHA256': SOURCE_SHA256,
           'OMP_NUM_THREADS': '2', 'OPENBLAS_NUM_THREADS': '2', 'TOKENIZERS_PARALLELISM': 'false'})
     .workdir('/app'))
-for source in source_files(ROOT):
-    image = image.add_local_file(source, '/app/'+source.relative_to(ROOT).as_posix())
-
 # The receipt is sanitized metadata, bound to these exact code/resources. No credential enters the image.
 if os.environ.get('POOLADAPT_LIVE_APPROVAL_JSON'):
     os.environ['POOLADAPT_SOURCE_SHA256'] = SOURCE_SHA256
@@ -74,6 +71,11 @@ if os.environ.get('POOLADAPT_LIVE_APPROVAL_JSON'):
     from .preflight import live_approval
     live_approval()
     image = image.env({'POOLADAPT_LIVE_APPROVAL_JSON': os.environ['POOLADAPT_LIVE_APPROVAL_JSON']})
+
+# Deferred source mounts must follow every image build/configuration step.
+for source in source_files(ROOT):
+    image = image.add_local_file(source, '/app/'+source.relative_to(ROOT).as_posix())
+
 
 app = modal.App(APP_NAME)
 resources = modal.Volume.from_name('pooladapt-resources', environment_name='main',

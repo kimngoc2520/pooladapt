@@ -783,7 +783,7 @@ test counts, examples, file hashes and AG4 prerequisites are recorded in
 `results/improvement_3/ag3/ag3_report.md` and `manifest.json`.
 
 
-### F7.4: local implementation; live verification pending approval
+### F7.4: local implementation; approved deployment rolled back
 
 Checkpoint `53d1c8d` preserves F7.1?F7.3 and cleanup. The live implementation
 reuses `mth1805/main/pooladapt-api`, `pooladapt-resources` (read-only),
@@ -832,3 +832,14 @@ Timings are overlapping observations: query encoding is inside dense retrieval;
 initialization is the corpus-owner load, not per-query time. Service allocation
 estimates exclude image build, idle and transport; actual invoices remain unknown.
 Live GPU execution, tokens, citations and costs require the approved smoke run.
+
+
+The owner-approved deployment of `42adcb1` on 2026-12-25 failed during Modal
+image assembly: receipt `image.env()` followed deferred local source mounts.
+The existing `mth1805/main/pooladapt-api` was rolled back to `53d1c8d`; Modal
+confirmed deployed with zero tasks. This attempt dispatched zero query requests,
+zero physical CE pairs and zero Groq calls. No live resource-content verification
+or answer validation occurred. CPU image-build charges remain unreconciled;
+no actual billing amount is asserted. The image-order correction and regression
+test are local only. The consumed deployment receipt is retained without reset.
+Studio remains available in Modal mode with initialization disabled after rollback.

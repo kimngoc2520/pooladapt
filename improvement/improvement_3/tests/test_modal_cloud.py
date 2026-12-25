@@ -123,3 +123,20 @@ def test_cloud_boundary_commits_dispatch_without_query_content(tmp_path,monkeypa
         assert 'attempt_started' in ledger and 'attempt_completed' in ledger
         assert 'FICTIONAL_FAILURE' not in ledger
         assert len(commits)>=2
+
+
+def test_live_receipt_image_configuration_precedes_deferred_source_mounts():
+    """Regression: Modal rejects image build steps after deferred add_local_file.
+
+    Inspect the live receipt branch as well as the default deployment path;
+    no image build, network, Secret lookup or GPU is performed.
+    """
+    import ast
+    from pathlib import Path
+    source=Path(__file__).parents[1]/'cloud/modal_app.py'
+    tree=ast.parse(source.read_text())
+    receipt=next(i for i,node in enumerate(tree.body) if isinstance(node,ast.If)
+        and 'POOLADAPT_LIVE_APPROVAL_JSON' in ast.unparse(node.test))
+    mounts=next(i for i,node in enumerate(tree.body) if isinstance(node,ast.For)
+        and 'image.add_local_file' in ast.unparse(node))
+    assert receipt<mounts, 'Approved receipt adds an image.env build step; mounts must be last'
