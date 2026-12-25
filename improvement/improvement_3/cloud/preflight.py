@@ -48,7 +48,8 @@ def live_approval() -> dict[str, Any] | None:
             or value.get('expected_app_id') != 'ap-qisH1aGRACwUoReHFU2bHm'
             or any(not re.fullmatch('[a-f0-9]{64}', value.get(key, '')) for key in ('source_sha256', 'resource_sha256'))
             or not re.fullmatch('[a-f0-9]{32}', value.get('authorization_id', ''))
-            or not approved <= now <= expires or (expires-approved).total_seconds() > 3600
+            or approved > now or not 0 < (expires-approved).total_seconds() <= 3600
+            or (now > expires and os.environ.get('POOLADAPT_NORMAL_OPERATION') != '1')
             or value.get('source_sha256') != os.environ.get('POOLADAPT_SOURCE_SHA256')
             or value.get('resource_sha256') != os.environ.get('POOLADAPT_RESOURCE_MANIFEST_SHA256')
             or value.get('evidence_policy') not in ('disabled', 'live-exact-coverage-v1')
@@ -69,6 +70,7 @@ class LiveBudget:
     Failed/uncertain dispatch consumes its allowance. Commits finish before GPU
     or Groq I/O; counters survive scale-to-zero and are never reset on restart.
     """
+    WINDOW_SECONDS = 1800
     LIMITS = {'queries': 12, 'ce_pairs': 600, 'generation': 6, 'initializations': 4}
 
     def __init__(self, path: Path, approval: dict[str, Any], commit: Any) -> None:
@@ -93,7 +95,7 @@ class LiveBudget:
             started = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, 'started_at')).fetchone()[0]
             row = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, name)).fetchone()
             used = row[0] if row else 0
-            if time.time()-started > 1800 or used+amount > self.LIMITS[name]:
+            if time.time()-started > self.WINDOW_SECONDS or used+amount > self.LIMITS[name]:
                 raise ValueError('LIVE_ALLOWANCE_EXHAUSTED')
             if dispatch_id is not None:
                 if not re.fullmatch('[a-f0-9]{32}', dispatch_id):
@@ -104,3 +106,40 @@ class LiveBudget:
                     raise ValueError('DUPLICATE_DISPATCH') from None
             db.execute('INSERT OR REPLACE INTO f74_allowance VALUES (?,?,?)', (identity, name, used+amount))
         self.commit()
+
+
+class UserBudget(LiveBudget):
+    """Independent UTC-day safeguards for authenticated, user-initiated work.
+
+    Compute reservations use measured-time tariff and worst requested service
+    time plus idle, not CE reduction. Cold-owner allowance is conservative.
+    These planning reservations are not an invoice or guaranteed billing cap.
+    """
+    WINDOW_SECONDS = 86400
+
+    def __init__(self, path: Path, commit: Any, config: dict[str, Any]) -> None:
+        from datetime import timedelta
+        now = datetime.now(timezone.utc)
+        day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        self.LIMITS = {'queries': config['queries'], 'ce_pairs': config['ce_pairs'],
+            'generation': config['generation'], 'initializations': config['initializations'],
+            'estimated_microusd': round(config['estimated_usd']*1000000)}
+        super().__init__(path, {'authorization_id': 'user-'+day.date().isoformat(),
+            'expires_at': (day+timedelta(days=1)).isoformat()}, commit)
+
+    def reserve_estimate(self, seconds: float = 0, generation_usd: str = '0') -> None:
+        """Reserve conservative estimated USD before dispatch, without refund/retry."""
+        self.reserve('estimated_microusd', max(1, math.ceil((seconds*RATE_PER_SECOND+float(generation_usd))*1000000)))
+
+
+def user_limits() -> dict[str, Any]:
+    """Read owner-only deployment configuration; browser input cannot raise limits."""
+    default = {'queries': 100, 'ce_pairs': 5000, 'generation': 20,
+        'initializations': 10, 'estimated_usd': 0.80}
+    value = json.loads(os.environ.get('POOLADAPT_USER_LIMITS_JSON', json.dumps(default)))
+    if (type(value) is not dict or set(value) != set(default)
+        or any(type(value[k]) is not int or not 1 <= value[k] <= 100000 for k in default if k != 'estimated_usd')
+        or type(value['estimated_usd']) not in (int, float) or not math.isfinite(value['estimated_usd'])
+        or not 0 < value['estimated_usd'] <= 100):
+        raise ValueError('INVALID_USER_SPENDING_SAFEGUARDS')
+    return value

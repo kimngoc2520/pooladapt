@@ -54,6 +54,8 @@ class CloudOwner:
         self.started = time.perf_counter()
         self.live_budget: Any = None
         self.live_approval: dict[str, Any] | None = None
+        self.validation_budget: Any = None
+        self.normal_cold_reserved = False
         for name, spec in specs.items():
             self.registry.register(name, (scifact_factory if name == 'scifact' else fiqa_factory)(spec))
 
@@ -184,7 +186,14 @@ class CloudOwner:
             resource.evaluator = LiveEvidenceEvaluator()
             resource.generator = create_groq_generator(
                 config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True),
-                reserve=lambda amount: self.live_budget.reserve('generation'))
+                reserve=self.reserve_generation)
+
+    def reserve_generation(self, amount: str) -> None:
+        """Bind every provider attempt to the current serialized request allowance."""
+        from .preflight import UserBudget
+        if isinstance(self.live_budget, UserBudget):
+            self.live_budget.reserve_estimate(generation_usd=amount)
+        self.live_budget.reserve('generation')
 
     def memory(self) -> dict[str, Any]:
         import resource
@@ -295,6 +304,7 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                 owner.live_approval = live_approval()
                 if owner.live_approval is not None:
                     owner.live_budget = LiveBudget(runtime/'traces.sqlite3', owner.live_approval, commit)
+                    owner.validation_budget = owner.live_budget
                 yield
             await anyio.to_thread.run_sync(commit)
     app.router.lifespan_context = lifespan
@@ -309,6 +319,19 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
             if request.method == 'POST':
                 if request.url.path not in ('/query', '/cloud/ready/scifact', '/cloud/ready/fiqa'):
                     return JSONResponse({'detail': 'LIVE_OPERATION_NOT_APPROVED'}, status_code=403)
+                try:
+                    if os.environ.get('POOLADAPT_NORMAL_OPERATION') == '1' and owner.live_approval:
+                        if request.headers.get('x-pooladapt-validation') == '1':
+                            owner.live_budget = owner.validation_budget
+                        else:
+                            from .preflight import UserBudget, user_limits
+                            owner.live_budget = UserBudget(runtime/'traces.sqlite3', commit, user_limits())
+                            if not owner.normal_cold_reserved:
+                                await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve_estimate(seconds=1260))
+                                owner.normal_cold_reserved = True
+                            await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve_estimate(seconds=180))
+                except ValueError:
+                    return JSONResponse({'detail': 'USER_SPENDING_ALLOWANCE_EXHAUSTED'}, status_code=409)
                 if owner.live_budget is None:
                     return JSONResponse({'detail': 'LIVE_APPROVAL_REQUIRED'}, status_code=403)
                 try:

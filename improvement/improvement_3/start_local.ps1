@@ -92,7 +92,7 @@ try {
         $variables.POOLADAPT_BACKEND_MODE = 'modal'
         $variables.POOLADAPT_PROXY_TIMEOUT_MS = '180000'
         # Explicit operator opt-in only after the consolidated live approval.
-        $variables.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED = $env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED
+        $variables.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED = if ($env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED) { $env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED } elseif ($settings) { $settings.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED } else { '0' }
     } else { $variables.POOLADAPT_BACKEND_MODE = 'local' }
     $previous = @{}
     try {

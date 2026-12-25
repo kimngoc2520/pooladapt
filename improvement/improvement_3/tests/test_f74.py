@@ -150,3 +150,56 @@ def test_cloud_query_body_cache_deduplication_and_durable_admission(tmp_path,mon
         assert client.post('/cloud/validate/scifact').status_code==403
         with sqlite3.connect(tmp_path/'runtime/traces.sqlite3') as db:
             assert db.execute("SELECT value FROM f74_allowance WHERE name='queries'").fetchone()==(1.0,)
+
+
+def test_manual_daily_safeguards_are_independent_from_automated_limits(tmp_path,monkeypatch):
+    from ..cloud.preflight import UserBudget,user_limits
+    path=tmp_path/'owned.sqlite3';SQLiteTraceStore(path)
+    config=user_limits();manual=UserBudget(path,lambda:None,config)
+    manual.reserve('queries',13)  # Normal use is not stopped at the automated 12-query cap.
+    automated=LiveBudget(path,approval(),lambda:None)
+    automated.reserve('queries',12)
+    with pytest.raises(ValueError):automated.reserve('queries')
+    manual.reserve_estimate(seconds=1260)
+    restarted=UserBudget(path,lambda:None,config)
+    with pytest.raises(ValueError):restarted.reserve_estimate(seconds=100000)
+    monkeypatch.setenv('POOLADAPT_USER_LIMITS_JSON',json.dumps(config|{'estimated_usd':-1}))
+    with pytest.raises(ValueError):user_limits()
+
+
+def test_expired_validation_scope_does_not_expire_owner_playground(monkeypatch,tmp_path):
+    from datetime import timedelta
+    now=datetime.now(timezone.utc)
+    old=approval()|{'approved_at':(now-timedelta(hours=2)).isoformat(),
+        'expires_at':(now-timedelta(hours=1,minutes=5)).isoformat()}
+    monkeypatch.setenv('POOLADAPT_SOURCE_SHA256','b'*64)
+    monkeypatch.setenv('POOLADAPT_RESOURCE_MANIFEST_SHA256','c'*64)
+    monkeypatch.setenv('POOLADAPT_LIVE_APPROVAL_JSON',json.dumps(old))
+    with pytest.raises(ValueError):live_approval()
+    monkeypatch.setenv('POOLADAPT_NORMAL_OPERATION','1')
+    assert live_approval()==old
+    path=tmp_path/'owned.sqlite3';SQLiteTraceStore(path)
+    with pytest.raises(ValueError,match='EXPIRED'):LiveBudget(path,old,lambda:None).reserve('queries')
+
+
+def test_normal_and_validation_http_admission_use_separate_durable_counters(tmp_path,monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from ..cloud import runtime,preflight
+    from .test_research_resources import fixture
+    from .test_api import resources
+    spec,_,_=fixture(tmp_path/'source')
+    monkeypatch.setattr(runtime,'cloud_specs',lambda path:{'scifact':spec})
+    monkeypatch.setattr(preflight,'live_approval',approval)
+    monkeypatch.setenv('POOLADAPT_NORMAL_OPERATION','1')
+    monkeypatch.setitem(sys.modules,'fcntl',SimpleNamespace(LOCK_EX=1,LOCK_NB=2,flock=lambda *a:None))
+    app=runtime.create_cloud_app(tmp_path/'source',tmp_path/'runtime',lambda:None)
+    with TestClient(app) as client:
+        owner=app.state.cloud_owner;owner.registry.corpora['scifact']=resources()
+        body=dict(query='Synthetic amber flowers',corpus_id='scifact',strategy_id='S0',fixed_k=10,client_request_id='e'*32)
+        assert client.post('/query',json=body).status_code==200
+        assert client.post('/query',json=body|{'client_request_id':'f'*32},headers={'x-pooladapt-validation':'1'}).status_code==200
+        with sqlite3.connect(tmp_path/'runtime/traces.sqlite3') as db:
+            queries=db.execute("SELECT approval,value FROM f74_allowance WHERE name='queries'").fetchall()
+        assert sorted(v for _,v in queries)==[1.0,1.0]
+        assert any(key.startswith('user-') for key,_ in queries)

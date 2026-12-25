@@ -70,7 +70,9 @@ if os.environ.get('POOLADAPT_LIVE_APPROVAL_JSON'):
     os.environ['POOLADAPT_RESOURCE_MANIFEST_SHA256'] = MANIFEST_SHA256
     from .preflight import live_approval
     live_approval()
-    image = image.env({'POOLADAPT_LIVE_APPROVAL_JSON': os.environ['POOLADAPT_LIVE_APPROVAL_JSON']})
+    from .preflight import user_limits
+    image = image.env({'POOLADAPT_LIVE_APPROVAL_JSON': os.environ['POOLADAPT_LIVE_APPROVAL_JSON'],
+        'POOLADAPT_NORMAL_OPERATION': '1', 'POOLADAPT_USER_LIMITS_JSON': json.dumps(user_limits())})
 
 # Deferred source mounts must follow every image build/configuration step.
 for source in source_files(ROOT):

@@ -783,12 +783,12 @@ test counts, examples, file hashes and AG4 prerequisites are recorded in
 `results/improvement_3/ag3/ag3_report.md` and `manifest.json`.
 
 
-### F7.4: local implementation; approved deployment rolled back
+### F7.4: live Modal retrieval and independent owner safeguards
 
 Checkpoint `53d1c8d` preserves F7.1?F7.3 and cleanup. The live implementation
 reuses `mth1805/main/pooladapt-api`, `pooladapt-resources` (read-only),
 `pooladapt-runtime`, and the backend-only `pooladapt-groq` Secret. No corpus/model
-upload, embedding regeneration, benchmark rerun or live validation is implied.
+upload, embedding regeneration or benchmark rerun is needed.
 
 ```powershell
 .\improvement\improvement_3\start_local.ps1 -Modal -Production
@@ -801,7 +801,8 @@ URL: `http://127.0.0.1:3000/`. Installed dependencies and an existing production
 build are required. Modal mode starts only Next.js, reusing ignored private
 connection.json; no local Groq key is needed. Only the verified PoolAdapt endpoint
 is accepted. After consolidated approval, the launching session may explicitly set
-`POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`. Initialize/switch in Playground;
+`POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`; the private connection file also
+retains the approved initialization preference. Initialize/switch in Playground;
 one corpus is resident. GET navigation/refresh/filtering reads local snapshots,
 never remote polling or retries. Readiness snapshots expire after 45 seconds;
 explicit initialization recovers from scale-to-zero. History filtering is labeled
@@ -823,23 +824,53 @@ It never reuses historical ledgers. Durable owned SQLite reservations enforce 12
 queries, 600 physical CE pairs including admission, 6 Groq attempts, 4 lifecycle
 actions, and a 30-minute dispatch window within at most one hour of approval.
 Uncertain attempts consume allowance. Expiry/commit failure blocks new dispatch;
-the validation image fails closed after receipt expiry. T4 remains max one/min
+automated dispatch fails closed after receipt expiry. T4 remains max one/min
 zero, concurrency one; recreate deployment prevents overlapping SQLite writers.
 Rollback restores pre-F7.4 checkpoint code against the same main Volumes, preserving
-resources. No automatic redeployment retry or production operation is allowed.
+resources. Approved compatibility redeployments retain the same validation counters; production is forbidden.
 
 Timings are overlapping observations: query encoding is inside dense retrieval;
 initialization is the corpus-owner load, not per-query time. Service allocation
 estimates exclude image build, idle and transport; actual invoices remain unknown.
-Live GPU execution, tokens, citations and costs require the approved smoke run.
+Live query timing is recorded independently of offline benchmark timing.
 
 
-The owner-approved deployment of `42adcb1` on 2026-12-25 failed during Modal
-image assembly: receipt `image.env()` followed deferred local source mounts.
-The existing `mth1805/main/pooladapt-api` was rolled back to `53d1c8d`; Modal
-confirmed deployed with zero tasks. This attempt dispatched zero query requests,
-zero physical CE pairs and zero Groq calls. No live resource-content verification
-or answer validation occurred. CPU image-build charges remain unreconciled;
-no actual billing amount is asserted. The image-order correction and regression
-test are local only. The consumed deployment receipt is retained without reset.
-Studio remains available in Modal mode with initialization disabled after rollback.
+The corrected `2738721` deployment succeeded on 2026-12-25 in main, followed
+by the approved owner-safeguard update. Both corpora and all four primary methods
+ran with real BM25, stored dense vectors, RRF and Tesla T4 CUDA CE inference.
+The browser checked Inspector, Trace, Dashboard and Monitoring without navigation
+query dispatch. Three approved smoke questions abstained under the unchanged
+experimental lexical gate; no Groq request was dispatched. Live provider output
+and citation validation therefore remain unverified. The earlier image-build
+failure was safely rolled back before this corrected deployment. No actual
+invoice amount is asserted; retain the minimal consumed approval receipts.
+The completed browser run used 12 queries, 360 physical CE attempts including
+30 admission pairs, and 170 score-cache hits; all requests succeeded. Query
+service latency was 0.399-17.902 seconds. No Groq attempt or token was used.
+Measured query service allocation estimates about $0.0163 at the configured
+tariff, excluding cold start, idle, image build and transport. The insufficient-
+evidence control also abstained. The GPU subsequently scales to zero.
+
+Start normal Studio with `./improvement/improvement_3/start_local.ps1 -Modal -Production -NoBrowser`;
+stop its owned local processes with `./improvement/improvement_3/stop_local.ps1`.
+
+
+Normal authenticated Playground operation is separate from automated validation.
+The server marks automated POSTs with an owner-only
+`POOLADAPT_AUTOMATED_VALIDATION=1` environment switch; browsers cannot set the
+upstream marker. Keep this switch enabled only for the approved automated run,
+then restart the local launcher without it. Automated reservations remain bound
+to the same authorization ID across compatibility redeployments; no counters reset.
+
+Owner-initiated queries use independent durable UTC-day safeguards. Configure
+`POOLADAPT_USER_LIMITS_JSON` in the deployment environment before the existing
+redeploy command; defaults are queries=100, ce_pairs=5000, generation=20,
+initializations=10 and estimated_usd=0.80. Browser controls cannot raise these
+limits. Conservative planning reserves up to 1260 seconds for each cold owner
+and 180 seconds per explicit request at the configured compute tariff, plus
+bounded Groq token estimates. Unused reservations are not refunded. The dollar
+safeguard can stop use before the count limits; it is an estimate, not a provider
+invoice cap. It excludes independent image-build/storage charges. Per-query
+pair/deadline limits, authentication, no background GPU polling and opt-in
+Groq generation remain enforced. Normal usage does not expire with the short
+automated-validation receipt; validation calls still expire and retain their caps.

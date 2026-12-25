@@ -30,6 +30,7 @@ export async function proxy(request:NextRequest,path:string){
   let target:ReturnType<typeof backendTarget>;
   try{target=backendTarget(process.env);}catch{return fail('BACKEND_CONFIGURATION_INVALID',503);}
   const {base,headers,cloud}=target;
+  if(cloud&&process.env.POOLADAPT_AUTOMATED_VALIDATION==='1')headers['X-PoolAdapt-Validation']='1';
   const key=base.origin+'/'+path+request.nextUrl.search;
   if(cloud&&request.method==='GET'){
     const saved=snapshots.get(key);
