@@ -9,6 +9,7 @@ from contextlib import contextmanager
 import time
 
 LATENCIES = ('retrieval', 'selector', 'reranker', 'generation', 'end_to_end')
+EXTRA_LATENCIES = ('initialization', 'query_embedding', 'bm25', 'dense', 'fusion', 'policy', 'evidence')
 COUNTERS = ('logical_spent', 'unique_pairs', 'ce_attempts_dispatched', 'successful_pairs', 'uncertain_pairs',
             'cache_hits', 'selection_rounds', 'retrieval_iterations', 'llm_calls')
 
@@ -100,7 +101,7 @@ def validate_observation(row: dict[str, Any]) -> None:
     require(type(row['retry']) is bool and type(row['fallback']) is bool)
     require(set(row['usage']) == set(COUNTERS))
     require(all(type(value) is int and value >= 0 for value in row['usage'].values()))
-    require(set(row['latency_ms']) == set(LATENCIES))
+    require(set(LATENCIES) <= set(row['latency_ms']) <= set(LATENCIES+EXTRA_LATENCIES))
     require(all(value is None or (type(value) in (int, float) and math.isfinite(value) and value >= 0)
                 for value in (*row['latency_ms'].values(), row['budget_utilization'])))
     require(row['budget_utilization'] is None or row['budget_utilization'] <= 1)
@@ -113,7 +114,7 @@ def aggregate(rows: list[dict[str, Any]], *, strategy: str | None = None, record
     selected = [row for row in rows if row['record_kind'] == record_kind and (strategy is None or row['strategy'] == strategy)]
     count = len(selected)
     def distribution(name: str) -> dict[str, Any]:
-        values = sorted(row['latency_ms'][name] for row in selected if row['latency_ms'][name] is not None)
+        values = sorted(row['latency_ms'].get(name) for row in selected if row['latency_ms'].get(name) is not None)
         def quantile(p: float) -> float | None:
             if not values:
                 return None
@@ -124,7 +125,7 @@ def aggregate(rows: list[dict[str, Any]], *, strategy: str | None = None, record
             'strategy_distribution': dict(Counter(row['strategy'] for row in selected)),
             'status_counts': dict(Counter(row['status'] for row in selected)),
             'usage_totals': {name: sum(row['usage'][name] for row in selected) for name in COUNTERS},
-            'latency_ms': {name: distribution(name) for name in LATENCIES},
+            'latency_ms': {name: distribution(name) for name in LATENCIES+EXTRA_LATENCIES},
             'rates': {name: {'numerator': sum(bool(predicate(row)) for row in selected), 'denominator': count,
                              'value': sum(bool(predicate(row)) for row in selected)/count if count else None}
                       for name, predicate in {'retry': lambda row: row['retry'], 'fallback': lambda row: row['fallback'],

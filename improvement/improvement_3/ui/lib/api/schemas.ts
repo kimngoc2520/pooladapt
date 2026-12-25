@@ -11,7 +11,7 @@ export const budget = z.object({logical_limit:count,logical_spent:count,logical_
   ce_attempt_limit:count,ce_attempts_dispatched:count,ce_attempts_remaining:count,unique_pairs:count,
   successful_pairs:count,uncertain_pairs:count,retrieval_iterations:count,policy_actions:count,
   remaining_duration_ms:finite}).passthrough();
-const timings = z.object({retrieval:nullable,selector:nullable,reranker:nullable,generation:nullable,end_to_end:nullable});
+const timings = z.object({retrieval:nullable,selector:nullable,reranker:nullable,generation:nullable,end_to_end:nullable,initialization:nullable.optional(),query_embedding:nullable.optional(),bm25:nullable.optional(),dense:nullable.optional(),fusion:nullable.optional(),policy:nullable.optional(),evidence:nullable.optional()});
 const metric = z.object({value:nullable,status:z.string(),unit:z.string(),source:z.string()});
 const generationAccounting=z.object({input_tokens:count.nullable(),output_tokens:count.nullable(),
   total_tokens:count.nullable(),thinking_tokens:count.nullable().optional(),answer_output_tokens:count.nullable().optional(),
@@ -30,8 +30,9 @@ export const queryRequest = z.object({query:z.string().min(1).max(4096).refine(x
   fixed_k:z.union([z.literal(10),z.literal(20),z.literal(50)]).optional(),
   limits:z.object({logical_ce_pairs:count.max(1000),ce_attempt_pairs:count.max(1000),retrieval_iterations:count.min(1).max(10),
     selection_rounds:count.min(1).max(20),duration_ms:count.min(1).max(120000)}).strict(),
+  client_request_id:z.string().regex(/^[a-f0-9]{32}$/).optional(),
   generation_mode:z.enum(['evidence_only','answer']),allow_fallback:z.boolean()}).strict().refine(x=>x.fixed_k===undefined||x.strategy_id==='S0'||x.strategy_id==='ANCHOR',{message:'fixed_k requires a fixed selector'});
-export const execution = z.object({request_id:z.string().regex(/^[a-f0-9]{32}$/),trace_id:z.string().nullable(),status,
+export const execution = z.object({candidate_previews:z.array(z.object({document_id:z.string(),source_id:z.string(),title:z.string(),text:z.string()})).default([]),request_id:z.string().regex(/^[a-f0-9]{32}$/),trace_id:z.string().nullable(),status,
   answer:z.string().nullable(),citations:z.array(z.string()),
   evidence:z.array(z.object({id:z.string(),title:z.string().optional(),text:z.string().optional(),reranker_score:finite.optional()}).passthrough()),
   candidates:z.array(z.object({id:z.string(),rank:count.min(1),rrf_score:finite,reranker_score:finite.optional()})),
@@ -44,8 +45,8 @@ export const execution = z.object({request_id:z.string().regex(/^[a-f0-9]{32}$/)
   usage:budget.extend({cache_hits:count,selection_rounds:count,input_tokens:count.nullable(),output_tokens:count.nullable(),monetary_cost:z.null()}),
   latency_ms:timings,evidence_assessment:z.object({status:z.string(),reason:z.string(),assessor_version:z.string().nullable(),document_ids:z.array(z.string())}),
   termination_reason:z.string(),fallback_used:z.boolean(),generation:z.object({status:z.string(),provider:z.string().nullable(),model_id:z.string().nullable(),
-    input_tokens:count.nullable(),output_tokens:count.nullable(),error_code:z.string().nullable(),accounting:generationAccounting}),models,config_sha256:z.string(),record_kind:kind});
-export const health = z.object({liveness:z.boolean(),readiness:z.boolean(),registered_corpora:z.array(z.string()),reason_codes:z.array(z.string()),
+    input_tokens:count.nullable(),output_tokens:count.nullable(),error_code:z.string().nullable(),citation_validation:z.string().optional(),citation_spans:z.array(z.object({document_id:z.string(),quote:z.string(),start:count,end:count}).passthrough()).default([]),accounting:generationAccounting}),models,config_sha256:z.string(),record_kind:kind});
+export const health = z.object({execution_environment:z.string().optional(),snapshot_only:z.boolean().optional(),cloud_initialization_authorized:z.boolean().optional(),liveness:z.boolean(),readiness:z.boolean(),registered_corpora:z.array(z.string()),reason_codes:z.array(z.string()),
   resource_readiness:z.record(z.string(),z.object({registered:z.boolean(),initialized:z.boolean(),operational:z.boolean(),state:z.string(),reason_codes:z.array(z.string())})).optional(),
   worker_status:z.string(),dependency_status:z.string(),resource_identity_status:z.string(),
   corpus_capabilities:z.record(z.string(),z.object({generation_ready:z.boolean(),retry_ready:z.boolean(),record_kind:kind.optional(),anchor_ready:z.boolean().optional(),reason_codes:z.array(z.string())})).optional()});
@@ -75,7 +76,7 @@ export const trace = z.object({schema_version:z.literal('ag3-service-v1'),engine
 export const ranking = z.object({document_id:z.string(),final_rank:count.min(1),ce_score:nullable,
   score_status:z.enum(['available','unavailable','unselected']),cache_status:z.enum(['hit','miss','unknown','not_applicable'])});
 export const candidate = z.object({document_id:z.string(),original_rrf_rank:count.min(1),rrf_score:finite,bm25_rank:count.nullable(),dense_rank:count.nullable(),
-  bm25_score:nullable,dense_score:nullable,in_bm25:z.boolean().nullable(),in_dense:z.boolean().nullable(),features:z.record(z.string(),nullable),selector_score:nullable,selector_identity:z.null()});
+  bm25_score:nullable,dense_score:nullable,in_bm25:z.boolean().nullable(),in_dense:z.boolean().nullable(),features:z.record(z.string(),nullable),selector_score:nullable,selector_identity:z.string().nullable(),anchor_similarity:nullable.optional(),mandatory_anchor:z.boolean().nullable().optional()});
 export const inspection = z.object({schema_version:z.literal('ag4-inspection-v1'),request_id:z.string(),availability_reasons:z.array(z.string()),
   pools:z.array(z.object({pool_id:z.string(),query_reference:z.string(),score_context_id:z.string(),retrieval_iteration:count,
     candidate_schema_id:z.string(),query_pool_schema_id:z.string().nullable(),query_pool_features:z.record(z.string(),nullable),degraded:z.boolean(),

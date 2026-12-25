@@ -104,6 +104,8 @@ class GenerationAccounting(BaseModel):
     monetary_cost: str | None = Field(default=None, max_length=100, pattern=r'^\d+(\.\d+)?$')
     cost_status: Literal['not_dispatched', 'unavailable', 'usage_based_estimate'] = 'not_dispatched'
     pricing: PricingRecord | None = None
+    citation_status: Literal['not_requested', 'validated_exact_quotes', 'validated_membership', 'rejected'] = 'not_requested'
+    actual_billed_usd: float | None = Field(default=None, ge=0)
     synthetic: bool = False
 
 

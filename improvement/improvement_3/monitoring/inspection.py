@@ -36,7 +36,10 @@ class InspectionRecorder:
                     'in_bm25': row.get('bm25_rank') is not None,
                     'in_dense': row.get('dense_rank') is not None,
                     'features': {name: feature.get(name) for name in FEATURES},
-                    'selector_score': None, 'selector_identity': None,
+                    'selector_score': row.get('_selector_telemetry', {}).get('selector_score'),
+                    'selector_identity': row.get('_selector_telemetry', {}).get('selector_identity'),
+                    'anchor_similarity': row.get('_selector_telemetry', {}).get('anchor_similarity'),
+                    'mandatory_anchor': row.get('_selector_telemetry', {}).get('mandatory_anchor'),
                 })
             # Only the registered numerical schema can contribute values. No keys
             # from arbitrary query/pool metadata are allowed to reach persistence.

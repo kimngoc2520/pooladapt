@@ -52,6 +52,8 @@ class CloudOwner:
         self.measurements: dict[str, Any] = {}
         self.active: str | None = None
         self.started = time.perf_counter()
+        self.live_budget: Any = None
+        self.live_approval: dict[str, Any] | None = None
         for name, spec in specs.items():
             self.registry.register(name, (scifact_factory if name == 'scifact' else fiqa_factory)(spec))
 
@@ -74,6 +76,7 @@ class CloudOwner:
             raise ValueError('UNKNOWN_RESEARCH_CORPUS')
         if self.active == dataset:
             return self.registry.resource_readiness()
+        initialization_started = time.perf_counter()
         if not lifecycle and dataset == 'fiqa' and not self.measurements.get('scifact', {}).get('operational'):
             raise ValueError('SCIFACT_VALIDATION_REQUIRED_FIRST')
         if psutil.virtual_memory().available < 3*1024**3:
@@ -105,8 +108,10 @@ class CloudOwner:
         self.registry.registrations[dataset] = factory
         before_hydrate = time.perf_counter()
         self.registry.initialize(dataset)
+        if self.live_budget is not None and self.models.models is not None:
+            self.models.models[1].before_dispatch = lambda count: self.live_budget.reserve('ce_pairs', count)
         self.active = dataset
-        self.measurements[dataset] = {'initialization_seconds': time.perf_counter()-before,
+        self.measurements[dataset] = {'initialization_seconds': time.perf_counter()-initialization_started,
             'corpus_and_bm25_seconds': bm25_seconds,
             'bm25_construction_seconds': construction['bm25_seconds'],
             'corpus_loading_and_owner_seconds': bm25_seconds-construction['bm25_seconds'],
@@ -151,6 +156,7 @@ class CloudOwner:
                 raise ValueError('LIFECYCLE_CE_INVALID')
             factory.state = 'operational'; factory.reason = None
             self.registry.corpora[dataset] = factory.resource
+            self.configure_live(factory.resource)
             self.measurements[dataset].update(operational=True,
                 lifecycle_probe_seconds=time.perf_counter()-started,
                 lifecycle_probe_logical_pairs=budget.logical,
@@ -162,6 +168,23 @@ class CloudOwner:
             raise
         self.persist('readiness', self.evidence())
         return self.registry.resource_readiness()
+
+    def configure_live(self, resource: Any) -> None:
+        """Bind the approved live gate and the existing Groq adapter, never historical ledgers."""
+        if self.live_budget is None or self.live_approval is None:
+            return
+        resource.execution_regime = 'modal_gpu_live'
+        from ..monitoring.compute_cost import ComputeRates
+        resource.compute_rates = ComputeRates('modal-public-2026-12-25', 'T4 FP32; 2 CPU; 8 GiB',
+            0.000150, 2*0.0000131, 8*0.00000222)
+        resource.initialization_ms = self.measurements[self.active]['initialization_seconds']*1000
+        if self.live_approval['evidence_policy'] == 'live-exact-coverage-v1':
+            from ..agent.evidence import LiveEvidenceEvaluator
+            from ..adapters.groq import GroqConfig, create_groq_generator
+            resource.evaluator = LiveEvidenceEvaluator()
+            resource.generator = create_groq_generator(
+                config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True),
+                reserve=lambda amount: self.live_budget.reserve('generation'))
 
     def memory(self) -> dict[str, Any]:
         import resource
@@ -245,7 +268,7 @@ class CloudOwner:
                         'inference_totals': {m.kind: dict(m.totals) for m in self.models.models} if self.models.models else {},
                         'events': [dict(e) for m in self.models.models for e in m.events] if self.models.models else []},
                 'cold_owner_seconds': time.perf_counter()-self.started,
-                'cpu_gpu_parity': 'NOT_VERIFIED', 'external_generation': False}
+                'cpu_gpu_parity': 'NOT_VERIFIED', 'external_generation': bool(self.live_approval and self.live_approval['evidence_policy'] == 'live-exact-coverage-v1')}
 
 
 def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None]) -> Any:
@@ -257,7 +280,8 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
     owner = CloudOwner(cloud_specs(resources), runtime, commit)
     runtime.mkdir(parents=True, exist_ok=True)
     app = create_app(lambda: owner.registry, storage_path=runtime/'traces.sqlite3',
-                     limits=ServiceLimits(duration_ms=120000), shared_roots=(resources,),
+                     limits=ServiceLimits(duration_ms=120000, selection_rounds=10, policy_actions=24,
+                                          external_generation_authorized=True), shared_roots=(resources,),
                      allowed_hosts=('*.modal.run', 'testserver', 'localhost'))
     original = app.router.lifespan_context
     @asynccontextmanager
@@ -267,6 +291,10 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             async with original(application):
                 application.state.cloud_owner = owner
+                from .preflight import live_approval, LiveBudget
+                owner.live_approval = live_approval()
+                if owner.live_approval is not None:
+                    owner.live_budget = LiveBudget(runtime/'traces.sqlite3', owner.live_approval, commit)
                 yield
             await anyio.to_thread.run_sync(commit)
     app.router.lifespan_context = lifespan
@@ -279,6 +307,27 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
             return JSONResponse({'detail': 'ADMISSION_LIMIT'}, status_code=503)
         try:
             if request.method == 'POST':
+                if request.url.path not in ('/query', '/cloud/ready/scifact', '/cloud/ready/fiqa'):
+                    return JSONResponse({'detail': 'LIVE_OPERATION_NOT_APPROVED'}, status_code=403)
+                if owner.live_budget is None:
+                    return JSONResponse({'detail': 'LIVE_APPROVAL_REQUIRED'}, status_code=403)
+                try:
+                    if request.url.path == '/query':
+                        from ..api.schemas import QueryRequest
+                        data = bytearray()
+                        async for chunk in request.stream():
+                            data.extend(chunk)
+                            if len(data) > 32768:
+                                return JSONResponse({'detail': 'REQUEST_TOO_LARGE'}, status_code=413)
+                        request._body = bytes(data)
+                        parsed = QueryRequest.model_validate_json(request._body)
+                        if not parsed.client_request_id:
+                            return JSONResponse({'detail': 'LIVE_DISPATCH_ID_REQUIRED'}, status_code=422)
+                        await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('queries', dispatch_id=parsed.client_request_id))
+                    elif request.url.path.startswith(('/cloud/ready/', '/cloud/initialize/', '/cloud/validate/')):
+                        await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('initializations'))
+                except ValueError:
+                    return JSONResponse({'detail': 'LIVE_ALLOWANCE_OR_REQUEST_REJECTED'}, status_code=409)
                 if sum(p.stat().st_size for p in runtime.rglob('*') if p.is_file()) > 256*1024**2:
                     return JSONResponse({'detail': 'RUNTIME_STORAGE_LIMIT'}, status_code=507)
                 if any(len(r.reranker._owned) >= 10000 for r in owner.registry.corpora.values()):

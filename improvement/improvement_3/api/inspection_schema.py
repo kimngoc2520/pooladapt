@@ -24,8 +24,10 @@ class Candidate(Closed):
     in_bm25: bool | None
     in_dense: bool | None
     features: dict[str, float | None]
-    selector_score: None = None
-    selector_identity: None = None
+    selector_score: float | None = None
+    selector_identity: Literal['f5-anchor-equal-weight-forced-v1'] | None = None
+    anchor_similarity: float | None = Field(default=None, ge=0, le=1)
+    mandatory_anchor: bool | None = None
 
     @field_validator('features')
     @classmethod

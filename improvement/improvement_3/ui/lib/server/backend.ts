@@ -11,6 +11,17 @@ async function bounded(stream:ReadableStream<Uint8Array>|null,limit:number):Prom
   finally{reader.releaseLock();}
   return Buffer.concat(chunks).toString('utf8');
 }
+// Process-local snapshots: navigation never wakes a GPU container. They are not readiness probes.
+type Snapshot={body:string;status:number;at:number};
+const state=globalThis as typeof globalThis & {pooladaptSnapshots?:Map<string,Snapshot>;pooladaptBusy?:boolean};
+const snapshots=state.pooladaptSnapshots??=new Map<string,Snapshot>();
+function remember(key:string,body:string,status:number){
+  snapshots.set(key,{body,status,at:Date.now()});
+  while(snapshots.size>40||[...snapshots.values()].reduce((n,v)=>n+Buffer.byteLength(v.body),0)>16*1024*1024)snapshots.delete(snapshots.keys().next().value!);
+}
+function initialHealth(){return {liveness:true,readiness:false,registered_corpora:['scifact','fiqa'],reason_codes:['EXPLICIT_CLOUD_INITIALIZATION_REQUIRED'],
+  worker_status:'not_checked',dependency_status:'not_checked',resource_identity_status:'not_checked',
+  resource_readiness:Object.fromEntries(['scifact','fiqa'].map(id=>[id,{registered:true,initialized:false,operational:false,state:'not_initialized',reason_codes:['EXPLICIT_CLOUD_INITIALIZATION_REQUIRED']}]))};}
 export async function proxy(request:NextRequest,path:string){
   if(!allowedRoute(path,request.method)||!allowedParams(path,request.nextUrl.searchParams))return fail('ROUTE_NOT_ALLOWED',400);
   if(path.startsWith('cloud/ready/')&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED!=='1')return fail('CLOUD_INITIALIZATION_NOT_AUTHORIZED',403);
@@ -19,6 +30,35 @@ export async function proxy(request:NextRequest,path:string){
   let target:ReturnType<typeof backendTarget>;
   try{target=backendTarget(process.env);}catch{return fail('BACKEND_CONFIGURATION_INVALID',503);}
   const {base,headers,cloud}=target;
+  const key=base.origin+'/'+path+request.nextUrl.search;
+  if(cloud&&request.method==='GET'){
+    const saved=snapshots.get(key);
+    if(path==='health'){
+      const payload=saved&&Date.now()-saved.at<45000?JSON.parse(saved.body):initialHealth();
+      return NextResponse.json({...payload,execution_environment:'modal_gpu',snapshot_only:true,
+        cloud_initialization_authorized:process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED==='1'},{headers:{'Cache-Control':'no-store'}});
+    }
+    if(path==='requests'&&!saved){
+      const history=snapshots.get(base.origin+'/requests?limit=100');
+      if(history&&Date.now()-history.at<1800000){
+        const payload=JSON.parse(history.body),params=request.nextUrl.searchParams;
+        // Filtering a bounded local snapshot must never masquerade as full retained history.
+        if(params.has('cursor'))return fail('SNAPSHOT_PAGE_UNAVAILABLE',409);
+        if(!Array.isArray(payload.items))return fail('SNAPSHOT_INCOMPATIBLE',502);
+        const rows=payload.items.filter((row:Record<string,string|number|null>)=>
+          (!params.has('strategy_id')||row.requested_strategy_id===params.get('strategy_id'))&&
+          (!params.has('request_id')||row.request_id===params.get('request_id'))&&
+          (!params.has('status')||row.status===params.get('status'))&&
+          (!params.has('budget')||row.logical_limit===Number(params.get('budget')))&&
+          (!params.has('from_time')||(typeof row.created_at==='string'&&row.created_at>=params.get('from_time')!))&&
+          (!params.has('to_time')||(typeof row.created_at==='string'&&row.created_at<=params.get('to_time')!)));
+        const limit=Number(params.get('limit')??25);if(!Number.isInteger(limit)||limit<1||limit>100)return fail('INVALID_REQUEST',422);
+        return NextResponse.json({...payload,items:rows.slice(0,limit),next_cursor:null,coverage:'Local snapshot of at most the latest 100 retained requests; captured after explicit cloud action. No cloud read.'});
+      }
+    }
+    if(!saved||Date.now()-saved.at>1800000)return fail('EXPLICIT_CLOUD_ACTION_REQUIRED',409);
+    return new NextResponse(saved.body,{status:saved.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  }
   let body:string|undefined;
   if(request.method==='POST'){
     const origin=request.headers.get('origin');
@@ -31,6 +71,8 @@ export async function proxy(request:NextRequest,path:string){
       else if(!cloud||!parsed||typeof parsed!=='object'||Array.isArray(parsed)||Object.keys(parsed).length!==0)throw new Error('LIFECYCLE_BODY');
     }catch{return fail('INVALID_REQUEST',422);}
   }
+  if(cloud&&state.pooladaptBusy)return fail('CLOUD_REQUEST_IN_FLIGHT',409);
+  if(cloud)state.pooladaptBusy=true;
   try{
     const url=new URL('/'+path,base);url.search=request.nextUrl.search;
     const timeout=Number(process.env.POOLADAPT_PROXY_TIMEOUT_MS??125000);
@@ -38,7 +80,21 @@ export async function proxy(request:NextRequest,path:string){
     const response=await fetch(url,{method:request.method,headers,body,cache:'no-store',redirect:'error',
       signal:AbortSignal.timeout(request.method==='POST'||cloud?timeout:15000)});
     const result=await bounded(response.body,6*1024*1024);
-    JSON.parse(result);
+    const parsedResult=JSON.parse(result);
+    if(cloud){
+      snapshots.delete(base.origin+'/health');
+      // Only this explicit POST permits a bounded metadata snapshot. GET navigation is local.
+      if(response.ok){
+        const paths=['health','strategies','experiments','metrics','requests?limit=100','metrics?record_kind=mock','metrics?record_kind=measured','metrics?record_kind=illustrative'];
+        if(path==='query'&&/^[a-f0-9]{32}$/.test(parsedResult.request_id))paths.push(`trace/${parsedResult.request_id}`,`inspection/${parsedResult.request_id}`);
+        for(const snapshotPath of paths){
+          try{const r=await fetch(new URL('/'+snapshotPath,base),{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+            const text=await bounded(r.body,6*1024*1024);JSON.parse(text);if(r.ok)remember(base.origin+'/'+snapshotPath,text,r.status);
+          }catch{/* Metadata failure never retries or repeats inference. */}
+        }
+      }
+    }
     return new NextResponse(result,{status:response.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
   }catch{return fail(request.method==='POST'?'EXECUTION_OUTCOME_UNKNOWN':'BACKEND_UNAVAILABLE',502);}
+  finally{if(cloud)state.pooladaptBusy=false;}
 }

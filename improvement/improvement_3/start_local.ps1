@@ -1,6 +1,6 @@
 <# Starts only the authorized AG4 fictional demo, using installed dependencies. #>
 [CmdletBinding()]
-param([ValidateRange(10, 1800)][int]$TimeoutSeconds = 300, [switch]$NoBrowser, [switch]$FixtureDemo, [switch]$Production)
+param([ValidateRange(10, 1800)][int]$TimeoutSeconds = 300, [switch]$NoBrowser, [switch]$FixtureDemo, [switch]$Production, [switch]$Modal)
 
 . (Join-Path $PSScriptRoot 'stop_local.ps1') -AsLibrary
 
@@ -36,6 +36,7 @@ function Wait-StudioEndpoint([string]$Url, [scriptblock]$Accept, $State, [int]$P
     throw "Timed out waiting for $Url. See logs in $script:StudioRun."
 }
 
+if ($Modal -and $FixtureDemo) { throw 'Choose either Modal or FixtureDemo.' }
 $lock = Get-StudioLock
 $created = $false
 $state = $null
@@ -50,7 +51,7 @@ try {
         }
         Remove-Item -LiteralPath $script:StudioState -Force
     }
-    foreach ($port in @(8000, 3000)) {
+    foreach ($port in $(if ($Modal) { @(3000) } else { @(8000, 3000) })) {
         $listeners = @(Get-StudioListeners $port)
         if ($listeners.Count) {
             throw "Port $port is already in use (PID $($listeners.OwningProcess -join ', ')). Stop that server manually; unmanaged processes will not be adopted or killed."
@@ -58,9 +59,9 @@ try {
     }
     # Verify process-tree inspection is permitted before launching anything.
     Get-CimInstance Win32_Process -Filter "ProcessId = $PID" -ErrorAction Stop | Out-Null
-    $python = Join-Path $script:StudioRoot '.task-report-env/Scripts/python.exe'
+    $python = Join-Path $script:StudioRoot '.f4-env/Scripts/python.exe'
     $ui = Join-Path $PSScriptRoot 'ui'
-    if (-not (Test-Path -LiteralPath $python)) { throw "Existing Python environment missing: $python" }
+    if (-not $Modal -and -not (Test-Path -LiteralPath $python)) { throw "Existing Python environment missing: $python" }
     if (-not (Test-Path -LiteralPath (Join-Path $ui 'node_modules/next/package.json'))) {
         throw 'Existing Next.js dependencies missing. This script does not install dependencies.'
     }
@@ -79,25 +80,41 @@ try {
         NEXT_TELEMETRY_DISABLED = '1'; PORT = '3000'
         npm_config_cache = (Join-Path $script:StudioRoot 'results/improvement_3/ag4/npm-cache')
     }
+    if ($Modal) {
+        $connection = Join-Path $script:StudioRoot 'results/improvement_3/ag5/ag5_3b_modal/private/connection.json'
+        $settings = if (Test-Path -LiteralPath $connection) { Get-Content -LiteralPath $connection -Raw | ConvertFrom-Json } else { $null }
+        foreach ($name in @('POOLADAPT_BACKEND_URL','POOLADAPT_MODAL_KEY','POOLADAPT_MODAL_SECRET')) {
+            $variables[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
+            if (-not $variables[$name] -and $settings) { $variables[$name] = $settings.$name }
+            if (-not $variables[$name]) { throw 'Missing private Modal proxy connection. Credentials remain server-side.' }
+        }
+        if ($variables.POOLADAPT_BACKEND_URL.TrimEnd('/') -ne 'https://mth1805--pooladapt-api-backend.us-east.modal.run') { throw 'Expected mth1805 PoolAdapt main endpoint only.' }
+        $variables.POOLADAPT_BACKEND_MODE = 'modal'
+        $variables.POOLADAPT_PROXY_TIMEOUT_MS = '180000'
+        # Explicit operator opt-in only after the consolidated live approval.
+        $variables.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED = $env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED
+    } else { $variables.POOLADAPT_BACKEND_MODE = 'local' }
     $previous = @{}
     try {
         foreach ($name in $variables.Keys) {
             $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
             [Environment]::SetEnvironmentVariable($name, $variables[$name], 'Process')
         }
-        $backendArguments = @('-B', '-m', 'improvement.improvement_3.tests.studio_local_models')
-        if ($FixtureDemo) {
-            $backendArguments = @('-B', '-m', 'improvement.improvement_3.api.serve', '--resource-factory', 'improvement.improvement_3.tests.fixtures:studio_registry', '--storage', 'results/improvement_3/ag4/local_demo/traces.sqlite3')
-        }
-        $backend = Start-Process -FilePath $python -ArgumentList $backendArguments -WorkingDirectory $script:StudioRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'backend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'backend.stderr.log')
-        $state.processes = @((Get-StudioIdentity $backend.Id))
-        Save-StudioState $state
-        Write-Host 'Waiting for FastAPI readiness and registered local demo resources...'
-        Wait-StudioEndpoint 'http://127.0.0.1:8000/health' {
-            param($response)
-            $response.liveness -eq $true -and $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0)
-        } $state 8000
+        if (-not $Modal) {
+            $backendArguments = @('-B', '-m', 'improvement.improvement_3.tests.studio_local_models')
+            if ($FixtureDemo) {
+                $backendArguments = @('-B', '-m', 'improvement.improvement_3.api.serve', '--resource-factory', 'improvement.improvement_3.tests.fixtures:studio_registry', '--storage', 'results/improvement_3/ag4/local_demo/traces.sqlite3')
+            }
+            $backend = Start-Process -FilePath $python -ArgumentList $backendArguments -WorkingDirectory $script:StudioRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $script:StudioRun 'backend.stdout.log') -RedirectStandardError (Join-Path $script:StudioRun 'backend.stderr.log')
+            $state.processes = @((Get-StudioIdentity $backend.Id))
+            Save-StudioState $state
+            Write-Host 'Waiting for FastAPI readiness and registered local demo resources...'
+            Wait-StudioEndpoint 'http://127.0.0.1:8000/health' {
+                param($response)
+                $response.liveness -eq $true -and $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0)
+            } $state 8000
 
+        }
         # A persistent PowerShell parent keeps npm.cmd and its Node children in one owned tree.
         $frontendMode = if ($Production) { 'start' } else { 'dev' }
         $command = "& '" + $npm.Replace("'", "''") + "' run " + $frontendMode + "; exit `$LASTEXITCODE"
@@ -119,7 +136,8 @@ try {
         Write-Host 'Waiting for the Next.js proxy to reach the ready backend...'
         Wait-StudioEndpoint 'http://127.0.0.1:3000/api/pooladapt/health' {
             param($response)
-            $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0)
+            if ($Modal) { $response.execution_environment -eq 'modal_gpu' -and $response.snapshot_only -eq $true }
+            else { $response.readiness -eq $true -and (@($response.registered_corpora | Where-Object { $_ -in @('local','demo') }).Count -gt 0) }
         } $state 3000
         Update-StudioChildren $state
     } finally {

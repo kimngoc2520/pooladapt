@@ -21,6 +21,7 @@ class GenerationResult:
     error_code: str | None = None
     dispatched: bool = False
     accounting: dict[str, Any] | None = None
+    citation_spans: tuple[dict[str, Any], ...] = ()
 
 
 class AnswerGenerator(Protocol):

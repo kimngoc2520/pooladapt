@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -45,27 +46,40 @@ def prepare(path: Path) -> dict:
 
 
 def main() -> None:
-    """Verify target workspace/app, stop only that writer, deploy once.
+    """Verify target workspace/app, recreate that writer, deploy once.
 
-    Stopping the named PoolAdapt app avoids overlapping Volume-backed writers.
+    Recreate strategy avoids overlapping Volume-backed SQLite writers.
     A failed replacement is reported; it is never automatically retried.
     """
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--receipt',type=Path,required=True)
-    args=parser.parse_args();r=prepare(args.receipt)
+    parser.add_argument('--live', action='store_true', help='Use the new F7.4 consolidated scope; no historical receipt reuse.')
+    args=parser.parse_args()
+    os.environ['MODAL_PROFILE']='mth1805'
+    os.environ['MODAL_ENVIRONMENT']='main'
+    if args.live:
+        # modal_app computes and verifies the current source/resource hashes.
+        os.environ['POOLADAPT_LIVE_APPROVAL_JSON']=args.receipt.read_text()
+        from .modal_app import SOURCE_SHA256, MANIFEST_SHA256
+        from .preflight import live_approval
+        r=live_approval()
+        if r is None or r.get('owner_confirmed_no_active_requests') is not True:
+            raise ValueError('FRESH_IDLE_TARGET_APPROVAL_REQUIRED')
+    else:
+        r=prepare(args.receipt)
     import modal
     workspace=modal.Workspace.from_context();workspace.hydrate()
     if workspace.name!='mth1805':raise ValueError('WORKSPACE_MISMATCH')
-    base=[sys.executable,'-m','modal']
+    base=[sys.executable,'-m','modal','--profile','mth1805']
     listing=subprocess.run(base+['app','list','--env','main','--json'],check=True,capture_output=True,text=True)
     rows=json.loads(listing.stdout)
     target(rows,r['expected_app_id'])
-    from ..evaluation.reservations import reserve
-    reserve(r,args.receipt,'deployment')
+    if not args.live:
+        from ..evaluation.reservations import reserve
+        reserve(r,args.receipt,'deployment')
     with args.receipt.with_suffix('.consumed.json').open('x') as handle:
         json.dump(dict(receipt_sha256=sha(args.receipt),state='DEPLOY_STARTED_NO_AUTOMATIC_RETRY'),handle)
-    subprocess.run(base+['app','stop','--env','main',r['expected_app_id']],check=True)
-    subprocess.run(base+['deploy','--env','main','-m','improvement.improvement_3.cloud.modal_app'],check=True)
+    subprocess.run(base+['deploy','--env','main','--strategy','recreate','-m','improvement.improvement_3.cloud.modal_app'],check=True)
 
 
 if __name__=='__main__':main()

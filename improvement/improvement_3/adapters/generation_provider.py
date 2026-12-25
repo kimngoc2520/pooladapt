@@ -73,6 +73,7 @@ class ConfigurableAnswerGenerator:
         dispatched = False
         accounting = GenerationAccounting(provider=self.provider, model_id=self.model_id, synthetic=self.is_test_double,
                                           pricing=self.pricing.snapshot() if self.pricing else None)
+        validated_spans: tuple[dict[str, Any], ...] = ()
         def complete(answer: str | None, citations: tuple[str, ...], code: str | None) -> GenerationResult:
             accounting.latency_ms = (time.monotonic()-started)*1000
             accounting.invocation_attempts = int(dispatched)
@@ -82,7 +83,8 @@ class ConfigurableAnswerGenerator:
                 accounting.cost_status = 'unavailable'
             return GenerationResult(answer, citations, self.model_id, accounting.input_tokens,
                                     accounting.output_tokens, self.provider, accounting.latency_ms,
-                                    'error' if code else 'answered', code, dispatched, accounting.model_dump())
+                                    'error' if code else 'answered', code, dispatched, accounting.model_dump(),
+                                    validated_spans if code is None else ())
         def failed(code: str) -> GenerationResult:
             return complete(None, (), code)
         if not self.available():
@@ -172,6 +174,7 @@ class ConfigurableAnswerGenerator:
                 return failed('TOKEN_LIMIT')
             if response.get('finish_reason') in ('length', 'max_tokens', 'content_filter'):
                 return failed('INVALID_GENERATION')
+            validated_spans = tuple(response.get('citation_spans', []))
             return complete(answer, tuple(citations), None)
         except (TimeoutError,):
             accounting.uncertain_invocations = 1

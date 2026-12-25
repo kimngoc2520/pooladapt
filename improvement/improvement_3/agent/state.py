@@ -136,3 +136,4 @@ class AgentResult:
     candidates: list[dict[str, Any]] = field(default_factory=list)
     selection_history: list[dict[str, Any]] = field(default_factory=list)
     inspection: dict[str, Any] | None = None
+    candidate_previews: list[dict[str, Any]] = field(default_factory=list)

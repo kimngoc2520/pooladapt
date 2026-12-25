@@ -113,8 +113,10 @@ def test_cloud_boundary_commits_dispatch_without_query_content(tmp_path,monkeypa
     with TestClient(app) as client:
         assert client.get('/health').json()['readiness'] is False
         owner=app.state.cloud_owner
-        monkeypatch.setattr(owner,'initialize',lambda dataset: (_ for _ in ()).throw(ValueError('FICTIONAL_FAILURE')))
-        response=client.post('/cloud/initialize/scifact')
+        assert client.post('/cloud/initialize/scifact').status_code==403
+        owner.live_budget=SimpleNamespace(reserve=lambda *args, **kwargs:None)
+        monkeypatch.setattr(owner,'ready',lambda dataset: (_ for _ in ()).throw(ValueError('FICTIONAL_FAILURE')))
+        response=client.post('/cloud/ready/scifact')
         assert response.status_code==503
         assert response.json()['detail']=='CLOUD_INITIALIZATION_UNAVAILABLE'
         ledger=(tmp_path/'runtime/dispatch.jsonl').read_text()

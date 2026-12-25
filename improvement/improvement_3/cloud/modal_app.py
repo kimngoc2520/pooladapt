@@ -34,6 +34,11 @@ def source_files(root: Path) -> list[Path]:
     names.add('improvement/improvement_3/configs/ag5_4b_evaluation.json')
     names.add('improvement/improvement_3/configs/ag5_5_execution.json')
     names.add('improvement/improvement_3/docs/ag5_4_protocol_freeze.md')
+    names.update(p.relative_to(root).as_posix() for p in (root/'improvement/improvement_3/configs').glob('*groq*.json'))
+    names.update({'results/improvement_3/f6/manifest.json', 'results/improvement_3/f6/dashboard_aggregates.json',
+        'results/improvement_3/f6/statistical_results.csv', 'results/pooladapt_router/fiqa/f5/final/manifest.json',
+        'results/pooladapt_router/fiqa/f5/final/statistical_results.csv',
+        'results/pooladapt_router/fiqa/f5/final/ablation_diagnostics.csv'})
     for directory in ('adapters', 'agent', 'api', 'monitoring', 'cloud', 'evaluation'):
         names.update(p.relative_to(root).as_posix() for p in (root/'improvement/improvement_3'/directory).glob('*.py'))
     names.discard('improvement/improvement_3/evaluation/f6.py')  # offline evaluator is not runtime source
@@ -53,7 +58,7 @@ SOURCE_SHA256 = hashlib.sha256(json.dumps({p.relative_to(ROOT).as_posix():
 image = (modal.Image.debian_slim(python_version='3.11')
     .pip_install('torch==2.7.1', 'sentence-transformers==5.1.2', 'transformers==4.57.3',
                  'numpy==2.2.6', 'rank-bm25==0.2.2', 'psutil==7.1.3', 'fastapi==0.123.5',
-                 'pydantic==2.12.5', 'scipy==1.16.3', 'scikit-learn==1.7.2', 'pyyaml==6.0.3')
+                 'pydantic==2.12.5', 'scipy==1.16.3', 'scikit-learn==1.7.2', 'pyyaml==6.0.3', 'httpx==0.28.1')
     .env({'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'HF_DATASETS_OFFLINE': '1',
           'POOLADAPT_RESOURCE_MANIFEST_SHA256': MANIFEST_SHA256,
           'POOLADAPT_SOURCE_SHA256': SOURCE_SHA256,
@@ -61,6 +66,14 @@ image = (modal.Image.debian_slim(python_version='3.11')
     .workdir('/app'))
 for source in source_files(ROOT):
     image = image.add_local_file(source, '/app/'+source.relative_to(ROOT).as_posix())
+
+# The receipt is sanitized metadata, bound to these exact code/resources. No credential enters the image.
+if os.environ.get('POOLADAPT_LIVE_APPROVAL_JSON'):
+    os.environ['POOLADAPT_SOURCE_SHA256'] = SOURCE_SHA256
+    os.environ['POOLADAPT_RESOURCE_MANIFEST_SHA256'] = MANIFEST_SHA256
+    from .preflight import live_approval
+    live_approval()
+    image = image.env({'POOLADAPT_LIVE_APPROVAL_JSON': os.environ['POOLADAPT_LIVE_APPROVAL_JSON']})
 
 app = modal.App(APP_NAME)
 resources = modal.Volume.from_name('pooladapt-resources', environment_name='main',
@@ -72,10 +85,12 @@ runtime = modal.Volume.from_name('pooladapt-runtime', environment_name='main', c
               volumes={'/resources': resources, '/runtime': runtime},
               min_containers=0, max_containers=1, buffer_containers=0,
               scaledown_window=60, timeout=180, startup_timeout=1200,
-              include_source=False)
+              include_source=False,
+              secrets=[modal.Secret.from_name('pooladapt-groq', environment_name='main',
+                       required_keys=['POOLADAPT_GROQ_API_KEY'])])
 @modal.concurrent(max_inputs=1)
 @modal.asgi_app(requires_proxy_auth=True)
 def backend():
-    """Protected ASGI endpoint; no LLM credentials enter this container."""
+    """Protected ASGI endpoint; only this backend receives the dedicated Groq Secret."""
     from improvement.improvement_3.cloud.runtime import create_cloud_app
     return create_cloud_app(Path('/resources'), Path('/runtime'), runtime.commit)

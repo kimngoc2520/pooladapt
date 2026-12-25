@@ -12,6 +12,6 @@ export function executionRequest(form:FormData,strategy:string,caps:z.infer<type
       selection_rounds:auto?caps.selection_rounds:Number(form.get('rounds')),
       retrieval_iterations:auto?1:Number(form.get('retrieval')),
       duration_ms:auto?Math.min(120000,caps.duration_ms):Number(form.get('duration'))},
-    generation_mode:auto?'evidence_only':String(form.get('generation_mode')),
+    generation_mode:auto&&strategy!=='POOLADAPT_AGENTIC'?'evidence_only':String(form.get('generation_mode')),
     allow_fallback:!auto&&form.get('fallback')==='on'};
 }

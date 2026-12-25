@@ -5,10 +5,16 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import os
+import math
+import re
+import sqlite3
+import time
+from contextlib import closing
 
 ROOT = Path(__file__).resolve().parents[3]
 RECEIPT = ROOT/'results/improvement_3/ag5/ag5_3b_modal/billing_approval.json'
-# Official public rates checked 2026-12-14; workspace rates take precedence.
+# Official public rates checked 2026-12-25; workspace rates take precedence.
 RATE_PER_SECOND = 0.000150 + 2*0.0000131 + 8*0.00000222
 PLANNED_GPU_SECONDS = 1800  # includes cold start, two corpora, tests and idle tail
 ESTIMATED_COMPUTE_USD = RATE_PER_SECOND*PLANNED_GPU_SECONDS
@@ -26,3 +32,75 @@ def require_billing_receipt() -> dict[str, Any]:
             or receipt.get('estimated_total_usd', 3) > 2):
         raise ValueError('BILLING_CREDITS_AND_TARGET_NOT_VERIFIED')
     return receipt
+
+
+def live_approval() -> dict[str, Any] | None:
+    """Read a new owner-approved validation scope; historical receipts never enable it."""
+    raw = os.environ.get('POOLADAPT_LIVE_APPROVAL_JSON')
+    if not raw:
+        return None
+    value = json.loads(raw)
+    now = datetime.now(timezone.utc)
+    approved = datetime.fromisoformat(value['approved_at'])
+    expires = datetime.fromisoformat(value['expires_at'])
+    if (value.get('approved') is not True or value.get('workspace') != 'mth1805'
+            or value.get('environment') != 'main' or value.get('app') != 'pooladapt-api'
+            or value.get('expected_app_id') != 'ap-qisH1aGRACwUoReHFU2bHm'
+            or any(not re.fullmatch('[a-f0-9]{64}', value.get(key, '')) for key in ('source_sha256', 'resource_sha256'))
+            or not re.fullmatch('[a-f0-9]{32}', value.get('authorization_id', ''))
+            or not approved <= now <= expires or (expires-approved).total_seconds() > 3600
+            or value.get('source_sha256') != os.environ.get('POOLADAPT_SOURCE_SHA256')
+            or value.get('resource_sha256') != os.environ.get('POOLADAPT_RESOURCE_MANIFEST_SHA256')
+            or value.get('evidence_policy') not in ('disabled', 'live-exact-coverage-v1')
+            or value.get('billing_verified') is not True
+            or type(value.get('available_credit_usd')) not in (int, float)
+            or not math.isfinite(value['available_credit_usd'])
+            or type(value.get('estimated_total_usd')) not in (int, float)
+            or not math.isfinite(value['estimated_total_usd'])
+            or value['available_credit_usd'] < value.get('estimated_total_usd', 2)
+            or not 0 < value.get('estimated_total_usd', 2) < 1):
+        raise ValueError('LIVE_APPROVAL_INVALID')
+    return value
+
+
+class LiveBudget:
+    """Durable conservative reservations in the existing owned runtime database.
+
+    Failed/uncertain dispatch consumes its allowance. Commits finish before GPU
+    or Groq I/O; counters survive scale-to-zero and are never reset on restart.
+    """
+    LIMITS = {'queries': 12, 'ce_pairs': 600, 'generation': 6, 'initializations': 4}
+
+    def __init__(self, path: Path, approval: dict[str, Any], commit: Any) -> None:
+        self.path, self.approval, self.commit = path, approval, commit
+        with closing(sqlite3.connect(path)) as db, db:
+            if db.execute('SELECT owner FROM ag3_owner').fetchall() != [('pooladapt-ag3-v1',)]:
+                raise ValueError('LIVE_STORAGE_NOT_OWNED')
+            db.execute('CREATE TABLE IF NOT EXISTS f74_allowance(approval TEXT, name TEXT, value REAL, PRIMARY KEY(approval,name))')
+            db.execute('CREATE TABLE IF NOT EXISTS f74_dispatch(approval TEXT, id TEXT, PRIMARY KEY(approval,id))')
+
+    def reserve(self, name: str, amount: int = 1, dispatch_id: str | None = None) -> None:
+        """Reserve atomically, including duplicate protection and a 30-minute work window."""
+        if name not in self.LIMITS or type(amount) is not int or amount < 1:
+            raise ValueError('LIVE_ALLOWANCE_INVALID')
+        expiry = datetime.fromisoformat(self.approval['expires_at']).timestamp()
+        if time.time() > expiry:
+            raise ValueError('LIVE_APPROVAL_EXPIRED')
+        identity = self.approval['authorization_id']
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute('INSERT OR IGNORE INTO f74_allowance VALUES (?,?,?)', (identity, 'started_at', time.time()))
+            started = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, 'started_at')).fetchone()[0]
+            row = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, name)).fetchone()
+            used = row[0] if row else 0
+            if time.time()-started > 1800 or used+amount > self.LIMITS[name]:
+                raise ValueError('LIVE_ALLOWANCE_EXHAUSTED')
+            if dispatch_id is not None:
+                if not re.fullmatch('[a-f0-9]{32}', dispatch_id):
+                    raise ValueError('LIVE_DISPATCH_ID_REQUIRED')
+                try:
+                    db.execute('INSERT INTO f74_dispatch VALUES (?,?)', (identity, dispatch_id))
+                except sqlite3.IntegrityError:
+                    raise ValueError('DUPLICATE_DISPATCH') from None
+            db.execute('INSERT OR REPLACE INTO f74_allowance VALUES (?,?,?)', (identity, name, used+amount))
+        self.commit()

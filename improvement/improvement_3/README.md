@@ -781,3 +781,54 @@ with a disclosed smoke-only observable evidence gate. It is an in-process ASGI
 check, not benchmark evaluation or external answer generation. Actual outcomes,
 test counts, examples, file hashes and AG4 prerequisites are recorded in
 `results/improvement_3/ag3/ag3_report.md` and `manifest.json`.
+
+
+### F7.4: local implementation; live verification pending approval
+
+Checkpoint `53d1c8d` preserves F7.1?F7.3 and cleanup. The live implementation
+reuses `mth1805/main/pooladapt-api`, `pooladapt-resources` (read-only),
+`pooladapt-runtime`, and the backend-only `pooladapt-groq` Secret. No corpus/model
+upload, embedding regeneration, benchmark rerun or live validation is implied.
+
+```powershell
+.\improvement\improvement_3\start_local.ps1 -Modal -Production
+# Independent offline fixtures:
+.\improvement\improvement_3\start_local.ps1 -FixtureDemo -Production
+.\improvement\improvement_3\stop_local.ps1
+```
+
+URL: `http://127.0.0.1:3000/`. Installed dependencies and an existing production
+build are required. Modal mode starts only Next.js, reusing ignored private
+connection.json; no local Groq key is needed. Only the verified PoolAdapt endpoint
+is accepted. After consolidated approval, the launching session may explicitly set
+`POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`. Initialize/switch in Playground;
+one corpus is resident. GET navigation/refresh/filtering reads local snapshots,
+never remote polling or retries. Readiness snapshots expire after 45 seconds;
+explicit initialization recovers from scale-to-zero. History filtering is labeled
+as at most the latest 100 captured records. Preview text/quotes stay transient.
+
+Generate Answer is opt-in for the four primary methods. The existing Groq client
+uses `openai/gpt-oss-20b`, low reasoning, strict JSON, 1024 output tokens maximum,
+and no retry/fallback. Send only the query and up to three CE-scored prefixes of
+1200 characters. All cited documents need unique exact quotes; Python computes
+Unicode offsets. Invalid replies never become valid answers. Experimental gate
+`live-exact-coverage-v1` requires all original query tokens in these prefixes.
+This lexical eligibility condition is not semantic entailment or calibrated
+quality. Activation requires explicit approval; frozen F5/F6 gates remain unchanged.
+
+Use existing `cloud.redeploy --live --receipt <private-path>` only after approval.
+The new sanitized receipt binds exact source/resource hashes, workspace/main/app
+ID, a fresh authorization ID, idle-target confirmation and current billing review.
+It never reuses historical ledgers. Durable owned SQLite reservations enforce 12
+queries, 600 physical CE pairs including admission, 6 Groq attempts, 4 lifecycle
+actions, and a 30-minute dispatch window within at most one hour of approval.
+Uncertain attempts consume allowance. Expiry/commit failure blocks new dispatch;
+the validation image fails closed after receipt expiry. T4 remains max one/min
+zero, concurrency one; recreate deployment prevents overlapping SQLite writers.
+Rollback restores pre-F7.4 checkpoint code against the same main Volumes, preserving
+resources. No automatic redeployment retry or production operation is allowed.
+
+Timings are overlapping observations: query encoding is inside dense retrieval;
+initialization is the corpus-owner load, not per-query time. Service allocation
+estimates exclude image build, idle and transport; actual invoices remain unknown.
+Live GPU execution, tokens, citations and costs require the approved smoke run.

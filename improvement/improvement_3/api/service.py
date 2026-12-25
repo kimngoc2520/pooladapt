@@ -11,7 +11,7 @@ from .dependencies import ResourceRegistry, ServiceLimits
 from .schemas import QueryRequest, QueryResponse
 from ..agent.orchestrator import AgentEngine
 from ..agent.state import EngineConfig, QueryContext
-from ..monitoring.metrics import COUNTERS, LATENCIES
+from ..monitoring.metrics import COUNTERS, LATENCIES, EXTRA_LATENCIES
 from ..monitoring.storage import SQLiteTraceStore
 from ..adapters.generation_contract import GenerationAccounting
 
@@ -121,7 +121,12 @@ class QueryService:
         answer, citations = None, []
         generation = {'status': 'not_requested', 'provider': None, 'model_id': None,
                       'input_tokens': None, 'output_tokens': None, 'error_code': None}
+        generation['citation_spans'] = []
+        generation['citation_validation'] = 'not_requested'
         latency = {name: result.usage['stage_latency_ms'].get(name) for name in LATENCIES}
+        latency.update({name: result.usage['stage_latency_ms'].get(name) for name in EXTRA_LATENCIES})
+        latency.update(getattr(resource.retriever, 'last_timings', {}))
+        latency['initialization'] = getattr(resource, 'initialization_ms', None)
         calls = 0
         accounting = GenerationAccounting(synthetic=resource.record_kind == 'mock').model_dump()
         if status == 'evidence_only' and request.generation_mode == 'answer':
@@ -129,6 +134,8 @@ class QueryService:
             # Pass the verdict's supported IDs, not arbitrary unscored tail rows.
             supported = set(result.assessment.document_ids)
             evidence = [row for row in result.evidence if row['id'] in supported]
+            if getattr(resource.generator, 'bounded_live_evidence', False):
+                evidence = [dict(row, text=row['text'][:1200]) for row in evidence[:3]]
             if not evidence:
                 status, reason = 'abstained', 'EVIDENCE_INSUFFICIENT'
             else:
@@ -158,6 +165,8 @@ class QueryService:
                     else:
                         status, reason = 'answered', 'ANSWER_COMPLETE'
                         answer, citations = generated.answer, list(generated.citation_document_ids)
+                        generation['citation_spans'] = list(generated.citation_spans)
+                        generation['citation_validation'] = 'validated_exact_quotes' if generated.citation_spans else 'validated_membership'
                 except Exception:
                     calls = 1  # Unknown dispatch after entering an arbitrary owner generator.
                     accounting = GenerationAccounting(invocation_attempts=1, uncertain_invocations=1,
@@ -167,6 +176,9 @@ class QueryService:
                 latency['generation'] = (time.perf_counter()-before)*1000
         elif status == 'evidence_only':
             generation['status'] = 'evidence_only'
+        accounting['citation_status'] = generation.get('citation_validation', 'rejected' if calls else 'not_requested')
+        if calls and status != 'answered':
+            accounting['citation_status'] = 'rejected'
         generation['accounting'] = accounting
         latency['end_to_end'] = (time.perf_counter()-started)*1000
         used = {name: result.usage.get(name, 0) for name in COUNTERS}
@@ -196,7 +208,7 @@ class QueryService:
                 'budget_violation': used['logical_spent'] > limits.logical_ce_pairs or used['ce_attempts_dispatched'] > limits.ce_attempt_pairs,
                 'cache_regime': ('unknown' if not used['logical_spent'] else 'no_reuse' if not used['cache_hits']
                                  else 'all_reused' if not used['ce_attempts_dispatched'] else 'mixed'),
-                'execution_regime': 'unknown',
+                'execution_regime': getattr(resource, 'execution_regime', 'unknown'),
                 **({'auto_policy_sha256': result.trace['auto_decisions'][0]['policy_sha256'],
                     'auto_policy_version': result.trace['auto_decisions'][0]['policy_version']}
                    if result.trace.get('auto_decisions') else {}),
@@ -216,6 +228,7 @@ class QueryService:
                                  termination_reason=reason, fallback_used=fallback, generation=generation,
                                  models=result.trace['models'], config_sha256=result.trace['config_sha256'], record_kind=resource.record_kind,
                                  auto_decisions=result.trace.get('auto_decisions',[]),
+                                 candidate_previews=result.candidate_previews,
                                  compute_accounting=estimate_compute(latency['end_to_end'],resource.compute_rates))
         return response
 

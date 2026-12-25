@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Mapping
 from typing import Any, Protocol
 
@@ -59,8 +60,17 @@ class HybridRetriever:
 
     def retrieve(self, context: QueryContext) -> RetrievalResult:
         from improvement.improvement_2.cross_domain.scripts.run_cross_domain import candidate_features, a1_features
+        started = time.perf_counter()
         sparse = self.bm25.retrieve(context.active_query, 100)
+        sparse_done = time.perf_counter()
+        model = getattr(self.dense, '_model', None)
+        before_embedding = getattr(model, 'totals', {}).get('latency_ms', 0)
         neural = self.dense.retrieve(context.active_query, 100)
+        dense_done = time.perf_counter()
+        self.last_timings = {'bm25': (sparse_done-started)*1000, 'dense': (dense_done-sparse_done)*1000}
+        totals = getattr(model, 'totals', {})
+        if 'latency_ms' in totals:
+            self.last_timings['query_embedding'] = totals['latency_ms']-before_embedding
         pool = []
         bm, de = {x['id']: x for x in sparse}, {x['id']: x for x in neural}
         for row in fuse_ranked_lists({'bm25': sparse, 'dense': neural}, top_n=100, k=60):
@@ -69,6 +79,7 @@ class HybridRetriever:
                 item[name+'_rank'] = source.get(row['id'], {}).get('rank')
                 item[name+'_score'] = source.get(row['id'], {}).get('score')
             pool.append(item)
+        self.last_timings['fusion'] = (time.perf_counter()-dense_done)*1000
         bundle = FeatureBundle(candidates=candidate_features(context.request_id, pool), degraded=len(pool) != 100)
         if len(pool) == 100:
             from pathlib import Path

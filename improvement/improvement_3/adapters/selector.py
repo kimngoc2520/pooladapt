@@ -45,6 +45,7 @@ class FrozenAnchorSelector:
         self.vector_provider = vector_provider
         self.ordered: tuple[str, ...] = ()
         self.request_id: str | None = None
+        self.telemetry: dict[str, dict[str, Any]] = {}
 
     @classmethod
     def from_dense(cls, dense: Any) -> FrozenAnchorSelector:
@@ -70,7 +71,23 @@ class FrozenAnchorSelector:
                 or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=2e-4)):
             raise EngineError('INVALID_SELECTION')
         vectors = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
-        self.ordered = tuple(order(candidates, 'anchor', np.clip(vectors @ vectors.T, 0, 1)))
+        similarity = np.clip(vectors @ vectors.T, 0, 1)
+        self.ordered = tuple(order(candidates, 'anchor', similarity))
+        # Observability only: reuse the same matrix and canonical normalization.
+        # Selection itself remains exclusively the canonical order() above.
+        from src.baselines.pace_ef import normalize_rrf_scores
+        anchors = []
+        for field in ('bm25_rank', 'dense_rank'):
+            available = [i for i, row in enumerate(candidates) if getattr(row, field) is not None]
+            index = min(available, key=lambda i: (getattr(candidates[i], field), candidates[i].rrf_rank, candidates[i].doc_id)) if available else 0
+            if index not in anchors:
+                anchors.append(index)
+        mean_similarity = similarity[:, anchors].mean(axis=1)
+        rho = normalize_rrf_scores([row.rrf_score for row in candidates])
+        self.telemetry = {row.doc_id: {'anchor_similarity': float(mean_similarity[i]),
+                                      'selector_score': float(.5*rho[i]+.5*mean_similarity[i]),
+                                      'selector_identity': self.version, 'mandatory_anchor': i in anchors}
+                          for i, row in enumerate(candidates)}
         self.request_id = context.request_id
 
     def select(self, context: QueryContext, pool: list[dict[str, Any]], features: FeatureBundle, k: int) -> list[str]:

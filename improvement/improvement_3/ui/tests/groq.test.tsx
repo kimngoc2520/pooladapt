@@ -49,3 +49,14 @@ it('keeps old AG4 responses without accounting compatible',()=>{
   void accounting;
   expect(execution.parse({...fixture,generation:legacy}).generation.accounting).toBeUndefined();
 });
+
+it('renders validated quotes with a request-bound Candidate Inspector link',()=>{
+ state.result=execution.parse({...fixture,candidate_previews:[{document_id:'hmac-note',source_id:'fictional-note',title:'Garden note',text:'Amber flowers need water.'}],
+  generation:{...fixture.generation,citation_validation:'validated_exact_quotes',citation_spans:[{document_id:'fictional-note',quote:'Amber flowers',start:0,end:13}]}});
+ render(<Playground/>);
+ const source=screen.getByRole('link',{name:'Garden note'});
+ expect(source.getAttribute('href')).toBe('/inspector?request_id='+'a'.repeat(32)+'&document=hmac-note');
+ expect(screen.getByText('Amber flowers')).toBeTruthy();
+ expect(screen.getByText(/Exact citations do not prove semantic faithfulness/)).toBeTruthy();
+ expect((screen.getByRole('checkbox',{name:'Generate Answer'}) as HTMLInputElement).checked).toBe(false);
+});

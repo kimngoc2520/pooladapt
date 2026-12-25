@@ -24,6 +24,7 @@ class QueryRequest(StrictModel):
     limits: RequestLimits = Field(default_factory=RequestLimits)
     generation_mode: Literal['evidence_only', 'answer'] = 'evidence_only'
     allow_fallback: bool = False
+    client_request_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
 
     @model_validator(mode='after')
     def fixed_budget_scope(self):
@@ -62,3 +63,4 @@ class QueryResponse(StrictModel):
     record_kind: str
     auto_decisions: list[dict[str, Any]] = Field(default_factory=list)
     compute_accounting: dict[str, Any] = Field(default_factory=dict)
+    candidate_previews: list[dict[str, Any]] = Field(default_factory=list)

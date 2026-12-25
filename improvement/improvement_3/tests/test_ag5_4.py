@@ -169,7 +169,7 @@ def test_approved_batch_merge_checks_hashes_and_skips_exact_resume_duplicates(tm
 def fake_owner(tmp_path, *, fail=False):
     owner=CloudOwner.__new__(CloudOwner)
     owner.specs={'scifact':None,'fiqa':None};owner.registry=ResourceRegistry()
-    owner.measurements={};owner.active=None
+    owner.measurements={};owner.active=None;owner.live_budget=None;owner.live_approval=None
     for dataset in owner.specs:
         owner.registry.registrations[dataset]=SimpleNamespace(state='registered',reason=None,resource=None,
             readiness=lambda:{'state':'registered'})

@@ -166,6 +166,8 @@ class AgentEngine:
                 if not isinstance(selector, FrozenAnchorSelector):
                     selector = FrozenAnchorSelector.from_dense(getattr(self.retriever, 'dense', None))
                 timed('selector', lambda: selector.prepare(state.context, state.pool))
+                for row in state.pool:
+                    row['_selector_telemetry'] = selector.telemetry.get(row['id'], {})
                 state.selection_order = selector.ordered
             state.ranking = tiered_ranking(state.pool, {})
             transition(Phase.ASSESSING, action, 'SHORT_POOL' if len(state.pool) < 100 else 'INITIAL_QUERY', before,
@@ -292,4 +294,8 @@ class AgentEngine:
                            assessment=state.evidence,
                            candidates=[{key: row[key] for key in ('id', 'rank', 'rrf_score', 'reranker_score') if key in row}
                                        for row in state.ranking], selection_history=state.selection_history,
-                           inspection=inspection.finish(payload) if inspection is not None else None)
+                           inspection=inspection.finish(payload) if inspection is not None else None,
+                           candidate_previews=[{'document_id': trace.ref(row['id']), 'source_id': row['id'],
+                                                'title': str(row.get('title', ''))[:300],
+                                                'text': str(row.get('text', ''))[:1200]}
+                                               for row in state.pool] if self.capture_inspection else [])

@@ -19,6 +19,7 @@ class BoundedGPU:
         self.model, self.kind, self.torch, self.batch_size = model, kind, torch_module, batch_size
         self.events: deque[dict[str, Any]] = deque(maxlen=512)
         self.totals = {'attempted': 0, 'successful': 0, 'uncertain': 0, 'batches': 0, 'latency_ms': 0.0}
+        self.before_dispatch: Any = None
         self.device = str(model.device)
         if not self.torch.cuda.is_available() or not self.device.startswith('cuda'):
             raise ValueError('CUDA_REQUIRED')
@@ -31,6 +32,8 @@ class BoundedGPU:
         output = []
         for start in range(0, len(values), self.batch_size):
             batch = values[start:start+self.batch_size]
+            if self.kind == 'cross_encoder' and self.before_dispatch is not None:
+                self.before_dispatch(len(batch))
             self.torch.cuda.synchronize()
             before = time.perf_counter()
             event = {'kind': self.kind, 'batch_size': len(batch), 'device': self.device,

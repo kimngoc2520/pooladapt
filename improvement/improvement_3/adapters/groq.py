@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -74,6 +74,7 @@ class GroqConfig:
     ledger_path: Path = DEFAULT_LEDGER
     authorization_id: str = 'groq_1'
     citation_diagnostics: bool = False
+    require_quotes: bool = False
 
     def __post_init__(self) -> None:
         if (type(self.enabled) is not bool or type(self.limits_acknowledged) is not bool
@@ -82,8 +83,9 @@ class GroqConfig:
                 or type(self.max_output_tokens) is not int or not 1 <= self.max_output_tokens <= 1024
                 or type(self.max_request_bytes) is not int or not 1 <= self.max_request_bytes <= 12000
                 or type(self.planning_input_tokens) is not int or not 1 <= self.planning_input_tokens <= 3000
-                or self.authorization_id not in {'groq_1','groq_citation_recovery_1'}
+                or self.authorization_id not in {'groq_1','groq_citation_recovery_1','f7_4_live'}
                 or type(self.citation_diagnostics) is not bool
+                or type(self.require_quotes) is not bool
                 or (self.citation_diagnostics and self.authorization_id != 'groq_citation_recovery_1')):
             raise ValueError('Invalid Groq smoke configuration')
 
@@ -212,8 +214,12 @@ def normalize_response(raw: dict[str, Any], payload: dict[str, Any],
 
 class GroqTransport:
     """Direct REST seam with injectable offline HTTP, no retries or substitutions."""
-    def __init__(self, config: GroqConfig, http_transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(self, config: GroqConfig, http_transport: httpx.BaseTransport | None = None,
+                 reserve: Callable[[str], None] | None = None) -> None:
         self.config,self.http_transport = config,http_transport
+        if config.authorization_id == 'f7_4_live' and reserve is None:
+            raise ValueError('LIVE_DURABLE_ALLOWANCE_REQUIRED')
+        self.reserve = reserve
         self.ledger = GroqLedger(config.ledger_path,config.authorization_id)
         self.diagnostics: dict[str, Any] = {}
 
@@ -233,12 +239,14 @@ class GroqTransport:
         if payload.get('model') != MODEL or payload['max_output_tokens'] > self.config.max_output_tokens:
             return failed('GENERATION_CONFIGURATION_INVALID')
         body = serialize_request(payload)
+        if self.config.require_quotes:
+            body['messages'][0]['content'] += ' Every cited document must have an exact unique supporting quote in citation_spans. Empty citation_spans cannot support an answer.'
         encoded = json.dumps(body,ensure_ascii=False,separators=(',',':')).encode('utf-8')
         if len(encoded) > self.config.max_request_bytes:
             return failed('GENERATION_INPUT_LIMIT')
         try:
             tariff = pricing()
-            self.ledger.reserve(tariff.amount(self.config.planning_input_tokens,self.config.max_output_tokens))
+            (self.reserve or self.ledger.reserve)(tariff.amount(self.config.planning_input_tokens,self.config.max_output_tokens))
             dispatched = True
             started = time.monotonic();deadline = started+min(timeout,self.config.timeout_seconds)
             with httpx.Client(timeout=min(timeout,self.config.timeout_seconds),transport=self.http_transport,
@@ -261,6 +269,10 @@ class GroqTransport:
                         raise ValueError('Invalid response')
                     citation_details: dict[str, Any] | None = {} if self.config.citation_diagnostics else None
                     result = normalize_response(raw,payload,citation_details)
+                    if self.config.require_quotes and not result.get('provider_error'):
+                        spans = result.get('citation_spans', [])
+                        if not spans or {row['document_id'] for row in spans} != set(result.get('citation_document_ids', [])):
+                            result['provider_error'] = 'INVALID_CITATION_SPAN'
                     if citation_details is not None:
                         self.diagnostics['citation_resolution'] = citation_details
                     result.update(generation_dispatched=True,counting_attempts=0)
@@ -281,12 +293,17 @@ class GroqTransport:
 
 
 def create_groq_generator(*, config: GroqConfig | None = None,
-                          http_transport: httpx.BaseTransport | None = None) -> ConfigurableAnswerGenerator:
+                          http_transport: httpx.BaseTransport | None = None,
+                          reserve: Callable[[str], None] | None = None) -> ConfigurableAnswerGenerator:
     """Use the existing grounded/cited generator and numerical accounting contract."""
     config = config or GroqConfig()
-    transport = GroqTransport(config,http_transport)
+    transport = GroqTransport(config,http_transport,reserve)
     generator = ConfigurableAnswerGenerator(transport,provider='groq',model_id=MODEL,authorized=config.enabled,
         config=GenerationConfig(max_output_tokens=config.max_output_tokens,timeout_seconds=config.timeout_seconds+10),
         pricing=pricing())
     generator.available = lambda: generator.authorized and transport.available()
+    if config.authorization_id == 'f7_4_live':
+        generator.config = GenerationConfig(max_output_tokens=config.max_output_tokens, timeout_seconds=config.timeout_seconds,
+                                            max_evidence_documents=3, max_input_characters=6000)
+        generator.bounded_live_evidence = True
     return generator
