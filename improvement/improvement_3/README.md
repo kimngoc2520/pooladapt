@@ -1,3 +1,77 @@
+# Improvement 3 - F7.7 release preparation
+
+Live generation uses `f77-extractive-v1`: Groq selects up to three complete,
+verbatim source sentences or abstains; the server never displays model-authored
+paraphrases in this mode. Request/context binding, eligible selected document
+membership and exact Unicode offsets remain mandatory. The previous policy
+validated citation structure but trusted paraphrases, and 160-character quote
+fragments could omit qualifications. Numeric, causal, entity and polarity
+elaboration is avoided by construction in the displayed excerpts. Relevance,
+answer sufficiency and the truth of a source still require review; no semantic
+confidence score or independent human validation is claimed. Historical adapter
+configurations and research algorithms are preserved.
+
+Vercel preview setup (no project or public deployment created in F7.7):
+
+- Repository `mth1805/pooladapt`, branch `experiment/pool-aware-reranking-router`.
+- Root `improvement/improvement_3/ui`; preset Next.js; Node **24.x** pinned in
+  package.json and lockfile; install `npm ci`; build `npm run build`; region iad1.
+- Enable Fluid compute. Query route is Node with maxDuration 300 seconds;
+  upstream timeout is 180 seconds plus one CPU-only reconciliation GET.
+- The production build uses only tracked files inside the configured UI root.
+  Outside-root Python/catalog access is local-development-only; hosted research
+  reads the existing Modal CPU history endpoint. No outside-root build setting
+  or model/data upload is needed.
+
+Required server environment values and their source:
+
+- `POOLADAPT_APP_ORIGIN`: exact canonical HTTPS preview domain chosen by owner,
+  without trailing slash. Update it if the preview domain changes.
+- `POOLADAPT_USERS_JSON`: owner-created invitation mapping as in ui/.env.example;
+  each user gets a unique random password of at least 32 characters and a role.
+- `POOLADAPT_BACKEND_MODE=modal`.
+- `POOLADAPT_BACKEND_URL=https://mth1805--pooladapt-api-backend.us-east.modal.run`.
+- `POOLADAPT_MODAL_KEY` and `POOLADAPT_MODAL_SECRET`: existing private server
+  proxy connection, copied through Vercel's protected environment UI.
+- `POOLADAPT_NEON_HISTORY=1`, `POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`,
+  `POOLADAPT_PROXY_TIMEOUT_MS=180000`.
+
+Do not set AUTOMATED_VALIDATION on Vercel. Neon and Groq credentials remain only
+in the existing Modal secrets; no NEXT_PUBLIC secret is needed. Authentication
+uses invitation HTTP Basic over HTTPS; it creates no authentication cookie or
+session signing secret. Same-origin JSON POSTs, trusted server identity, durable
+Neon user/global quotas and owner-only administration remain enforced. After
+configuring hosting, verify two-user isolation, canonical origin, cold start and
+saved-result recovery on that actual host before sharing invitations. Normal
+local startup remains the command in the earlier checkpoint below.
+
+The 48 operating points, 40 historical aggregates, 86 statistical records and
+SAGE's original **Calibrated — Experimental** measurements remain intact. The
+Dashboard explicitly marks the calibration as historical when the overall source
+hash differs. There is no new SAGE calibration or claim of current-runtime SLO
+certification. Runtime source comparison with the actual F7.6 deployment manifest
+shows 118/125 files unchanged, including all frozen retrieval/reranking/policy code.
+Neon remains authoritative; rollback must preserve the ledger and all charges.
+
+Official deployment constraints checked for F7.7:
+[Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions),
+[function duration](https://vercel.com/docs/functions/configuring-functions/duration),
+[build root](https://vercel.com/docs/builds/configure-a-build).
+Compact final validation counts are in `results/improvement_3/f77.json`.
+
+F7.7 frozen live validation: 8 executions through Playground, 2 extractive
+outputs (4/4 source-supported excerpt units), 5 abstentions and 1 provider
+failure. AI review found one overconservative abstention and one budget-limited
+case with undetermined answerability. Groq: 5 attempts, 4 responses, known usage
+5,346 input / 639 output tokens and $0.00113886 estimated cost; one attempt has
+unknown usage. Neon retains 190 CE charges including 30 initialization probes,
+2,160 conservative GPU seconds and $0.737568 reservations. Overall planning
+projection including CPU/build/admission margins is $0.795; actual invoice is
+unknown. The failed execution remains unknown in the ledger with its full CE
+reservation retained. No new inference is needed to reopen these saved results.
+
+---
+
 # Improvement 3 - current entry point: Studio F7.1-F7.3
 
 ## Tai nguyen va bao tri (2026-12-25, dung truoc F7.4)

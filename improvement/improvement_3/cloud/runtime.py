@@ -215,7 +215,7 @@ class CloudOwner:
                     raise ValueError('LIVE_EVIDENCE_CE_LOGIT_SEMANTICS_REQUIRED')
             resource.evaluator = LiveHybridEvidenceEvaluator() if hybrid else LiveEvidenceEvaluator()
             resource.generator = create_groq_generator(
-                config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True, assess_answerability=hybrid,quote_choice_mode=hybrid),
+                config=GroqConfig(enabled=True, limits_acknowledged=True, authorization_id='f7_4_live', require_quotes=True, assess_answerability=hybrid,quote_choice_mode=hybrid,extractive_only=hybrid),
                 reserve=self.reserve_generation)
 
     def reserve_generation(self, amount: str) -> None:
@@ -609,13 +609,13 @@ async def neon_boundary(owner: CloudOwner, request: Any, call_next: Any) -> Any:
         scopes['rate-'+store.principal+'-'+str(int(time.time()//60))] = ({'queries':1},{'queries':3})
         if request.headers.get('x-pooladapt-validation') == '1':
             approval = owner.live_approval
-            if (not approval or approval.get('campaign_kind') not in ('f75d','f76')
+            if (not approval or approval.get('campaign_kind') not in ('f75d','f76','f77')
                     or time.time()>datetime.fromisoformat(approval['expires_at']).timestamp()
                     or (approval.get('campaign_kind') == 'f75d' and parsed.generation_mode != 'evidence_only')):
                 return JSONResponse({'detail':'F75D_SCOPE_REQUIRED'},status_code=403)
             # Campaign allowance is isolated from normal website usage, as in v10.
             campaign_charges = {'queries':1+int(initialize),'ce_pairs':maximum,'initializations':int(initialize),'gpu_seconds':seconds}
-            if approval.get('campaign_kind') == 'f76':
+            if approval.get('campaign_kind') in ('f76','f77'):
                 # A bounded owner lease already includes these dispatches,
                 # initialization, request deadline, startup and idle margins.
                 if getattr(owner,'f76_lease_started',None) and time.monotonic()-owner.f76_lease_started<=480:

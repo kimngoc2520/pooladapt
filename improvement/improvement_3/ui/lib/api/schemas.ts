@@ -19,7 +19,7 @@ const generationAccounting=z.object({input_tokens:count.nullable(),output_tokens
   provider:z.string().nullable().optional(),citation_status:z.string().optional(),model_version:z.string().nullable().optional(),pricing:z.object({currency:z.string()}).nullable(),
   latency_ms:nullable.optional(),evidence_policy:z.string().nullable().optional(),evidence_verdict:z.string().nullable().optional(),generation_eligible:z.boolean().nullable().optional(),
   lexical_coverage:nullable.optional(),supporting_documents:count.nullable().optional(),max_ce_logit:nullable.optional(),max_dense_cosine:nullable.optional(),
-  evidence_reason:z.string().nullable().optional(),answer_support_status:z.string().optional(),synthetic:z.boolean()}).optional();
+  evidence_reason:z.string().nullable().optional(),answer_support_status:z.string().optional(),answer_form:z.enum(['generated','extractive']).optional(),claim_count:count.nullable().optional(),synthetic:z.boolean()}).optional();
 const models = z.record(z.string(),z.object({model_id:z.string(),revision:z.string().nullable(),
   weights_sha256:z.string().nullable(),identity_status:z.string(),feature_schema_id:z.string().nullable()}).nullable());
 export const autoDecision=z.object({policy_version:z.string(),policy_sha256:z.string(),mode:z.enum(['AUTO','AUTO_STABILITY','PREFIX_AGENTIC','POOLADAPT_AGENTIC']),
@@ -114,7 +114,7 @@ const calibration=z.object({status:z.enum(['Pending Calibration','Calibrated —
  datasets:z.record(z.string(),z.object({identity:z.record(z.string(),z.string()),status:z.string(),reason:z.string(),
   points:z.record(z.string(),z.object({calibration:timingSummary.nullable(),physical_predict:timingSummary.nullable(),held_out:timingSummary.nullable()})),
     scenarios:z.record(z.string(),z.object({feasibility_ceiling_k:count,held_out_n:count,attainment:nullable,prediction_mae_ms:nullable,decision_reason:z.string(),selected_k_distribution:z.record(z.string(),count).optional(),fallback_rate:nullable.optional()}))})),
- slo_scope:z.string().optional(),reserve_ms:finite.optional(),primary_slo_ms:finite.optional()});
+ runtime_compatibility:z.string().optional(),current_source_revision:z.string().nullable().optional(),slo_scope:z.string().optional(),reserve_ms:finite.optional(),primary_slo_ms:finite.optional()});
 export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),statistics:z.array(statistic).default([]),sage_calibration:calibration.optional(),availability_reasons:z.array(z.string())});
 export type Execution=z.infer<typeof execution>;
 export type Inspection=z.infer<typeof inspection>;

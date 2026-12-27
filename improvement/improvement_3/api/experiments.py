@@ -19,7 +19,15 @@ def research_snapshot(store: Any = None) -> dict[str, Any]:
             value = json.loads(path.read_text(encoding='utf-8')) if path.stat().st_size<512*1024 else {}
         research = value.get('research',{})
         if research.get('source_revision') != os.environ.get('POOLADAPT_SOURCE_SHA256'):
-            return {'calibration':{'status':'Incompatible Runtime','datasets':{}}} if research else {}
+            if not os.environ.get('POOLADAPT_SOURCE_SHA256'):
+                return {'calibration':{'status':'Incompatible Runtime','datasets':{}}} if research else {}
+            # This endpoint is a historical research catalog, never execution
+            # authorization. Keep immutable measurements and their original pins;
+            # explicitly decline to certify a different deployed runtime.
+            if research:
+                research = dict(research, calibration=dict(research['calibration'],
+                    runtime_compatibility='Historical calibration only. Current source differs; no current-runtime SLO certification or recalibration.',
+                    current_source_revision=os.environ.get('POOLADAPT_SOURCE_SHA256')))
         return research
     except (OSError,ValueError,TypeError):
         return {}

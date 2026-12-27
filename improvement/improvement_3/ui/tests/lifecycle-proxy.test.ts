@@ -2,7 +2,7 @@ import {it,expect,vi,afterEach} from 'vitest';
 vi.mock('server-only',()=>({}));
 import {NextRequest} from 'next/server';
 import {proxy} from '@/lib/server/backend';
-import {identity} from '@/lib/server/auth';
+import {identity,sameOrigin} from '@/lib/server/auth';
 afterEach(()=>{(globalThis as typeof globalThis & {pooladaptSnapshots?:Map<string,unknown>}).pooladaptSnapshots?.clear();vi.unstubAllGlobals();vi.unstubAllEnvs();});
 function setup(){
   vi.stubEnv('POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED','1');
@@ -115,6 +115,10 @@ it('reads durable history from the fixed CPU endpoint after proxy restart',async
  expect(fetcher.mock.calls[0][0].hostname).toBe('mth1805--pooladapt-api-history.us-east.modal.run');
  expect(fetcher.mock.calls[0][1].headers['Modal-Secret']).toBe('synthetic-secret');
  expect(await response.text()).not.toContain('synthetic-secret');
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({items:[]})));
+ const catalog=await proxy(new NextRequest('http://localhost:3103/api/pooladapt/experiments'),'experiments');
+ expect(catalog.status).toBe(200);expect(fetcher).toHaveBeenCalledTimes(2);
+ expect(fetcher.mock.calls[1][0].hostname).toBe('mth1805--pooladapt-api-history.us-east.modal.run');
 });
 it('fails closed if Neon history is unavailable without falling back to the GPU',async()=>{
  const fetcher=setup();vi.stubEnv('POOLADAPT_NEON_HISTORY','1');fetcher.mockRejectedValue(new Error('private connection detail'));
@@ -133,4 +137,19 @@ it('never replays inference when response delivery fails; only reconciles by ID 
  expect(fetcher.mock.calls.filter(([,options])=>options.method==='POST')).toHaveLength(1);
  expect(fetcher.mock.calls[1][0].pathname).toBe('/execution/'+'c'.repeat(32));
  expect(fetcher.mock.calls[1][0].hostname).toContain('pooladapt-api-history');
+});
+
+it('fails closed for production credentials, origins and owner-only administration',async()=>{
+ const fetcher=setup();vi.stubEnv('VERCEL','1');vi.stubEnv('POOLADAPT_APP_ORIGIN','https://studio.example');
+ const password='synthetic-long-password-for-test-12345';
+ vi.stubEnv('POOLADAPT_USERS_JSON',JSON.stringify({owner:{password,role:'owner'},alice:{password,role:'user'}}));
+ const auth=(name:string,pass=password)=>'Basic '+Buffer.from(name+':'+pass).toString('base64');
+ expect(identity(new NextRequest('https://evil.example/playground',{headers:{authorization:auth('owner')}}))).toBeNull();
+ expect(identity(new NextRequest('http://studio.example/playground',{headers:{authorization:auth('owner')}}))).toBeNull();
+ expect(identity(new NextRequest('https://studio.example/playground',{headers:{authorization:auth('owner','wrong')}}))).toBeNull();
+ expect(sameOrigin(new NextRequest('https://studio.example/api/pooladapt/query',{headers:{origin:'https://evil.example'}}))).toBe(false);
+ expect(sameOrigin(new NextRequest('https://studio.example/api/pooladapt/query',{headers:{origin:'https://studio.example'}}))).toBe(true);
+ const incoming=new NextRequest('https://studio.example/api/pooladapt/cloud/calibrate',{method:'POST',headers:{authorization:auth('alice'),'X-PoolAdapt-Principal':'pooladapt-owner'}});
+ expect((await proxy(incoming,'cloud/calibrate')).status).not.toBe(200);
+ expect(fetcher).not.toHaveBeenCalled();
 });

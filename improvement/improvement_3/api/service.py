@@ -189,7 +189,7 @@ class QueryService:
             accounting.update({key:signals[key] for key in ('generation_eligible','lexical_coverage',
                 'supporting_documents','max_ce_logit','max_dense_cosine','evidence_reason')})
             accounting.update(evidence_policy=result.assessment.assessor_version,evidence_verdict=result.assessment.status,
-                answer_support_status='provider_reports_supported' if status=='answered' else
+                answer_support_status=('extractive_quotes_only' if accounting.get('answer_form')=='extractive' else 'provider_reports_supported') if status=='answered' else
                 'provider_reports_conflicting' if calls and reason=='EVIDENCE_CONFLICTING' else
                 'provider_reports_insufficient' if calls and status=='abstained' else 'not_assessed')
         generation['accounting'] = accounting

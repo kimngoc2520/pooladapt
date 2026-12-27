@@ -116,7 +116,10 @@ class GenerationAccounting(BaseModel):
     max_ce_logit: float | None = None
     max_dense_cosine: float | None = None
     evidence_reason: Literal['RELEVANT_REQUIRES_ANSWERABILITY','NO_CORROBORATED_RELEVANCE'] | None = None
-    answer_support_status: Literal['not_assessed','provider_reports_supported','provider_reports_insufficient','provider_reports_conflicting'] = 'not_assessed'
+    answer_support_status: Literal['not_assessed','provider_reports_supported','provider_reports_insufficient','provider_reports_conflicting','extractive_quotes_only'] = 'not_assessed'
+    answer_form: Literal['generated','extractive'] = 'generated'
+    generation_policy: Literal['f77-extractive-v1'] | None = None
+    claim_count: int | None = Field(default=None, ge=0, le=3)
 
 
 def build_grounded_request(context: QueryContext, documents: list[dict[str, str]], *,

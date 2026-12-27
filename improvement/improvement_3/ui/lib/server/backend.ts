@@ -63,7 +63,7 @@ export async function proxy(request:NextRequest,path:string){
   const key=base.origin+'/'+path+request.nextUrl.search+(user&&!user.owner?'#'+user.principal:'');
   const neon=cloud&&process.env.POOLADAPT_NEON_HISTORY==='1';
   if(user&&!user.owner&&!neon)return fail('MULTI_USER_NEON_REQUIRED',503);
-  if(neon&&request.method==='GET'&&(path==='requests'||path==='metrics'||(path==='experiments'&&process.env.VERCEL)||/^(trace|inspection|execution)\//.test(path))){
+  if(neon&&request.method==='GET'&&(path==='requests'||path==='metrics'||path==='experiments'||/^(trace|inspection|execution)\//.test(path))){
     // Fixed, server-owned CPU endpoint in the same Modal app. No GPU activation,
     // browser credentials, laptop database or process-local history dependency.
     const historyBase=new URL('https://mth1805--pooladapt-api-history.us-east.modal.run');

@@ -10,6 +10,8 @@ venv/
 env/
 ENV/
 .env
+.f4-env/
+/diagnostics/
 
 # Testing and coverage
 .pytest_cache/

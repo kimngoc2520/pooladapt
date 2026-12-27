@@ -521,3 +521,26 @@ def test_initialization_failure_never_dispatches_or_retries_query(tmp_path,monke
             assert db.execute('SELECT count(*) FROM requests').fetchone()==(0,)
         events=[json.loads(line) for line in (tmp_path/'runtime/dispatch.jsonl').read_text().splitlines()]
         assert events[-2]['state']=='initialization_failed' and events[-1]['http_status']==503
+
+
+def test_f77_campaign_caps_do_not_reuse_prior_allowance():
+    from ..cloud.preflight import validation_limits
+    limits=dict(queries=10,ce_pairs=180,generation=8,initializations=2,gpu_seconds=2100,estimated_microusd=780000)
+    assert validation_limits(dict(campaign_kind='f77',campaign_limits=limits))==limits
+    for key,value in dict(queries=25,ce_pairs=1201,generation=21,gpu_seconds=2401,estimated_microusd=800001).items():
+        with pytest.raises(ValueError):validation_limits(dict(campaign_kind='f77',campaign_limits=limits|{key:value}))
+
+
+def test_f77_dashboard_retains_original_calibration_identity_with_explicit_runtime_notice(monkeypatch):
+    from ..api.experiments import research_snapshot
+    class Historical:
+        def research(self):
+            return {'research':{'source_revision':'a'*64,'items':[{'id':'historical'}],
+                'calibration':{'status':'Calibrated \u2014 Experimental','datasets':{'fixture':{'identity':{'source_revision':'a'*64}}}}}}
+    monkeypatch.setenv('POOLADAPT_SOURCE_SHA256','b'*64)
+    value=research_snapshot(Historical())
+    assert value['calibration']['status']=='Calibrated \u2014 Experimental'
+    assert value['calibration']['datasets']['fixture']['identity']['source_revision']=='a'*64
+    assert value['calibration']['current_source_revision']=='b'*64
+    assert 'Historical calibration only' in value['calibration']['runtime_compatibility']
+    assert value['items']==[{'id':'historical'}]

@@ -73,3 +73,11 @@ it('opens actual highlighted evidence when a numbered citation is clicked',()=>{
  expect(screen.getByText('live-hybrid-evidence-v2')).toBeTruthy();
  expect(screen.getByLabelText('Recorded execution stages')).toBeTruthy();
 });
+
+it('labels conservative excerpts separately from generated answers',()=>{
+ state.result=execution.parse({...fixture,generation:{...fixture.generation,accounting:{...fixture.generation.accounting,answer_form:'extractive',claim_count:1,answer_support_status:'extractive_quotes_only'}}});
+ render(<Playground/>);
+ expect(screen.getByRole('heading',{name:'Extractive evidence'})).toBeTruthy();
+ expect(screen.queryByRole('heading',{name:'Generated answer'})).toBeNull();
+ expect(screen.getByText(/No generated explanation is displayed/)).toBeTruthy();
+});

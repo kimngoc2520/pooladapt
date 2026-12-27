@@ -164,6 +164,11 @@ class ConfigurableAnswerGenerator:
                 return failed(provider_error)
             if response.get('evidence_status') in ('insufficient','conflicting'):
                 return complete(None,(),None,'EVIDENCE_CONFLICTING' if response['evidence_status']=='conflicting' else 'EVIDENCE_INSUFFICIENT')
+            if response.get('answer_form') == 'extractive':
+                accounting.answer_form = 'extractive'
+                accounting.generation_policy = 'f77-extractive-v1'
+                accounting.claim_count = response.get('claim_count')
+                accounting.answer_support_status = 'extractive_quotes_only'
             answer, citations = response.get('answer'), response.get('citation_document_ids')
             if type(answer) is not str or not answer.strip() or len(answer) > self.config.max_answer_characters:
                 return failed('INVALID_GENERATION')
