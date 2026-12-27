@@ -69,11 +69,12 @@ def runtime_identity(owner: Any, dataset: str) -> dict[str, str]:
         timing_instrumentation='delegating-tokenizer-and-CUDA-forward-hooks')
 
 
-def collect_profile(owner: Any) -> dict[str, Any]:
+def collect_profile(owner: Any, rows: list[dict] | None = None) -> dict[str, Any]:
     """Summarize physical samples only; no fabricated learned-policy results."""
-    path = owner.runtime/'f75_timings.jsonl.gz'
-    with gzip.open(path, 'rt', encoding='utf-8') as handle:
-        rows = [json.loads(line) for line in handle]
+    if rows is None:
+        path = owner.runtime/'f75_timings.jsonl.gz'
+        with gzip.open(path, 'rt', encoding='utf-8') as handle:
+            rows = [json.loads(line) for line in handle]
     datasets = {}
     for dataset in ('scifact', 'fiqa'):
         selected = [r for r in rows if r['dataset'] == dataset]
@@ -120,12 +121,16 @@ def calibrate(owner: Any, payload: dict[str, Any]) -> dict[str, Any]:
             or type(query) is not str or not 0 < len(query) <= 8000
             or payload['runtime_sha256'] != os.environ.get('POOLADAPT_SOURCE_SHA256')):
         raise ValueError('F75_INPUT_INVALID')
-    expected = owner.live_budget.approval['calibration_inputs'][dataset][max(index,0)]
+    neon = getattr(owner.live_approval, 'get', lambda *a:None)('campaign_kind') == 'f76'
+    approval = owner.live_approval if neon else owner.live_budget.approval
+    expected = approval['calibration_inputs'][dataset][max(index,0)]
     if hashlib.sha256(query.encode()).hexdigest() != expected:
         raise ValueError('F75_INPUT_NOT_FROZEN')
-    lease(owner)
+    if not neon:
+        lease(owner)
     if dataset not in owner.registry.corpora:
-        owner.live_budget.reserve('initializations')
+        if not neon:
+            owner.live_budget.reserve('initializations')
         owner.ready(dataset)
     resource = owner.registry.corpora[dataset]
     identity = runtime_identity(owner, dataset)
@@ -139,11 +144,13 @@ def calibrate(owner: Any, payload: dict[str, Any]) -> dict[str, Any]:
     group_started = time.perf_counter()
     new_rows = []
     for k in order:
-        lease(owner)
+        if not neon:
+            lease(owner)
         if time.perf_counter()-group_started > 100:
             raise ValueError('F75_GROUP_DEADLINE')
         dispatch_id = hashlib.sha256(f'{dataset}:{index}:{k}'.encode()).hexdigest()[:32]
-        owner.live_budget.reserve('queries', dispatch_id=dispatch_id)
+        if not neon:
+            owner.live_budget.reserve('queries', dispatch_id=dispatch_id)
         adapter = CrossEncoderAdapter(resource.reranker.reranker, resource.reranker.identity)
         allowance = BudgetManager(EngineConfig(logical_ce_pairs=k, ce_attempt_pairs=k, duration_ms=120000))
         before = dict(gpu.totals)
@@ -170,9 +177,13 @@ def calibrate(owner: Any, payload: dict[str, Any]) -> dict[str, Any]:
             cpu_to_gpu_ms=None, gpu_to_cpu_ms=None,
             profiling='delegating-tokenizer-and-CUDA-forward-hooks; transfer subspans unavailable')
         # Persist evidence per completed trial; uncertain reservations remain in SQLite.
-        with gzip.open(owner.runtime/'f75_timings.jsonl.gz', 'at', encoding='utf-8') as handle:
-            handle.write(json.dumps(row, allow_nan=False)+'\n')
+        if not neon:
+            with gzip.open(owner.runtime/'f75_timings.jsonl.gz', 'at', encoding='utf-8') as handle:
+                handle.write(json.dumps(row, allow_nan=False)+'\n')
         new_rows.append(row)
+    if neon:
+        return {'schema_version':'f76-calibration-group-v1','completed':len(new_rows),
+                'physical_pairs':sum(r['attempted'] for r in new_rows),'rows':new_rows}
     result = collect_profile(owner)
     owner.persist('f75_profile', result)
     return {'completed': len(new_rows), 'physical_pairs': sum(r['attempted'] for r in new_rows),

@@ -5,7 +5,8 @@ Connections may reconnect only before a new transaction, never replay its body.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
 from datetime import datetime, timezone
 import base64
 import hashlib
@@ -16,6 +17,7 @@ import os
 import re
 import threading
 import time
+import zlib
 from typing import Any, Iterator
 from urllib.parse import urlsplit, parse_qs
 
@@ -23,6 +25,7 @@ from .storage import SQLiteTraceStore
 from .trace import MemoryTraceStore, validate_trace
 
 PRINCIPAL = 'pooladapt-owner'  # Trusted proxy identity; never accept owner IDs from clients.
+request_principal: ContextVar[str | None] = ContextVar('pooladapt_principal', default=None)
 MAX_PAYLOAD = 8 * 1024**2
 
 
@@ -54,6 +57,17 @@ def encoded(value: Any) -> str:
     if len(result.encode()) > MAX_PAYLOAD:
         raise ValueError('DATABASE_PAYLOAD_LIMIT')
     return result
+
+
+def restore_response(details: dict) -> dict:
+    """Expand only our bounded, versioned response; historical JSON stays readable."""
+    if 'response_zlib_v1' not in details:
+        return details
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(base64.b64decode(details['response_zlib_v1'], validate=True), MAX_PAYLOAD+1)
+    if len(raw) > MAX_PAYLOAD or not decoder.eof or decoder.unused_data:
+        raise ValueError('DATABASE_PAYLOAD_LIMIT')
+    return {**details, 'response': json.loads(raw)}
 
 
 class Postgres:
@@ -89,10 +103,13 @@ class Postgres:
             db = self.connection
             # No GPU/network provider operation may occur inside this context.
             with self.timing('transaction'):
-                db.execute('BEGIN')
+                # Pipeline preserves server execution order while amortizing TLS
+                # round trips. It never replays statements after an ambiguous error.
                 try:
-                    db.execute("SET LOCAL statement_timeout='10000ms'")
-                    db.execute("SET LOCAL lock_timeout='3000ms'")
+                    with db.pipeline() if hasattr(db, 'pipeline') else nullcontext():
+                        db.execute('BEGIN')
+                        db.execute("SET LOCAL statement_timeout='10000ms'")
+                        db.execute("SET LOCAL lock_timeout='3000ms'")
                     owner = self
                     class TimedSQL:
                         """Time each SQL round trip, including lock waits on server."""
@@ -102,6 +119,8 @@ class Postgres:
                         @property
                         def pgconn(self) -> Any:
                             return db.pgconn
+                        def pipeline(self) -> Any:
+                            return db.pipeline() if hasattr(db, 'pipeline') else nullcontext()
                     yield TimedSQL()
                     with self.timing('commit'):
                         db.execute('COMMIT')
@@ -173,7 +192,8 @@ class RequestReservation:
             raise ValueError('INVALID_PROVIDER_RESERVATION')
         with self.store.database.transaction() as db:
             for scope in sorted(self.scopes):
-                self.store.charge(db, scope, {name: amount}, self.store.scope_limits[scope])
+                if name in self.store.scope_limits[scope]:
+                    self.store.charge(db, scope, {name: amount}, self.store.scope_limits[scope])
 
     def reserve_estimate(self, seconds: float = 0, generation_usd: str = '0') -> None:
         from ..cloud.preflight import RATE_PER_SECOND
@@ -193,16 +213,23 @@ class PostgresTraceStore(MemoryTraceStore):
         super().__init__()
         if not re.fullmatch('[A-Za-z0-9_-]{1,128}', principal):
             raise ValueError('INVALID_TRUSTED_PRINCIPAL')
-        self.database, self.principal = database, principal
+        self.database, self.default_principal = database, principal
         self.pending: dict[str, Any] = {}
         self.scope_limits: dict[str, dict] = {}
+
+    @property
+    def principal(self) -> str:
+        """Request-local identity survives async/thread boundaries without sharing users."""
+        return request_principal.get() or self.default_principal
 
     @staticmethod
     def charge(db: Any, scope: str, charges: dict, limits: dict) -> None:
         """Serialize each allowance scope and conditionally charge all counters."""
-        db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', (scope,))
-        existing = dict(db.execute('SELECT name,value FROM pooladapt.allowance WHERE scope=%s AND name=ANY(%s) FOR UPDATE',
-                                   (scope,list(charges))).fetchall())
+        with db.pipeline() if hasattr(db, 'pipeline') else nullcontext():
+            db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', (scope,))
+            cursor = db.execute('SELECT name,value FROM pooladapt.allowance WHERE scope=%s AND name=ANY(%s) FOR UPDATE',
+                                (scope,list(charges)))
+        existing = dict(cursor.fetchall())
         updated = {}
         for name, amount in charges.items():
             if name not in limits or type(amount) is not int or amount < 0:
@@ -220,32 +247,47 @@ class PostgresTraceStore(MemoryTraceStore):
         if not re.fullmatch('[a-f0-9]{32}', identity) or type(maximum) is not int or not 0 <= maximum <= 1010:
             raise ValueError('INVALID_REQUEST_RESERVATION')
         with self.database.transaction() as db:
-            control = db.execute("SELECT payload FROM pooladapt.runtime_state WHERE name='authority' FOR SHARE").fetchone()
+            with db.pipeline() if hasattr(db, 'pipeline') else nullcontext():
+                authority = db.execute("SELECT payload FROM pooladapt.runtime_state WHERE name='authority' FOR SHARE")
+                db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', (self.principal+identity,))
+                previous = db.execute('SELECT owner,status,details FROM pooladapt.executions WHERE principal=%s AND client_id=%s', (self.principal,identity))
+            control = authority.fetchone()
             if not control or control[0].get('active') is not True:
                 raise ValueError('ACCOUNTING_CUTOVER_REQUIRED')
             if identity in control[0].get('legacy_unresolved_client_ids',[]):
                 raise ValueError('EXECUTION_OUTCOME_UNKNOWN')
             # Serialize identical identities even when daily scope changes at midnight.
-            db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', (self.principal+identity,))
-            existing = db.execute('SELECT owner,status,details FROM pooladapt.executions WHERE principal=%s AND client_id=%s', (self.principal,identity)).fetchone()
+            existing = previous.fetchone()
             if existing:
+                existing = (*existing[:2], restore_response(existing[2]))
                 if existing[2].get('fingerprint') != fingerprint:
                     raise ValueError('IDEMPOTENCY_PAYLOAD_MISMATCH')
                 if existing[1] == 'completed' and existing[2].get('response'):
                     return existing[2]['response']
                 raise ValueError('EXECUTION_OUTCOME_UNKNOWN')
             if db.execute('SELECT 1 FROM pooladapt.dispatch WHERE scope=ANY(%s) AND id=%s LIMIT 1',
-                          (control[0].get('legacy_scopes',[]),identity)).fetchone():
+                          (sorted(set(control[0].get('legacy_scopes',[]))|set(scopes)),identity)).fetchone():
                 raise ValueError('DUPLICATE_DISPATCH')
+            # Acquire all shared scopes in a stable order. Every competing
+            # provider/refund uses the same per-scope advisory lock namespace.
+            with db.pipeline() if hasattr(db, 'pipeline') else nullcontext():
+                db.execute('SELECT pg_advisory_xact_lock(hashtextextended(scope,0)) FROM (SELECT unnest(%s::text[]) AS scope ORDER BY scope) ordered', (sorted(scopes),))
+                counters = db.execute('SELECT scope,name,value FROM pooladapt.allowance WHERE scope=ANY(%s) FOR UPDATE', (sorted(scopes),))
+            existing_counters = {(s,n):v for s,n,v in counters.fetchall()}
+            updates = []
             for scope, (charges, limits) in sorted(scopes.items()):
-                # Preserve legacy dispatch identities across cutover/day changes.
-                if db.execute('SELECT 1 FROM pooladapt.dispatch WHERE scope=%s AND id=%s', (scope,identity)).fetchone():
-                    raise ValueError('DUPLICATE_DISPATCH')
-                self.charge(db, scope, charges, limits)
-                db.execute('INSERT INTO pooladapt.dispatch VALUES (%s,%s)', (scope,identity))
+                for name,amount in charges.items():
+                    if name not in limits or type(amount) is not int or amount<0:
+                        raise ValueError('ALLOWANCE_CONFIGURATION_INVALID')
+                    value = existing_counters.get((scope,name),0)+amount
+                    if value>limits[name]:raise ValueError('USER_SPENDING_ALLOWANCE_EXHAUSTED')
+                    updates.append({'scope':scope,'name':name,'value':str(value)})
                 self.scope_limits[scope] = limits
-            db.execute("INSERT INTO pooladapt.executions(id,principal,client_id,dataset,strategy,owner,status,ce_reserved,scopes,details) VALUES (%s,%s,%s,%s,%s,%s,'reserved',%s,%s::jsonb,%s::jsonb)",
-                (identity,self.principal,identity,dataset,strategy,owner,maximum,encoded(sorted(scopes)),encoded({'fingerprint':fingerprint})))
+            with db.pipeline() if hasattr(db, 'pipeline') else nullcontext():
+                db.execute('INSERT INTO pooladapt.allowance SELECT scope,name,value FROM jsonb_to_recordset(%s::jsonb) AS v(scope text,name text,value numeric) ON CONFLICT(scope,name) DO UPDATE SET value=EXCLUDED.value',(encoded(updates),))
+                db.execute('INSERT INTO pooladapt.dispatch SELECT unnest(%s::text[]),%s',(sorted(scopes),identity))
+                db.execute("INSERT INTO pooladapt.executions(id,principal,client_id,dataset,strategy,owner,status,ce_reserved,scopes,details) VALUES (%s,%s,%s,%s,%s,%s,'reserved',%s,%s::jsonb,%s::jsonb)",
+                    (identity,self.principal,identity,dataset,strategy,owner,maximum,encoded(sorted(scopes)),encoded({'fingerprint':fingerprint})))
         self.pending = {}
         self.events.clear()
         self.completed.clear()
@@ -274,6 +316,9 @@ class PostgresTraceStore(MemoryTraceStore):
         complete = bool(response and trace and self.pending.get('metadata') and self.pending.get('summary')
                         and response.get('trace_id') == trace['request_id']
                         and response.get('status') not in ('failed','timed_out'))
+        calibration = self.pending.get('calibration')
+        if calibration and response and response.get('schema_version') == 'f76-calibration-group-v1':
+            complete = response.get('physical_pairs') == reservation.physical
         details = dict(self.pending)
         if response is not None:
             # Bounded excerpts only; no raw query or complete corpus documents.
@@ -282,6 +327,10 @@ class PostgresTraceStore(MemoryTraceStore):
                 if isinstance(item.get('text'),str):
                     item['text'] = item['text'][:1200]
             details['response'] = response
+            raw_response = encoded(response).encode()
+            if len(raw_response) > 4096:
+                details['response_zlib_v1'] = base64.b64encode(zlib.compress(raw_response)).decode('ascii')
+                del details['response']
         with self.database.transaction() as db:
             row = db.execute('SELECT status,owner,details FROM pooladapt.executions WHERE id=%s AND principal=%s FOR UPDATE', (reservation.identity,self.principal)).fetchone()
             if not row or row[1] != reservation.owner:
@@ -292,10 +341,14 @@ class PostgresTraceStore(MemoryTraceStore):
             if complete:
                 unused = reservation.maximum-reservation.physical
                 for scope in sorted(reservation.scopes):
+                    if 'ce_pairs' not in self.scope_limits.get(scope, {'ce_pairs':0}):
+                        continue
                     db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', (scope,))
                     changed = db.execute("UPDATE pooladapt.allowance SET value=value-%s WHERE scope=%s AND name='ce_pairs' AND value >= %s", (unused,scope,unused))
                     if changed.rowcount != 1:
                         raise ValueError('ACCOUNTING_RECONCILIATION_REQUIRED')
+            if complete and calibration:
+                db.execute("INSERT INTO pooladapt.runtime_state(name,payload) VALUES ('f76_timings',%s::jsonb) ON CONFLICT(name) DO UPDATE SET payload=pooladapt.runtime_state.payload||EXCLUDED.payload,updated_at=clock_timestamp()", (encoded(calibration),))
             db.execute('UPDATE pooladapt.executions SET status=%s,ce_actual=%s,trace_id=%s,details=%s::jsonb,finalized_at=clock_timestamp() WHERE id=%s AND principal=%s',
                 ('completed' if complete else 'unknown',reservation.physical if complete else None,
                  trace['request_id'] if trace else None,encoded(details),reservation.identity,self.principal))
@@ -310,7 +363,7 @@ class PostgresTraceStore(MemoryTraceStore):
             row = db.execute(f'SELECT details FROM pooladapt.executions WHERE principal=%s AND {column}=%s', (self.principal,request_id)).fetchone()
         if row is None:
             raise KeyError(request_id)
-        return row[0]
+        return restore_response(row[0])
 
     def get(self, request_id: str, access_request_id: str) -> dict:
         if request_id != access_request_id:
@@ -352,6 +405,12 @@ class PostgresTraceStore(MemoryTraceStore):
         with self.database.transaction() as db:
             rows = db.execute("SELECT details->'summary',details->'metadata',details->'generation' FROM pooladapt.executions WHERE principal=%s AND details ? 'summary' ORDER BY sequence DESC LIMIT 10000", (self.principal,)).fetchall()
         return rows
+
+    def research(self) -> dict:
+        """Public numerical research snapshot, independent of operational histories."""
+        with self.database.transaction() as db:
+            row = db.execute("SELECT payload FROM pooladapt.runtime_state WHERE name='f76_research'").fetchone()
+        return row[0] if row else {}
 
     def observations(self) -> list[dict]:
         return [s for s,_,_ in self.population()]

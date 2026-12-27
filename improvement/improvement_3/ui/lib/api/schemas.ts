@@ -113,7 +113,7 @@ const timingSummary=z.object({n:count,mean:finite,p50:finite,p90:finite,p95:fini
 const calibration=z.object({status:z.enum(['Pending Calibration','Calibrated — Experimental','Pilot Validated','Insufficient Validation','Incompatible Runtime']),
  datasets:z.record(z.string(),z.object({identity:z.record(z.string(),z.string()),status:z.string(),reason:z.string(),
   points:z.record(z.string(),z.object({calibration:timingSummary.nullable(),physical_predict:timingSummary.nullable(),held_out:timingSummary.nullable()})),
-  scenarios:z.record(z.string(),z.object({feasibility_ceiling_k:count,held_out_n:count,attainment:nullable,prediction_mae_ms:nullable,decision_reason:z.string()}))})),
+    scenarios:z.record(z.string(),z.object({feasibility_ceiling_k:count,held_out_n:count,attainment:nullable,prediction_mae_ms:nullable,decision_reason:z.string(),selected_k_distribution:z.record(z.string(),count).optional(),fallback_rate:nullable.optional()}))})),
  slo_scope:z.string().optional(),reserve_ms:finite.optional(),primary_slo_ms:finite.optional()});
 export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),statistics:z.array(statistic).default([]),sage_calibration:calibration.optional(),availability_reasons:z.array(z.string())});
 export type Execution=z.infer<typeof execution>;

@@ -2,6 +2,7 @@ import {it,expect,vi,afterEach} from 'vitest';
 vi.mock('server-only',()=>({}));
 import {NextRequest} from 'next/server';
 import {proxy} from '@/lib/server/backend';
+import {identity} from '@/lib/server/auth';
 afterEach(()=>{(globalThis as typeof globalThis & {pooladaptSnapshots?:Map<string,unknown>}).pooladaptSnapshots?.clear();vi.unstubAllGlobals();vi.unstubAllEnvs();});
 function setup(){
   vi.stubEnv('POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED','1');
@@ -10,6 +11,22 @@ function setup(){
   const fetcher=vi.fn().mockImplementation(async()=>new Response(JSON.stringify({scifact:{operational:true,state:'operational'}})));
   vi.stubGlobal('fetch',fetcher);return fetcher;
 }
+
+it('requires invitation credentials remotely and never trusts a browser ownership header',async()=>{
+ const fetcher=setup();vi.stubEnv('VERCEL','1');vi.stubEnv('POOLADAPT_APP_ORIGIN','https://studio.example');
+ vi.stubEnv('POOLADAPT_NEON_HISTORY','1');
+ const url='https://studio.example/api/pooladapt/requests';
+ expect((await proxy(new NextRequest(url),'requests')).status).toBe(401);
+ expect(fetcher).not.toHaveBeenCalled();
+ const password='synthetic-long-password-for-test-12345';
+ vi.stubEnv('POOLADAPT_USERS_JSON',JSON.stringify({alice:{password,role:'user'},bob:{password,role:'user'}}));
+ const incoming=(name:string)=>new NextRequest(url,{headers:{authorization:'Basic '+Buffer.from(name+':'+password).toString('base64'),'X-PoolAdapt-Principal':'pooladapt-owner'}});
+ const alice=identity(incoming('alice')),bob=identity(incoming('bob'));
+ expect(alice?.principal).not.toBe(bob?.principal);expect(alice?.owner).toBe(false);
+ expect((await proxy(incoming('alice'),'requests')).status).toBe(200);
+ expect(fetcher.mock.calls[0][1].headers['X-PoolAdapt-Principal']).toBe(alice?.principal);
+ expect((await proxy(incoming('alice'),'metrics')).status).toBe(403);
+});
 function request(body:string,origin='http://127.0.0.1:3103'){
   return new NextRequest('http://127.0.0.1:3103/api/pooladapt/cloud/ready/scifact',
     {method:'POST',headers:{host:'127.0.0.1:3103',origin,'content-type':'application/json'},body});

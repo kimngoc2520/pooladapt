@@ -95,12 +95,13 @@ def requests(request: Request, limit: int = Query(25, ge=1, le=100), cursor: str
 
 
 @router.get('/experiments')
-def experiments():
-    from .experiments import CATALOG, f6_catalog, statistical_evidence, sage_calibration
-    rows = list(CATALOG) + f6_catalog()
+def experiments(request: Request):
+    from .experiments import CATALOG, f6_catalog, statistical_evidence, sage_calibration, research_snapshot
+    current = research_snapshot(request.app.state.service.store)
+    rows = list(CATALOG) + f6_catalog() + current.get('items',[])
     return {'schema_version': 'ag4-experiments-v1', 'items': rows,
             'statistics': statistical_evidence(),
-            'sage_calibration': sage_calibration(),
+            'sage_calibration': current.get('calibration') or sage_calibration(),
             'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not rows else []}
 
 

@@ -427,10 +427,12 @@ def test_live_quote_choice_contract_uses_existing_resolver(monkeypatch,verdict):
 
 
 def test_daily_atomic_admission_preserves_history_and_rejects_duplicates_without_spend(tmp_path):
-    from ..cloud.preflight import UserBudget,user_limits
+    import math
+    from ..cloud.preflight import UserBudget,user_limits,RATE_PER_SECOND
     path=tmp_path/'owned.sqlite3';SQLiteTraceStore(path)
     budget=UserBudget(path,lambda:None,user_limits())
-    budget.reserve('estimated_microusd',628432)
+    prior = 800000-math.ceil(420*RATE_PER_SECOND*1e6)-math.ceil(180*RATE_PER_SECOND*1e6)-1000
+    budget.reserve('estimated_microusd',prior)
     budget.admit(dispatch_id='1'*32,initialize=True,cold=True)
     def rows():
         with sqlite3.connect(path) as db:
@@ -441,7 +443,7 @@ def test_daily_atomic_admission_preserves_history_and_rejects_duplicates_without
     assert rows()==first
     budget.admit(dispatch_id='2'*32,initialize=True,cold=False)
     second=rows()
-    assert next(r[2] for r in second if r[1]=='estimated_microusd')==744809
+    assert next(r[2] for r in second if r[1]=='estimated_microusd')==799000
     with pytest.raises(ValueError,match='USER_SPENDING_ALLOWANCE_EXHAUSTED'):
         budget.admit(dispatch_id='3'*32,initialize=True,cold=True)
     assert rows()==second

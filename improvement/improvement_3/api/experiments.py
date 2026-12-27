@@ -6,12 +6,34 @@ from typing import Any
 CATALOG: tuple[dict[str, Any], ...] = ()
 
 
+def research_snapshot(store: Any = None) -> dict[str, Any]:
+    """Read the small new campaign snapshot without changing frozen F5/F6 evidence."""
+    import json
+    import os
+    from pathlib import Path
+    try:
+        if store is not None and hasattr(store,'research'):
+            value = store.research()
+        else:
+            path = Path(__file__).resolve().parents[3]/'results/improvement_3/f76.json'
+            value = json.loads(path.read_text(encoding='utf-8')) if path.stat().st_size<512*1024 else {}
+        research = value.get('research',{})
+        if research.get('source_revision') != os.environ.get('POOLADAPT_SOURCE_SHA256'):
+            return {'calibration':{'status':'Incompatible Runtime','datasets':{}}} if research else {}
+        return research
+    except (OSError,ValueError,TypeError):
+        return {}
+
+
 def sage_calibration() -> dict[str, Any]:
     """Read compact physical evidence only; never launch a cloud request or model."""
     import json
     import os
     from pathlib import Path
     root = Path(__file__).resolve().parents[3]
+    current = research_snapshot()
+    if current.get('calibration'):
+        return current['calibration']
     path = Path('/runtime/f75_profile.json') if os.environ.get('MODAL_TASK_ID') else root/'results/improvement_3/f75/profile.json'
     try:
         if path.stat().st_size > 256*1024:

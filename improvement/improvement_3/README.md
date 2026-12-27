@@ -1023,16 +1023,72 @@ still account for about 2.15–2.25s/request. New persisted executions average a
 221KB JSONB each; full corpus/model data is excluded. Historical F7.5 evidence and
 40 aggregates/86 statistical records are unchanged. Its profile is incompatible
 with this new source/runtime; no SAGE recalibration or training was performed.
-The missing learned artifact is `results/phase2/checkpoints/sage_slo.pkl` plus
-`sage_slo.metadata.json`: `run_phase2_evaluation.load_model` calls
-`src.pooladapt.checkpoints.load_checkpoint`, and `sage_slo.model_logits` needs
-the fitted Pipeline (TRAIN median imputer, 100-tree/depth10 balanced forest,
-13 frozen features). No compatible checkpoint exists in the inspected repository
-or immutable resource manifest. The live SLO feasibility mask is deterministic,
-but requires supplied learned logits and an accepted exact-runtime latency
-profile; choosing the largest feasible K would be a different baseline.
+The F7.5D checkpoint-missing conclusion is superseded by F7.5E: the ignored
+local Phase 2 checkpoint exists. Independent reconstruction of the original
+647-query TRAIN recipe produces its exact SHA-256, without replacing the file.
+The existing 13-feature median-imputer/100-tree RandomForest policy is reused.
+
 
 CPU-only operator commands reuse `cloud.connect --neon audit|plan|test|rehearse|
 import|verify|profile`; use the existing API dependency path when running `import`.
 `plan` cannot open a PostgreSQL transaction; rehearsal and integration test writes
 are rolled back. Import checks the exact deployed Neon-only source before cutover.
+
+### F7.5E/F and F7.6 demonstration checkpoint
+
+`results/improvement_3/f76.json` contains the compact final-runtime calibration,
+matched diagnostics and sanitized validation evidence. The recovered SAGE model
+is byte-identical to an independent 647-TRAIN reconstruction. Original pre-CE
+features and cached quality were verified for SciFact VALIDATION 162 and FiQA
+DEV 500, including exact reconstructed FiQA source-rank parity. Eight new SAGE
+500ms/cap operating points extend the same F6 comparison cohorts in memory;
+the original 40 aggregates and 86 statistical records remain unchanged. This is
+calibrated cached simulation, without new full-cohort neural inference or new
+statistical superiority claims. Physical calibration has 20 fit and five held-out
+samples per K/dataset; five held-out policy outcomes cannot certify production SLOs.
+
+Modal backend/history are pinned to `us-east` near Neon; public rates include its
+1.75x placement multiplier. The rejected unpinned pilot remains charged and is
+excluded from the final profile. Reservation SQL is pipelined and batched across
+global/user/rate scopes, with two query transactions and no Volume commits.
+New response payloads use bounded versioned compression; historical rows remain
+readable and unchanged. Saved-result links perform authenticated CPU-only GETs.
+
+Invitation-only HTTPS Basic authentication uses unique random passwords of at
+least 32 characters in server-only `POOLADAPT_USERS_JSON`. Roles are `owner` and
+`user`; authenticated user principals are derived on the Next server, never from
+browser headers. Neon histories/inspection/traces are principal-scoped; monitoring
+and administration are owner-only. Global daily, per-user daily and durable
+three-per-minute admission limits apply. Local loopback keeps existing owner access;
+remote private routes fail closed until authentication is configured. This is a
+small academic invitation gate, not a verified public account/SSO deployment.
+
+Normal local startup (from repository root):
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File improvement/improvement_3/start_local.ps1 -Modal -Production -NoBrowser
+```
+Stop with the matching `stop_local.ps1`. Never enable automated validation for
+normal operation. Existing private connection settings retain initialization and
+Neon history authorization. Secrets stay in Modal and server configuration.
+
+Vercel preparation only; **no Vercel deployment was performed**. Root directory:
+`improvement/improvement_3/ui`; preset Next.js; Node 24; install `npm ci`; build
+`npm run build`; use the committed lockfile and Fluid compute. The Node query
+route has `maxDuration=300`; set proxy timeout 180000 ms. A lost result is reconciled
+by saved client ID through the CPU endpoint, never by automatically repeating POST.
+Official constraints: https://vercel.com/docs/functions/configuring-functions/duration
+
+Before any public release, the owner must configure one canonical HTTPS
+`POOLADAPT_APP_ORIGIN`, invitation users/roles and these server-only environment
+variables: `POOLADAPT_USERS_JSON`, `POOLADAPT_BACKEND_MODE=modal`,
+`POOLADAPT_BACKEND_URL` (the existing protected Modal backend),
+`POOLADAPT_MODAL_KEY`, `POOLADAPT_MODAL_SECRET`, `POOLADAPT_NEON_HISTORY=1`,
+`POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED=1`, `POOLADAPT_PROXY_TIMEOUT_MS=180000`.
+No Neon or Groq secret belongs in Vercel or a `NEXT_PUBLIC_` variable. The CPU
+history URL remains the existing authenticated endpoint in this same app.
+Verify invitations, cross-user denial, the canonical origin and cold-start/recovery
+on the configured hosting project before sharing it. No schema migration is needed.
+Live Groq tests include provider rate limits and semantic citation-review findings;
+exact quote matches alone do not establish faithfulness. Keep public generation
+restricted until those research limitations have been reviewed; never relax evidence
+gates to improve answer counts. No plan upgrade or additional paid service is required.

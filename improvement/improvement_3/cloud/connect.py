@@ -22,7 +22,7 @@ def main() -> None:
     """Accept an actual endpoint, then create exactly one labelled proxy token."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint')
-    parser.add_argument('--neon', choices=('audit','plan','import','verify','test','profile','rehearse'),
+    parser.add_argument('--neon', choices=('audit','plan','import','verify','test','profile','rehearse','timings','research'),
                         help='CPU-only scoped Neon operations; import requires deployed Neon-only source.')
     args = parser.parse_args()
     if args.neon:
@@ -83,6 +83,10 @@ def neon_operation(operation: str) -> None:
         'psycopg[binary]==3.3.3','pydantic==2.12.5','numpy==2.2.6','pyyaml==6.0.3','pytest==8.3.5')
     for path in source_files(ROOT):
         image = image.add_local_file(path,'/app/'+path.relative_to(ROOT).as_posix())
+    if operation == 'research':
+        path = ROOT/'results/improvement_3/f76.json'
+        if path.stat().st_size>512*1024:raise ValueError('RESEARCH_SNAPSHOT_TOO_LARGE')
+        image = image.add_local_file(path,'/app/results/improvement_3/f76.json')
     if operation == 'test':
         for name in ('__init__.py','test_postgres.py'):
             path = ROOT/'improvement/improvement_3/tests'/name
@@ -100,6 +104,22 @@ try:
    print(json.dumps({'connection_ms':(time.perf_counter_ns()-start)/1e6,'tls_client_verified':db.pgconn.ssl_in_use,
     'identity':db.execute("SELECT current_database(),current_user,has_schema_privilege(current_user,'pooladapt','USAGE'),has_schema_privilege(current_user,'pooladapt','CREATE')").fetchone(),
     'tables':db.execute("SELECT tablename FROM pg_tables WHERE schemaname='pooladapt'").fetchall()}))
+ elif operation in ('timings','research'):
+  database.verify()
+  if operation=='timings':
+   with database.transaction() as db:
+    row=db.execute("SELECT payload FROM pooladapt.runtime_state WHERE name='f76_timings'").fetchone()
+   print(json.dumps({'rows':row[0] if row else []}))
+  else:
+   value=json.loads(pathlib.Path('/app/results/improvement_3/f76.json').read_text())
+   research=value['research']
+   assert research['source_revision']==os.environ['POOLADAPT_SOURCE_SHA256']
+   # Import only this public numerical projection, never local private evidence.
+   assert set(research)<= {'source_revision','calibration','items','policy'}
+   text=json.dumps({'research':research},allow_nan=False)
+   with database.transaction() as db:
+    db.execute("INSERT INTO pooladapt.runtime_state(name,payload) VALUES ('f76_research',%s::jsonb) ON CONFLICT(name) DO UPDATE SET payload=EXCLUDED.payload,updated_at=clock_timestamp()",(text,))
+   print(json.dumps({'research_snapshot_published':True,'items':len(research.get('items',[])),'gpu':0}))
  elif operation=='profile':
   import tempfile
   temporary=tempfile.TemporaryDirectory()
@@ -155,8 +175,9 @@ try:
   with database.transaction() as db:
    rows=db.execute("SELECT count(*),avg(pg_column_size(details)),sum(pg_column_size(details)) FROM pooladapt.executions").fetchone()
    state=db.execute("SELECT payload FROM pooladapt.runtime_state WHERE name='authority'").fetchone()
+   campaign=db.execute("SELECT scope,name,value::text FROM pooladapt.allowance WHERE scope IN (SELECT DISTINCT jsonb_array_elements_text(scopes) FROM pooladapt.executions WHERE strategy='SAGE_CALIBRATION') ORDER BY scope,name").fetchall()
   print(json.dumps({'warm_transactions_ms':samples,'execution_count':rows[0],'average_details_bytes':float(rows[1] or 0),
-   'total_details_bytes':int(rows[2] or 0),'cutover_active':bool(state and state[0].get('active')),'timings':database.stats}))
+   'total_details_bytes':int(rows[2] or 0),'cutover_active':bool(state and state[0].get('active')),'timings':database.stats,'calibration_campaign_allowances':campaign}))
 except Exception as exc:
  import re
  code=str(exc) if re.fullmatch('[A-Z_]{1,100}',str(exc)) else None
@@ -164,7 +185,7 @@ except Exception as exc:
  raise SystemExit(1)
 '''
     sandbox = modal.Sandbox.create('python','-c',code,app=app,image=image,workdir='/app',
-        env={'POOLADAPT_NEON_OPERATION':operation},
+        env={'POOLADAPT_NEON_OPERATION':operation,'POOLADAPT_SOURCE_SHA256':SOURCE_SHA256},
         secrets=[modal.Secret.from_name('pooladapt-neon',environment_name='main',required_keys=['POOLADAPT_DATABASE_URL'])],
         volumes={'/runtime':modal.Volume.from_name('pooladapt-runtime',environment_name='main').with_mount_options(read_only=True)},
         cpu=(0.25,0.25),memory=512,timeout=180)

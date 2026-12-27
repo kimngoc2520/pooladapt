@@ -15,7 +15,7 @@ from contextlib import closing
 ROOT = Path(__file__).resolve().parents[3]
 RECEIPT = ROOT/'results/improvement_3/ag5/ag5_3b_modal/billing_approval.json'
 # Official public rates rechecked 2026-12-27; workspace rates take precedence.
-RATE_PER_SECOND = 0.000150 + 2*0.0000131 + 8*0.00000222
+RATE_PER_SECOND = (0.000150 + 2*0.0000131 + 8*0.00000222)*1.75  # pinned us-east
 PLANNED_GPU_SECONDS = 1800  # includes cold start, two corpora, tests and idle tail
 ESTIMATED_COMPUTE_USD = RATE_PER_SECOND*PLANNED_GPU_SECONDS
 
@@ -43,9 +43,9 @@ def live_approval() -> dict[str, Any] | None:
     now = datetime.now(timezone.utc)
     approved = datetime.fromisoformat(value['approved_at'])
     expires = datetime.fromisoformat(value['expires_at'])
-    f75 = value.get('campaign_kind') in ('f75', 'f75d')
+    f75 = value.get('campaign_kind') in ('f75', 'f75d', 'f76')
     funding_valid = (value.get('funding_basis') == 'explicit_owner_projected_spend_cap'
-                     and value.get('maximum_projected_usd') == (0.80 if value.get('campaign_kind') == 'f75d' else 1.0)) if f75 else (
+                     and value.get('maximum_projected_usd') == ({'f75d':0.80,'f76':1.50}.get(value.get('campaign_kind'),1.0))) if f75 else (
         (value.get('billing_verified') is True or value.get('evidence_policy') == 'live-hybrid-evidence-v2'
             and value.get('credit_attestation') == 'last_reported_not_fresh')
         and type(value.get('available_credit_usd')) in (int, float)
@@ -64,9 +64,15 @@ def live_approval() -> dict[str, Any] | None:
             or not funding_valid
             or type(value.get('estimated_total_usd')) not in (int, float)
             or not math.isfinite(value['estimated_total_usd'])
-            or not 0 < value.get('estimated_total_usd', 2) < 1):
+            or not 0 < value.get('estimated_total_usd', 2) < (1.50 if value.get('campaign_kind') == 'f76' else 1)):
         raise ValueError('LIVE_APPROVAL_INVALID')
-    if value.get('campaign_kind') == 'f75d':
+    if value.get('campaign_kind') == 'f76':
+        validation_limits(value)
+        if (value.get('planned_gpu_seconds') != 5400 or value.get('external_generation') is not True
+                or value.get('generation_max_tokens') != 1024
+                or value.get('evidence_policy') != 'live-hybrid-evidence-v2'):
+            raise ValueError('F76_CAMPAIGN_SCOPE_INVALID')
+    elif value.get('campaign_kind') == 'f75d':
         validation_limits(value)
         if (value.get('planned_gpu_seconds') != 2400 or value.get('external_generation') is not False
                 or value['estimated_total_usd'] > 0.80):
@@ -98,6 +104,9 @@ def validation_limits(approval: dict[str, Any]) -> dict[str, int]:
                    'gpu_seconds':3600}
     elif approval.get('campaign_kind') == 'f75d':
         maximum = {'queries':40,'ce_pairs':2000,'generation':0,'initializations':20,'gpu_seconds':2400}
+    elif approval.get('campaign_kind') == 'f76':
+        maximum = {'queries':700,'ce_pairs':20000,'generation':12,'initializations':20,'gpu_seconds':5400,
+                   'estimated_microusd':1500000}
     limits = approval.get('campaign_limits', maximum | {'initializations':4})
     if (type(limits) is not dict or set(limits) != set(maximum)
             or any(type(limits[k]) is not int or not (0 <= limits[k] <= maximum[k]

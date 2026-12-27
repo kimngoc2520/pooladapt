@@ -87,7 +87,7 @@ resources = modal.Volume.from_name('pooladapt-resources', environment_name='main
 runtime = modal.Volume.from_name('pooladapt-runtime', environment_name='main', create_if_missing=False)
 
 
-@app.function(image=image, gpu='T4', cpu=(2, 2), memory=(8192, 8192),
+@app.function(image=image, gpu='T4', cpu=(2, 2), memory=(8192, 8192), region='us-east',
               volumes={'/resources': resources, '/runtime': runtime},
               min_containers=0, max_containers=1, buffer_containers=0,
               scaledown_window=60, timeout=180, startup_timeout=180,
@@ -104,7 +104,7 @@ def backend():
     return create_cloud_app(Path('/resources'), Path('/runtime'), runtime.commit, require_neon=True)
 
 
-@app.function(image=image, cpu=(0.25, 0.25), memory=512,
+@app.function(image=image, cpu=(0.25, 0.25), memory=512, region='us-east',
               min_containers=0, max_containers=1, scaledown_window=30,
               timeout=60, include_source=False,
               secrets=[modal.Secret.from_name('pooladapt-neon', environment_name='main',

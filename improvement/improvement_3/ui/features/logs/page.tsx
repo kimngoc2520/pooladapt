@@ -11,7 +11,7 @@ import { useSession } from '@/components/providers';
 import { LiveMetrics } from '@/features/overview/metrics';
 export default function Logs(){
   const params=useSearchParams(),{active,setActive}=useSession();
-  const [filters,setFilters]=useState(()=>params.get('request_id')?`request_id=${params.get('request_id')}`:''),[cursor,setCursor]=useState<string|null>(null),[previous,setPrevious]=useState<(string|null)[]>([]),[kind,setKind]=useState('mock');
+  const [filters,setFilters]=useState(()=>params.get('request_id')?`request_id=${params.get('request_id')}`:''),[cursor,setCursor]=useState<string|null>(null),[previous,setPrevious]=useState<(string|null)[]>([]),[kind,setKind]=useState('measured');
   const urlId=params.get('request_id');
   const [focus,setFocus]=useState({url:urlId,id:urlId??active??''});
   const selected=focus.url===urlId?focus.id:urlId??active??'';

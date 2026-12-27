@@ -201,8 +201,8 @@ class CloudOwner:
             return
         resource.execution_regime = 'modal_gpu_live'
         from ..monitoring.compute_cost import ComputeRates
-        resource.compute_rates = ComputeRates('modal-public-2026-12-25', 'T4 FP32; 2 CPU; 8 GiB',
-            0.000150, 2*0.0000131, 8*0.00000222)
+        resource.compute_rates = ComputeRates('modal-public-2026-12-27-us-east-1.75x', 'T4 FP32; 2 CPU; 8 GiB; us-east',
+            0.000150*1.75, 2*0.0000131*1.75, 8*0.00000222*1.75)
         resource.initialization_ms = self.measurements[self.active]['initialization_seconds']*1000
         if self.live_approval['evidence_policy'] in ('live-exact-coverage-v1','live-hybrid-evidence-v2'):
             from ..agent.evidence import LiveEvidenceEvaluator, LiveHybridEvidenceEvaluator
@@ -358,6 +358,20 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None],
     gate = anyio.Lock()
     @app.middleware('http')
     async def persistence_boundary(request: Any, call_next: Any) -> Any:
+        from ..monitoring.postgres import request_principal
+        import re
+        principal = request.headers.get('x-pooladapt-principal', 'pooladapt-owner')
+        if not re.fullmatch(r'(pooladapt-owner|user_[a-f0-9]{64})', principal):
+            return JSONResponse({'detail':'INVALID_TRUSTED_PRINCIPAL'},status_code=403)
+        if principal != 'pooladapt-owner' and (request.url.path.startswith('/cloud/') or request.url.path == '/metrics'):
+            return JSONResponse({'detail':'OWNER_ONLY'},status_code=403)
+        token = request_principal.set(principal)
+        try:
+            return await owned_boundary(request,call_next)
+        finally:
+            request_principal.reset(token)
+
+    async def owned_boundary(request: Any, call_next: Any) -> Any:
         boundary_started = time.perf_counter_ns()
         commit_before = dict(owner.commit_stats)
         try:
@@ -521,7 +535,7 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None],
         # Reuse handlers with explicit values, avoiding FastAPI Query defaults.
         local = Request({'type': 'http', 'app': app, 'headers': []})
         rows = {'health': routes.health(local), 'strategies': routes.strategies(local),
-                'experiments': routes.experiments(),
+                'experiments': routes.experiments(local),
                 'requests?limit=100': routes.requests(local, limit=100, cursor=None,
                     strategy_id=None, status=None, from_time=None, to_time=None, request_id=None, budget=None)}
         for kind in ('mock', 'measured', 'illustrative'):
@@ -554,6 +568,8 @@ async def neon_boundary(owner: CloudOwner, request: Any, call_next: Any) -> Any:
     before = {k: dict(v) for k,v in store.database.stats.items()}
     if request.method != 'POST':
         return await call_next(request)
+    if request.url.path == '/cloud/calibrate':
+        return await neon_calibration(owner,request)
     if request.url.path != '/query':
         return JSONResponse({'detail':'USE_RUN_QUERY; CALIBRATION_DISABLED'}, status_code=403)
     try:
@@ -587,15 +603,26 @@ async def neon_boundary(owner: CloudOwner, request: Any, call_next: Any) -> Any:
         charges = {'queries':1,'ce_pairs':maximum,'initializations':int(initialize),
                    'estimated_microusd':math.ceil(seconds*RATE_PER_SECOND*1e6)}
         scopes = {day:(charges,daily)}
+        if store.principal != 'pooladapt-owner':
+            scopes['user-'+store.principal+'-'+datetime.now(timezone.utc).date().isoformat()] = (
+                charges, {**daily,'queries':min(20,daily['queries']),'generation':min(3,daily['generation'])})
+        scopes['rate-'+store.principal+'-'+str(int(time.time()//60))] = ({'queries':1},{'queries':3})
         if request.headers.get('x-pooladapt-validation') == '1':
             approval = owner.live_approval
-            if (not approval or approval.get('campaign_kind') != 'f75d'
+            if (not approval or approval.get('campaign_kind') not in ('f75d','f76')
                     or time.time()>datetime.fromisoformat(approval['expires_at']).timestamp()
-                    or parsed.generation_mode != 'evidence_only'):
+                    or (approval.get('campaign_kind') == 'f75d' and parsed.generation_mode != 'evidence_only')):
                 return JSONResponse({'detail':'F75D_SCOPE_REQUIRED'},status_code=403)
             # Campaign allowance is isolated from normal website usage, as in v10.
-            scopes = {approval['authorization_id']:({'queries':1+int(initialize),
-                'ce_pairs':maximum,'initializations':int(initialize),'gpu_seconds':seconds},validation_limits(approval))}
+            campaign_charges = {'queries':1+int(initialize),'ce_pairs':maximum,'initializations':int(initialize),'gpu_seconds':seconds}
+            if approval.get('campaign_kind') == 'f76':
+                # A bounded owner lease already includes these dispatches,
+                # initialization, request deadline, startup and idle margins.
+                if getattr(owner,'f76_lease_started',None) and time.monotonic()-owner.f76_lease_started<=480:
+                    campaign_charges['gpu_seconds']=0
+                    seconds=0
+                campaign_charges['estimated_microusd'] = math.ceil(seconds*RATE_PER_SECOND*1e6)
+            scopes = {approval['authorization_id']:(campaign_charges,validation_limits(approval))}
         admitted = await anyio.to_thread.run_sync(lambda: store.admit(identity=parsed.client_request_id,
             owner=owner.owner_id,dataset=parsed.corpus_id,strategy=parsed.strategy_id,maximum=maximum,
             scopes=scopes,fingerprint=request_fingerprint(request._body)))
@@ -654,6 +681,57 @@ async def neon_boundary(owner: CloudOwner, request: Any, call_next: Any) -> Any:
             owner.models.models[1].profile_stages = False
 
 
+async def neon_calibration(owner: CloudOwner, request: Any) -> Any:
+    """One frozen five-K group, precharged before GPU; two Neon transactions."""
+    import anyio, hashlib, math
+    from datetime import datetime, timezone
+    from fastapi.responses import JSONResponse
+    from ..monitoring.postgres import request_fingerprint
+    from .preflight import validation_limits, RATE_PER_SECOND
+    approval = owner.live_approval
+    if (request.headers.get('x-pooladapt-validation') != '1' or not approval
+            or approval.get('campaign_kind') != 'f76'
+            or time.time() > datetime.fromisoformat(approval['expires_at']).timestamp()):
+        return JSONResponse({'detail':'F76_SCOPE_REQUIRED'},status_code=403)
+    try:
+        raw = await request.body()
+        if len(raw)>32768: raise ValueError('INPUT_TOO_LARGE')
+        payload = json.loads(raw)
+        dataset,index = payload['dataset'],payload['index']
+        if (set(payload) != {'dataset','index','query','runtime_sha256'} or dataset not in ('scifact','fiqa')
+                or type(index) is not int or not -1<=index<25 or type(payload['query']) is not str
+                or payload['runtime_sha256'] != os.environ['POOLADAPT_SOURCE_SHA256']
+                or hashlib.sha256(payload['query'].encode()).hexdigest() != approval['calibration_inputs'][dataset][max(0,index)]):
+            raise ValueError('FROZEN_INPUT_REQUIRED')
+        first = not getattr(owner,'f76_lease_started',None)
+        if not first and time.monotonic()-owner.f76_lease_started>480:
+            raise ValueError('CALIBRATION_LEASE_EXPIRED')
+        identity = hashlib.sha256((approval['authorization_id']+payload['runtime_sha256']+dataset+str(index)).encode()).hexdigest()[:32]
+        initialize = dataset not in owner.registry.corpora
+        charges = {'queries':5+int(initialize),'ce_pairs':210+10*int(initialize),'initializations':int(initialize),
+                   'gpu_seconds':900 if first else 0,'estimated_microusd':math.ceil(900*RATE_PER_SECOND*1e6) if first else 0}
+        store = owner.operational_store
+        reserved = await anyio.to_thread.run_sync(lambda:store.admit(identity=identity,owner=owner.owner_id,
+            dataset=dataset,strategy='SAGE_CALIBRATION',maximum=charges['ce_pairs'],
+            scopes={approval['authorization_id']:(charges,validation_limits(approval))},fingerprint=request_fingerprint(raw)))
+        if isinstance(reserved,dict):return JSONResponse(reserved)
+        if first:owner.f76_lease_started=time.monotonic()
+        owner.live_budget=reserved
+        if owner.models.models:owner.models.models[1].before_dispatch=reserved.dispatch
+        from .performance import calibrate
+        result=await anyio.to_thread.run_sync(lambda:calibrate(owner,payload))
+        # Include the corpus admission probe in physical accounting, outside stage timing.
+        result['physical_pairs']=reserved.physical
+        store.pending={'calibration':result['rows']}
+        await anyio.to_thread.run_sync(lambda:store.finalize(reserved,result))
+        return JSONResponse(result)
+    except Exception:
+        return JSONResponse({'detail':'CALIBRATION_REJECTED_OR_UNKNOWN; DO_NOT_REPLAY'},status_code=409)
+    finally:
+        owner.live_budget=None
+        if owner.models.models:owner.models.models[1].profile_stages=False
+
+
 def create_history_app() -> Any:
     """Reuse API read contracts behind Modal proxy auth without allocating a GPU."""
     from ..api.app import create_app
@@ -666,9 +744,20 @@ def create_history_app() -> Any:
     app = create_app(store_factory=factory,allowed_hosts=('*.modal.run','testserver','localhost'))
     @app.middleware('http')
     async def readonly(request: Any, call_next: Any) -> Any:
+        from ..monitoring.postgres import request_principal
+        import re
         if request.method != 'GET':
             return JSONResponse({'detail':'READ_ONLY'},status_code=405)
-        return await call_next(request)
+        principal = request.headers.get('x-pooladapt-principal','pooladapt-owner')
+        if not re.fullmatch(r'(pooladapt-owner|user_[a-f0-9]{64})',principal):
+            return JSONResponse({'detail':'INVALID_TRUSTED_PRINCIPAL'},status_code=403)
+        if principal != 'pooladapt-owner' and (request.url.path.startswith('/cloud/') or request.url.path == '/metrics'):
+            return JSONResponse({'detail':'OWNER_ONLY'},status_code=403)
+        token = request_principal.set(principal)
+        try:
+            return await call_next(request)
+        finally:
+            request_principal.reset(token)
     @app.get('/execution/{client_id}')
     def recover(client_id: str) -> Any:
         """Read a completed result or an explicit unknown state, without dispatch."""

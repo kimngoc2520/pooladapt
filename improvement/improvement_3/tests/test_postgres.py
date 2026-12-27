@@ -143,7 +143,34 @@ def test_cutover_is_explicit_and_fails_closed():
     database=ScriptDatabase(lambda sql,args:None)
     with pytest.raises(ValueError,match='ACCOUNTING_CUTOVER_REQUIRED'):
         admission(PostgresTraceStore(database))
-    assert len(database.calls)==1
+    assert not any(sql.startswith(('INSERT','UPDATE','DELETE')) for sql,_ in database.calls)
+
+
+def test_compressed_response_roundtrip_is_bounded_and_legacy_is_unchanged():
+    import base64,zlib
+    from ..monitoring.postgres import restore_response,MAX_PAYLOAD
+    response={'text':'bounded fixture '*1000,'value':42}
+    packed=base64.b64encode(zlib.compress(encoded(response).encode())).decode()
+    assert restore_response({'response_zlib_v1':packed})['response']==response
+    assert restore_response({'response':response})=={'response':response}
+    oversized=base64.b64encode(zlib.compress(b'x'*(MAX_PAYLOAD+1))).decode()
+    with pytest.raises(ValueError,match='DATABASE_PAYLOAD_LIMIT'):
+        restore_response({'response_zlib_v1':oversized})
+
+
+def test_request_principals_are_isolated_across_async_tasks_and_worker_threads():
+    import asyncio,anyio
+    from ..monitoring.postgres import request_principal
+    store=PostgresTraceStore(Mock())
+    async def worker(principal):
+        token=request_principal.set(principal)
+        try:
+            await asyncio.sleep(0)
+            return await anyio.to_thread.run_sync(lambda:store.principal)
+        finally:request_principal.reset(token)
+    async def run():return await asyncio.gather(worker('user_a'),worker('user_b'))
+    assert asyncio.run(run())==['user_a','user_b']
+    assert store.principal=='pooladapt-owner'
 
 
 def test_deployed_cloud_cannot_fall_back_to_sqlite_if_neon_secret_is_absent(monkeypatch,tmp_path):

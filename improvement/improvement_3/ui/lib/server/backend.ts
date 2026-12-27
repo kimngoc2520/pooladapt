@@ -3,6 +3,7 @@ import { NextRequest,NextResponse } from 'next/server';
 import { allowedRoute,allowedParams,localOriginAllowed } from './policy';
 import { queryRequest,execution } from '../api/schemas';
 import { backendTarget } from './target';
+import {identity,accessDenied,sameOrigin} from './auth';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {resolve} from 'node:path';
@@ -15,7 +16,7 @@ async function localCatalog():Promise<string|null>{
   const stamp=await stat(resolve(root,'results/improvement_3/f75/profile.json')).then(s=>s.mtimeMs).catch(()=>0);
   if(catalogCache?.stamp===stamp)return catalogCache.value;
   const value=promisify(execFile)(resolve(root,'.f4-env/Scripts/python.exe'),['-B','-c',
-    "import json,os; from improvement.improvement_3.cloud.modal_app import SOURCE_SHA256; os.environ['POOLADAPT_SOURCE_SHA256']=SOURCE_SHA256; from improvement.improvement_3.api.experiments import f6_catalog,statistical_evidence,sage_calibration; print(json.dumps(dict(schema_version='ag4-experiments-v1',items=f6_catalog(),statistics=statistical_evidence(),sage_calibration=sage_calibration(),availability_reasons=[])))"],
+    "import json,os; from improvement.improvement_3.cloud.modal_app import SOURCE_SHA256; os.environ['POOLADAPT_SOURCE_SHA256']=SOURCE_SHA256; from improvement.improvement_3.api.experiments import f6_catalog,statistical_evidence,sage_calibration,research_snapshot; print(json.dumps(dict(schema_version='ag4-experiments-v1',items=f6_catalog()+research_snapshot().get('items',[]),statistics=statistical_evidence(),sage_calibration=sage_calibration(),availability_reasons=[])))"],
     {cwd:root,timeout:15000,maxBuffer:1024*1024,windowsHide:true}).then(({stdout})=>JSON.stringify(experiments.parse(JSON.parse(stdout)))).catch(()=>null);
   catalogCache={stamp,value};return value;
 }
@@ -36,7 +37,7 @@ function remember(key:string,body:string,status:number){
   while(snapshots.size>40||[...snapshots.values()].reduce((n,v)=>n+Buffer.byteLength(v.body),0)>16*1024*1024)snapshots.delete(snapshots.keys().next().value!);
 }
 function initialHealth(){return {liveness:true,readiness:false,registered_corpora:['scifact','fiqa'],reason_codes:['OWNER_CHECK_ON_RUN'],
-  worker_status:'not_checked',dependency_status:'not_checked',resource_identity_status:'not_checked',
+  corpus_capabilities:Object.fromEntries(['scifact','fiqa'].map(id=>[id,{generation_ready:true,anchor_ready:true,retry_ready:false,record_kind:'measured',reason_codes:['CHECKED_WITHIN_RUN_QUERY']}])),worker_status:'not_checked',dependency_status:'not_checked',resource_identity_status:'not_checked',
   resource_readiness:Object.fromEntries(['scifact','fiqa'].map(id=>[id,{registered:true,initialized:false,operational:false,state:'not_checked',reason_codes:['OWNER_CHECK_ON_RUN']}]))};}
 // Deployment-qualified capabilities, not a claim that a container is resident.
 function initialStrategies(){
@@ -49,16 +50,20 @@ export async function proxy(request:NextRequest,path:string){
   const proxyStarted=performance.now();
   if(!allowedRoute(path,request.method)||!allowedParams(path,request.nextUrl.searchParams))return fail('ROUTE_NOT_ALLOWED',400);
   if(path.startsWith('cloud/ready/')&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED!=='1')return fail('CLOUD_INITIALIZATION_NOT_AUTHORIZED',403);
-  const host=request.nextUrl.hostname;
-  if(!['localhost','127.0.0.1','[::1]'].includes(host))return fail('LOCAL_APPLICATION_ONLY',403);
+  const user=identity(request);
+  const publicRead=request.method==='GET'&&['health','strategies','experiments'].includes(path);
+  if(!user&&!publicRead)return accessDenied();
+  if(user&&!user.owner&&(path==='metrics'||path.startsWith('cloud/')))return fail('OWNER_ONLY',403);
   let target:ReturnType<typeof backendTarget>;
   try{target=backendTarget(process.env);}catch{return fail('BACKEND_CONFIGURATION_INVALID',503);}
   const {base,headers,cloud}=target;
+  if(user)headers['X-PoolAdapt-Principal']=user.principal;
   if(cloud&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED==='1')headers['X-PoolAdapt-Initialize']='1';
-  if(cloud&&process.env.POOLADAPT_AUTOMATED_VALIDATION==='1')headers['X-PoolAdapt-Validation']='1';
-  const key=base.origin+'/'+path+request.nextUrl.search;
+  if(cloud&&user?.owner&&process.env.POOLADAPT_AUTOMATED_VALIDATION==='1')headers['X-PoolAdapt-Validation']='1';
+  const key=base.origin+'/'+path+request.nextUrl.search+(user&&!user.owner?'#'+user.principal:'');
   const neon=cloud&&process.env.POOLADAPT_NEON_HISTORY==='1';
-  if(neon&&request.method==='GET'&&(path==='requests'||path==='metrics'||/^(trace|inspection|execution)\//.test(path))){
+  if(user&&!user.owner&&!neon)return fail('MULTI_USER_NEON_REQUIRED',503);
+  if(neon&&request.method==='GET'&&(path==='requests'||path==='metrics'||(path==='experiments'&&process.env.VERCEL)||/^(trace|inspection|execution)\//.test(path))){
     // Fixed, server-owned CPU endpoint in the same Modal app. No GPU activation,
     // browser credentials, laptop database or process-local history dependency.
     const historyBase=new URL('https://mth1805--pooladapt-api-history.us-east.modal.run');
@@ -107,7 +112,7 @@ export async function proxy(request:NextRequest,path:string){
     const origin=request.headers.get('origin');
     // Next normalizes 127.0.0.1 to localhost in nextUrl. Compare against the
     // validated inbound Host to preserve the browser's actual same-origin tuple.
-    if(!localOriginAllowed(origin,request.headers.get('host'),request.nextUrl.protocol))return fail('ORIGIN_NOT_ALLOWED',403);
+    if(!sameOrigin(request)||(!process.env.VERCEL&&!localOriginAllowed(origin,request.headers.get('host'),request.nextUrl.protocol)))return fail('ORIGIN_NOT_ALLOWED',403);
     if(!request.headers.get('content-type')?.startsWith('application/json'))return fail('JSON_REQUIRED',415);
     try{body=await bounded(request.body,32768);}catch{return fail('REQUEST_TOO_LARGE',413);}
     try{const parsed=JSON.parse(body);if(path==='query')queryRequest.parse(parsed);

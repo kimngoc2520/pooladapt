@@ -464,6 +464,178 @@ F7 có thể cải thiện visual Dashboard, cách giải thích selection vs bu
     dump(OUT/'manifest.json',manifest)
 
 
+def f76_sage_summary(rows: list[dict], replay: dict, inputs: dict) -> dict[str, Any]:
+    """Project a frozen learned policy onto cached quality and held-out GPU trials.
+
+    Full-cohort quality is calibrated simulation, never physical SLO compliance.
+    Only the five disjoint held-out trials per dataset measure policy attainment.
+    """
+    from ..cloud.performance import collect_profile
+    from ..adapters.sage import LatencyProfile, SLOConfig, SageSLOAdapter
+    from src.baselines.sage_slo import BUDGET_GRID
+    from collections import Counter
+    import os
+    source=os.environ['POOLADAPT_SOURCE_SHA256']
+    from ..cloud.modal_app import SOURCE_SHA256, MANIFEST_SHA256, MANIFEST
+    if source!=SOURCE_SHA256 or sha(MANIFEST)!=MANIFEST_SHA256:
+        raise ValueError('CALIBRATION_EXPECTED_RUNTIME_NOT_VERIFIED')
+    registration=MANIFEST.parent/'registration.json'
+    manifest=read(MANIFEST)
+    if sha(registration)!=manifest['files']['registration.json']['sha256']:
+        raise ValueError('CALIBRATION_RESOURCE_IDENTITY_INVALID')
+    specs={s['dataset']:s['ce_model'] for s in read(registration)['corpora']}
+    expected={}
+    for dataset,model in specs.items():
+        expected[dataset]=dict(hardware='Tesla T4',model_id=model['model_id'],model_revision=model['revision'],
+            weights_sha256=model['files']['model.safetensors'],
+            preprocessing=json.dumps({'text':'original corpus text','files':model['files'],'max_length':512},sort_keys=True),
+            batch_size='8',concurrency='1',dataset=dataset,source_revision=source,platform='modal-main',
+            runtime=json.dumps({'torch':'2.7.1','transformers':'4.57.3','sentence-transformers':'5.1.2','numpy':'2.2.6'},sort_keys=True),
+            precision='float32-tf32-disabled',execution_path='CrossEncoderAdapter.score/BoundedGPU',
+            cache_condition='fresh-isolated-adapter-per-trial',cuda='12.6',
+            timing_instrumentation='delegating-tokenizer-and-CUDA-forward-hooks')
+    if any(r['dataset'] not in expected or r['identity']!=expected[r['dataset']] for r in rows):
+        raise ValueError('CALIBRATION_RUNTIME_INCOMPATIBLE')
+    if any(r['identity']['source_revision']!=source for r in rows):
+        raise ValueError('MIXED_CALIBRATION_RUNTIME')
+    profile=collect_profile(None,rows)
+    profile.update(status='Calibrated — Experimental',
+        slo_scope='Warm CE adapter stage with pre-reserved request allowance; excludes PostgreSQL admission/finalization, retrieval, generation, initialization and HTTP',
+        limitations=['Five held-out development queries per dataset; no production tail guarantee.',
+                     'Quality uses historical CE cache. Full-cohort SLO values are estimates, not physical compliance.',
+                     'T=1 and lambda=0 fixed before outcomes; no quality-based threshold tuning.'])
+    records=[];policy={}
+    base=read(OUT/'dashboard_aggregates.json')
+    for dataset,data in replay['datasets'].items():
+        physical=profile['datasets'][dataset]
+        latency=LatencyProfile(physical['identity'],{int(k):v['calibration']['p95'] for k,v in physical['points'].items()},
+            {int(k):v['calibration']['n'] for k,v in physical['points'].items()},'F76 final-source physical samples')
+        valid=latency.compatible(expected[dataset],False) and data['status']=='VERIFIED_CACHED_REPLAY'
+        physical.update(status='Calibrated — Experimental' if valid else 'Insufficient Validation',
+            reason='RECOVERED_TRAIN_CHECKPOINT; FIVE_HELD_OUT_ONLY' if valid else 'PROFILE_OR_FEATURE_PARITY_INCOMPATIBLE')
+        if not valid:profile['status']='Insufficient Validation';continue
+        lookup={q:i for i,q in enumerate(data['query_ids'])}
+        quality=np.asarray(data['prefix_quality_by_k'])
+        policy[dataset]={}
+        for slo in (250,500,1000):
+            adapter=SageSLOAdapter(SLOConfig(slo,25,1,0),latency,expected[dataset])
+            decisions=[adapter.decide(logits,elapsed_ms=0.,deadline_remaining_ms=float(slo),logical_remaining=100,attempts_remaining=100,pool_size=100) for logits in data['logits']]
+            held=[]
+            for index in range(20,25):
+                q=inputs[dataset][index]['id'];decision=decisions[lookup[q]]
+                trial=next((r for r in rows if r['dataset']==dataset and r['sample']==index and r['k']==decision.budget),None)
+                held.append((decision,trial))
+            observed=[r['stage_ms'] for d,r in held if r is not None]
+            errors=[abs(r['stage_ms']-latency.ce_p95_ms[d.budget]) for d,r in held if r is not None]
+            distribution=dict(Counter(str(d.budget) for d,r in held))
+            physical['scenarios'][str(slo)].update(held_out_n=5,
+                attainment=sum(r is not None and r['stage_ms']+25<=slo for d,r in held)/5,
+                prediction_mae_ms=float(np.mean(errors)) if errors else None,
+                selected_k_distribution=distribution,fallback_rate=sum(d.budget==0 for d,r in held)/5,
+                decision_reason='RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS')
+            policy[dataset][str(slo)]={'full_cohort_selected_k':dict(Counter(str(d.budget) for d in decisions)),
+                'full_cohort_n':len(decisions),'full_cohort_slo_physical_compliance':None,
+                'held_out_observed_stage_ms':observed,'held_out_n':5}
+            if slo!=500:continue
+            for cap in (10,20,50,100):
+                choices=[adapter.decide(logits,elapsed_ms=0.,deadline_remaining_ms=500.,logical_remaining=cap,attempts_remaining=cap,pool_size=100).budget for logits in data['logits']]
+                # Zero-CE fallback has zero reranked-prefix quality here; it is
+                # an abstention, never counted as successful neural SLO service.
+                metrics=np.asarray([quality[i,BUDGET_GRID.index(k)] if k else [0.,0.,0.] for i,k in enumerate(choices)])
+                reference=next(r for r in base if r['dataset']==dataset and r['method']=='prefix_10')
+                records.append({**reference,'id':f'f76-{dataset}-sage_500_{cap}','method':f'sage_500_{cap}',
+                    'display_name':f'SAGE-adapted / cap {cap} / 500 ms simulation','budget':cap,
+                    'quality':dict(zip(('nDCG@10','Recall@10','MRR@10'),metrics.mean(axis=0).tolist())),
+                    'cost':{'logical_pairs':float(np.mean(choices)),'actual_attempts':None,'end_to_end_ms':None,
+                            'estimated_reranking_ms':float(np.mean([latency.ce_p95_ms[k] if k else 0 for k in choices]))},
+                    'budget_utilization':float(np.mean(choices))/cap,
+                    'provenance':{'artifact_id':'results/phase2/checkpoints/sage_slo.pkl','sha256':replay['checkpoint_sha256'],
+                        'source_commit':'69abd54','approval_status':'exploratory_authorized'},'frontier':{}})
+    return {'source_revision':source,'calibration':profile,'items':records,
+            'policy':{'checkpoint_sha256':replay['checkpoint_sha256'],'temperature':1,'budget_bias_lambda':0,
+                      'datasets':policy,'quality_mode':'Calibrated cached simulation on the exact F6 comparison cohorts; not a new F6 run or statistical superiority claim'}}
+
+
+def f76_sage_replay(temp: Path) -> dict[str, Any]:
+    """Recover frozen learned preferences and cached prefix quality, without fitting.
+
+    The canonical checkpoint was independently reproduced byte-for-byte from
+    the original 647 TRAIN rows before this loader was authorized. FiQA features
+    use cached query embeddings and CPU retrieval only; exact retained source
+    rank parity is mandatory before projecting the original 13 features.
+    No outcomes influence preferences, SLO parameters or latency calibration.
+    """
+    import csv
+    from src.pooladapt.checkpoints import load_checkpoint
+    from src.baselines.sage_slo import model_logits, BUDGET_GRID
+    from experiments.run_sage_slo import FEATURES
+    from src.evaluation.phase2_inputs import frozen_features
+    from src.retrieval.bm25 import BM25Retriever
+    from improvement.pooladapt_router.fiqa.cohort import extract_queries
+    checkpoint = ROOT/'results/phase2/checkpoints/sage_slo.pkl'
+    if sha(checkpoint) != 'b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d':
+        raise ValueError('SAGE_CHECKPOINT_PROVENANCE_CHANGED')
+    model = load_checkpoint(checkpoint, expected_name='SAGE-SLO')
+    inputs,provenance = verified_inputs(temp)
+    output = {'checkpoint_sha256':sha(checkpoint),'temperature':1.0,'lambda':0.0,
+              'provenance':provenance,'test_outcomes_or_qrels_accessed':False,'datasets':{}}
+    def table(path: Path) -> dict:
+        with path.open(encoding='utf-8-sig',newline='') as handle:
+            return {r['query_id']:r for r in csv.DictReader(handle)}
+    folder=ROOT/'results/phase2/01_candidate_logging'
+    sf_pool,sf_query=table(folder/'pool_features.csv'),table(folder/'query_features.csv')
+    for dataset in ('scifact','fiqa'):
+        old=inputs['old'][dataset];ids=old['query_ids'].tolist()
+        logits=[];all_pools=[];scores=[];mismatch=0
+        if dataset=='scifact':
+            pools=ca.load_pools(ids);values=helpers.validation_scores(ids,pools)
+        else:
+            corpus={}
+            with (ROOT/'data/fiqa/corpus.jsonl').open(encoding='utf-8') as handle:
+                for line in handle:
+                    row=json.loads(line);corpus[row['_id']]=row
+            bm25=BM25Retriever(corpus)
+            cache_dir=ROOT/'results/cross_domain/fiqa_cache_complete/cache'
+            documents=read(cache_dir/'document_ids.json')
+            vectors=np.load(cache_dir/'embeddings.npy',mmap_mode='r',allow_pickle=False)
+            queries={r['query_id']:r['query'] for r in extract_queries(ROOT/'data/fiqa/queries.jsonl',ids)}
+        for qi,q in enumerate(ids):
+            if dataset=='scifact':
+                merged={**sf_pool[q],**sf_query[q]}
+                features={name:float(merged[name]) if merged.get(name,'') else np.nan for name in FEATURES}
+                pids=[c.doc_id for c in pools[q]];ce=values[q]
+            else:
+                record=inputs['fiqa_cache'][q];pool=record['pool'];pids=[r['id'] for r in pool]
+                sparse=bm25.retrieve(queries[q],100)
+                with threadpool_limits(limits=2):
+                    dense_scores=vectors@np.asarray(record['embedding'],dtype=np.float32)
+                threshold=np.partition(dense_scores,-100)[-100]
+                top=sorted(np.flatnonzero(dense_scores>=threshold),key=lambda i:(-float(dense_scores[i]),documents[i]))[:100]
+                dense=[dict(id=documents[i],rank=r+1,score=float(dense_scores[i])) for r,i in enumerate(top)]
+                for name,source in (('bm25',sparse),('dense',dense)):
+                    ranks={r['id']:r['rank'] for r in source}
+                    mismatch+=sum(r.get(name+'_rank')!=ranks.get(r['id']) for r in pool)
+                features=frozen_features(queries[q],pool,sparse,dense,corpus,bm25)
+                ce={d:float(v) for d,v in zip(pids,record['scores'])}
+            if pids!=old['pool_doc_ids'][qi].tolist():raise ValueError('SAGE_POOL_PARITY_FAILED')
+            logits.append(model_logits(model,features,FEATURES).tolist())
+            all_pools.append(pids);scores.append(ce)
+            if qi%100==0:print(json.dumps({'sage_replay_dataset':dataset,'completed':qi,'physical_ce':0}),flush=True)
+        if mismatch:
+            output['datasets'][dataset]={'status':'SOURCE_RANK_PARITY_FAILED','mismatched_fields':mismatch,
+                'reason':'CPU reconstruction differs from original GPU source ranks; no surrogate features or quality point published'}
+            continue
+        # Outcomes are consumed only after all immutable learned preferences exist.
+        judgments=helpers.judgments(dataset,ids)
+        quality=[]
+        for q,pids,ce in zip(ids,all_pools,scores):
+            quality.append([frozen.metrics(frozen.reconstruct(pids,pids[:k],ce)[:10],judgments[q]).tolist() for k in BUDGET_GRID])
+        output['datasets'][dataset]={'status':'VERIFIED_CACHED_REPLAY','query_ids':ids,'logits':logits,
+            'prefix_quality_by_k':quality,'source_rank_mismatches':mismatch,'physical_ce':0}
+        if dataset=='fiqa':del bm25,corpus,vectors
+    return output
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--temp',type=Path,required=True);args=parser.parse_args()
     args.temp.mkdir(parents=True,exist_ok=True);run(args.temp)

@@ -49,6 +49,7 @@ export function InferenceCost({result}:{result:Execution}){
       service_latency_ms:result.latency_ms.end_to_end,reranking_latency_ms:result.latency_ms.reranker,
       retrieval_latency_ms:result.latency_ms.retrieval,input_tokens:result.generation.input_tokens,output_tokens:result.generation.output_tokens,
       estimated_llm_cost:result.generation.accounting?.monetary_cost,
+      estimated_total_inference_usd:result.compute_accounting?.estimated_usd!=null&&(result.generation.accounting?.monetary_cost!=null||result.generation.status==='not_requested')?result.compute_accounting.estimated_usd+Number(result.generation.accounting?.monetary_cost??0):null,
       estimated_gpu_cpu_ram_cost:result.compute_accounting?.estimated_usd??'Unavailable: no owner-verified allocation/rates',
       compute_rate_version:result.compute_accounting?.rate_version,compute_estimate_scope:result.compute_accounting?.scope,
       estimated_gpu_usd:result.compute_accounting?.components_usd?.gpu,estimated_cpu_usd:result.compute_accounting?.components_usd?.cpu,

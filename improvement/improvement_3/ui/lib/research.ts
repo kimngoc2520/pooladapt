@@ -11,6 +11,7 @@ export function methodStrategy(method:string){
   if(method.startsWith('anchor_'))return 'ANCHOR';
   if(method.startsWith('prefix_'))return 'S0';
   if(method.startsWith('pace_'))return 'PACE_EF';
+  if(method.startsWith('sage_'))return 'SAGE_ADAPTED';
   if(method.startsWith('full_'))return 'S1';
   if(method.startsWith('auto_pool_'))return 'AUTO';
   return method;
