@@ -1,0 +1,18 @@
+{
+  "ag1_sha256": {
+    "improvement/improvement_3/README.md": "91af7cd83a4e49cdcc66f30ce43707e22fff3ccf25bf5d2421b8e1529b4abe8a",
+    "improvement/improvement_3/configs/agentic_config.yaml": "73312f248edaac3b36d5a7f117645b9417a7a0a58d27c5d42b9d2507a278ecb4",
+    "improvement/improvement_3/docs/agent_policy_design.md": "15f8adfabe9960000f521cf5c3fa6ab92a4677beebbc9846a634d972abf69129",
+    "improvement/improvement_3/docs/api_ui_design.md": "5a93b6998b2fd0c4de98904936e0e437eeeb2bd18ff1de13814c294176be258e",
+    "improvement/improvement_3/docs/architecture.md": "a2473f0b0d1803c6379cf859c28b62370db88b068b415640e94093dc8a0301d1",
+    "improvement/improvement_3/docs/evaluation_protocol.md": "92b4662a2724bcb2a5428b6b32f6f529436e5a02917c92cb99c91a6c6aaf444a",
+    "improvement/improvement_3/docs/implementation_plan.md": "de7068fd8bb866bef4aa00d3fe6fe7957089c681df31b2f3c68660e7acebb715",
+    "improvement/improvement_3/docs/integration_contract.md": "62d95542d38b1ecc85af2a6d75ddc58fcdba6dd3773f9a759b73603c1525bcee",
+    "improvement/improvement_3/docs/repository_integration_analysis.md": "e65798522356cf4ecf4f6155d016c8d72c31103c3e286200971629b2d4415430",
+    "improvement/improvement_3/schemas/execution_trace.schema.json": "9d8ab84f886f64751e7881466799787ca170a46130bfa33dfa2ed8135ac7aa2a",
+    "results/improvement_3/ag1/ag1_report.md": "3a94508fc79c06a1bda5f4c06927a946b991c5af0404bd4ddbcc101881bb4b79",
+    "results/improvement_3/ag1/manifest.json": "ca33a41c8997ebce8b3e7a7c9375917e706880eee06cfcf78735189d18e42109"
+  },
+  "initial_git_status": "?? improvement/improvement_3/README.md\n?? improvement/improvement_3/configs/agentic_config.yaml\n?? improvement/improvement_3/docs/agent_policy_design.md\n?? improvement/improvement_3/docs/api_ui_design.md\n?? improvement/improvement_3/docs/architecture.md\n?? improvement/improvement_3/docs/evaluation_protocol.md\n?? improvement/improvement_3/docs/implementation_plan.md\n?? improvement/improvement_3/docs/integration_contract.md\n?? improvement/improvement_3/docs/repository_integration_analysis.md\n?? improvement/improvement_3/schemas/execution_trace.schema.json\n",
+  "head": "328355c1e34f318d0ff0d0c2f0553d6ab6b19913"
+}

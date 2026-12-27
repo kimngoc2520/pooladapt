@@ -1,0 +1,2761 @@
+{
+  "schema_version": "f76-campaign-v1",
+  "source_revision": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+  "resource_sha256": "160d90967ce20ec42d966e982e95e68d4b605012653f6df5e647a8401f65d1c8",
+  "authorization_id": "c7cb9bcc6baf436a816846b411e85ce9",
+  "policy": {
+    "status": "Recovered existing local checkpoint; byte-identical independent TRAIN reconstruction",
+    "checkpoint_sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+    "train_queries": 647,
+    "fit_verification_seconds": 1.2119574,
+    "new_checkpoint_files": 0,
+    "temperature": 1,
+    "budget_bias_lambda": 0,
+    "test_accessed": false
+  },
+  "frozen_protocol": {
+    "calibration_per_dataset": 20,
+    "held_out_per_dataset": 5,
+    "warmup_per_k": {
+      "scifact": 1,
+      "fiqa": 0
+    },
+    "budgets": [
+      10,
+      20,
+      30,
+      50,
+      100
+    ],
+    "seed": 20261227,
+    "reserve_ms": 25,
+    "primary_slo_ms": 500,
+    "scenarios_ms": [
+      250,
+      500,
+      1000
+    ],
+    "scope": "CE adapter stage, warm models, fresh isolated CE cache, per-request pre-reserved CE; excludes PostgreSQL admission/finalization, retrieval, generation, initialization and transport",
+    "sampling": "25 seeded shuffled development IDs per dataset; first20 fit, final5 held-out; no outcome-based tuning",
+    "input_sha256": "a795ac261bb883199bb82843d8fdb0890008872342d3d36fa52f95ddfc60ae46",
+    "warmup_explanation": "One five-K warmup on shared model followed by corpus admission probes; no FiQA-specific extra warmup. Frozen before final-runtime measurements.",
+    "modal_region": "us-east",
+    "region_multiplier": 1.75,
+    "gpu_owner_lease_seconds": 900,
+    "dispatch_window_seconds": 480,
+    "maximum_projected_usd": 1.4
+  },
+  "before": [
+    {
+      "http_ms": 19394.82140005566,
+      "server_timing": "owner;dur=10774.264, initialization;dur=10232.407, volume_commit;dur=0, postgres_lock_wait;dur=0.013, postgres_connection;dur=0.000, postgres_sql;dur=50.108, postgres_commit;dur=9.347, postgres_transaction;dur=76.759",
+      "status": 200,
+      "client_id": "7ef5823a40834104a148456080fe3223",
+      "trace_id": "5640c435c7e9df789ee174bb753f0794",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 48.06105299999963,
+        "selector": 9.440790999999393,
+        "reranker": 278.0332120000004,
+        "generation": null,
+        "end_to_end": 434.4054029999995,
+        "initialization": 10232.406992,
+        "query_embedding": 6.392449999999997,
+        "bm25": 26.72640400000148,
+        "dense": 12.632417999999035,
+        "fusion": 0.6702930000006546,
+        "policy": 3.13721099999853,
+        "evidence": 17.976908999999708
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 40,
+        "cache_hits": 10,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2507.149200013373,
+      "server_timing": "owner;dur=233.601, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.010, postgres_connection;dur=0.000, postgres_sql;dur=45.701, postgres_commit;dur=7.061, postgres_transaction;dur=70.781",
+      "status": 200,
+      "client_id": "ce2d3ce0321744c1aa2c98c484ce6d8c",
+      "trace_id": "dd2f2ddbae33383263adf20c6965ec5f",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 52.115451000002366,
+        "selector": 9.35804599999912,
+        "reranker": 1.2344619999993256,
+        "generation": null,
+        "end_to_end": 143.72138799999945,
+        "initialization": 0.0,
+        "query_embedding": 7.714784000000009,
+        "bm25": 28.319420999999068,
+        "dense": 13.500718999999606,
+        "fusion": 0.7885110000032114,
+        "policy": 2.9276079999966953,
+        "evidence": 16.524825000001186
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 50,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 12207.966000016313,
+      "server_timing": "owner;dur=10223.974, initialization;dur=9379.813, volume_commit;dur=0, postgres_lock_wait;dur=0.020, postgres_connection;dur=0.000, postgres_sql;dur=38.673, postgres_commit;dur=8.923, postgres_transaction;dur=64.405",
+      "status": 200,
+      "client_id": "197533547e7a44139005e73eae4363a8",
+      "trace_id": "2795b157b7344fa1f5645c704c212946",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 443.6452869999989,
+        "selector": 8.01750899999476,
+        "reranker": 205.28639500000168,
+        "generation": null,
+        "end_to_end": 750.3689860000015,
+        "initialization": 9379.813303,
+        "query_embedding": 7.037268999999981,
+        "bm25": 339.76892899999814,
+        "dense": 93.77351200000206,
+        "fusion": 0.788873999997719,
+        "policy": 2.557579999997728,
+        "evidence": 12.792751999995744
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 30,
+        "cache_hits": 10,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2806.732800032478,
+      "server_timing": "owner;dur=717.572, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=40.474, postgres_commit;dur=7.246, postgres_transaction;dur=64.062",
+      "status": 200,
+      "client_id": "842ac579aed140b3b5c4c9a7aeffd6f6",
+      "trace_id": "88de80133415921edf496f74607e84e5",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 533.6047040000053,
+        "selector": 8.28929800000111,
+        "reranker": 1.0426639999892018,
+        "generation": null,
+        "end_to_end": 634.826240999999,
+        "initialization": 0.0,
+        "query_embedding": 10.472294999999974,
+        "bm25": 408.59479699999923,
+        "dense": 114.25482499999617,
+        "fusion": 0.8328340000005596,
+        "policy": 2.5316489999980263,
+        "evidence": 12.612832999998602
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 40,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    }
+  ],
+  "immutable": {
+    "results/improvement_3/f6/dashboard_aggregates.json": "f5bc1d3ca000216e2b97b8bbd6cc3f367b46ba1b350984668abb7271a48a4c25",
+    "results/improvement_3/f6/statistical_results.csv": "a7386d5325ebbdc32ad2800529dd8eaaf2793fcc27194982761e4b128a44a25c",
+    "results/improvement_3/f75/profile.json": "6ccaab618a3cf21767f7ee8fcc50e47170ac3100fc03851bc8f22f1bb09b48ee",
+    "results/phase2/checkpoints/sage_slo.pkl": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+    "results/phase2/checkpoints/sage_slo.metadata.json": "ecc8d0004e450d451efe07179dff4193b6f4efea5d74026348314ab9eab84dfb"
+  },
+  "superseded_source_revision": "e420f7129b1437cf404188bfe8b187214645826812e21636ee3fedaadaaf417f",
+  "excluded_partial_calibration": {
+    "groups": 39,
+    "known_physical_pairs": 8220,
+    "potential_in_flight_maximum": 210,
+    "reason": "Unpinned placement regression; evidence retained privately; never reused as final-runtime timing"
+  },
+  "research": {
+    "source_revision": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+    "calibration": {
+      "schema_version": "f75-pilot-v1",
+      "source_revision": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+      "status": "Calibrated â€” Experimental",
+      "datasets": {
+        "scifact": {
+          "identity": {
+            "hardware": "Tesla T4",
+            "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+            "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+            "weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+            "preprocessing": "{\"files\": {\"config.json\": \"380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc\", \"model.safetensors\": \"821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae\", \"tokenizer.json\": \"d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66\", \"tokenizer_config.json\": \"a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8\", \"vocab.txt\": \"07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3\"}, \"max_length\": 512, \"text\": \"original corpus text\"}",
+            "batch_size": "8",
+            "concurrency": "1",
+            "dataset": "scifact",
+            "source_revision": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+            "platform": "modal-main",
+            "runtime": "{\"numpy\": \"2.2.6\", \"sentence-transformers\": \"5.1.2\", \"torch\": \"2.7.1\", \"transformers\": \"4.57.3\"}",
+            "precision": "float32-tf32-disabled",
+            "execution_path": "CrossEncoderAdapter.score/BoundedGPU",
+            "cache_condition": "fresh-isolated-adapter-per-trial",
+            "cuda": "12.6",
+            "timing_instrumentation": "delegating-tokenizer-and-CUDA-forward-hooks"
+          },
+          "points": {
+            "10": {
+              "calibration": {
+                "n": 20,
+                "mean": 53.25594345,
+                "p50": 52.81311,
+                "p90": 57.884326200000004,
+                "p95": 61.36306975000002,
+                "p99": null,
+                "std": 9.581624933572817
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 52.76090395000002,
+                "p50": 52.30645999999979,
+                "p90": 57.328001899997616,
+                "p95": 60.788647849999876,
+                "p99": null,
+                "std": 9.57506616850807
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 48.6019332,
+                "p50": 47.101553,
+                "p90": 55.409298,
+                "p95": 55.636025000000004,
+                "p99": null,
+                "std": 6.897564114550817
+              }
+            },
+            "20": {
+              "calibration": {
+                "n": 20,
+                "mean": 104.82847465,
+                "p50": 103.45810700000001,
+                "p90": 113.7068771,
+                "p95": 118.32843815000004,
+                "p99": null,
+                "std": 20.724727005555774
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 103.99491314999996,
+                "p50": 102.68633350000096,
+                "p90": 112.71138899999679,
+                "p95": 117.37488524999904,
+                "p99": null,
+                "std": 20.70061540816979
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 99.8409978,
+                "p50": 101.8829,
+                "p90": 107.7551346,
+                "p95": 108.3239988,
+                "p99": null,
+                "std": 8.697897121644818
+              }
+            },
+            "30": {
+              "calibration": {
+                "n": 20,
+                "mean": 154.0845466,
+                "p50": 154.21827000000002,
+                "p90": 171.00383730000004,
+                "p95": 187.37091335000002,
+                "p99": null,
+                "std": 20.85966274128193
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 152.9431971999994,
+                "p50": 153.05329500000062,
+                "p90": 169.7222303999961,
+                "p95": 186.2675332999978,
+                "p99": null,
+                "std": 20.817649227686882
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 144.68143100000003,
+                "p50": 141.008832,
+                "p90": 156.1905886,
+                "p95": 160.3259328,
+                "p99": null,
+                "std": 11.54189524377749
+              }
+            },
+            "50": {
+              "calibration": {
+                "n": 20,
+                "mean": 251.86839990000004,
+                "p50": 256.2929795,
+                "p90": 274.26389470000004,
+                "p95": 274.89568995,
+                "p99": null,
+                "std": 20.886772365414267
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 250.18940715000008,
+                "p50": 254.62029549999897,
+                "p90": 272.3566368000032,
+                "p95": 273.0235763999998,
+                "p99": null,
+                "std": 20.722190119586532
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 248.0277084,
+                "p50": 245.291018,
+                "p90": 263.2455092,
+                "p95": 266.4504396,
+                "p99": null,
+                "std": 14.906928830548747
+              }
+            },
+            "100": {
+              "calibration": {
+                "n": 20,
+                "mean": 506.61137859999997,
+                "p50": 507.0098155,
+                "p90": 542.7618325,
+                "p95": 551.1728944,
+                "p99": null,
+                "std": 31.66517045181656
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 503.4971708499999,
+                "p50": 503.9468275000004,
+                "p90": 539.3732613999995,
+                "p95": 547.6491548999993,
+                "p99": null,
+                "std": 31.405739651386266
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 502.20683640000004,
+                "p50": 494.93603,
+                "p90": 534.0089778,
+                "p95": 539.0584424,
+                "p99": null,
+                "std": 29.192463802340487
+              }
+            }
+          },
+          "complete_calibration": true,
+          "monotonic_p95": true,
+          "scenarios": {
+            "250": {
+              "feasibility_ceiling_k": 30,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 12.761136550000021,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            },
+            "500": {
+              "feasibility_ceiling_k": 50,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 12.761136550000021,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            },
+            "1000": {
+              "feasibility_ceiling_k": 100,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 12.761136550000021,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            }
+          },
+          "status": "Calibrated â€” Experimental",
+          "reason": "RECOVERED_TRAIN_CHECKPOINT; FIVE_HELD_OUT_ONLY"
+        },
+        "fiqa": {
+          "identity": {
+            "hardware": "Tesla T4",
+            "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+            "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+            "weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+            "preprocessing": "{\"files\": {\"config.json\": \"380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc\", \"model.safetensors\": \"821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae\", \"tokenizer.json\": \"d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66\", \"tokenizer_config.json\": \"a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8\", \"vocab.txt\": \"07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3\"}, \"max_length\": 512, \"text\": \"original corpus text\"}",
+            "batch_size": "8",
+            "concurrency": "1",
+            "dataset": "fiqa",
+            "source_revision": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+            "platform": "modal-main",
+            "runtime": "{\"numpy\": \"2.2.6\", \"sentence-transformers\": \"5.1.2\", \"torch\": \"2.7.1\", \"transformers\": \"4.57.3\"}",
+            "precision": "float32-tf32-disabled",
+            "execution_path": "CrossEncoderAdapter.score/BoundedGPU",
+            "cache_condition": "fresh-isolated-adapter-per-trial",
+            "cuda": "12.6",
+            "timing_instrumentation": "delegating-tokenizer-and-CUDA-forward-hooks"
+          },
+          "points": {
+            "10": {
+              "calibration": {
+                "n": 20,
+                "mean": 52.8021145,
+                "p50": 53.704043999999996,
+                "p90": 59.8087942,
+                "p95": 63.793771400000026,
+                "p99": null,
+                "std": 12.831462478974876
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 52.32403464999952,
+                "p50": 53.23387249999723,
+                "p90": 59.3123531999976,
+                "p95": 63.235604450002235,
+                "p99": null,
+                "std": 12.801875452230556
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 46.780367,
+                "p50": 48.60607,
+                "p90": 55.1522912,
+                "p95": 56.2657016,
+                "p99": null,
+                "std": 10.682528061184861
+              }
+            },
+            "20": {
+              "calibration": {
+                "n": 20,
+                "mean": 98.35146770000001,
+                "p50": 92.7082845,
+                "p90": 111.5307152,
+                "p95": 116.89018015000008,
+                "p99": null,
+                "std": 27.534149269546216
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 97.5052088499995,
+                "p50": 91.82373799999914,
+                "p90": 110.61115649999775,
+                "p95": 116.02085800000066,
+                "p99": null,
+                "std": 27.487478184458077
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 95.9884336,
+                "p50": 89.965638,
+                "p90": 116.167035,
+                "p95": 118.148151,
+                "p99": null,
+                "std": 18.539311479296483
+              }
+            },
+            "30": {
+              "calibration": {
+                "n": 20,
+                "mean": 154.09565005,
+                "p50": 150.313406,
+                "p90": 181.67488550000007,
+                "p95": 230.2313464,
+                "p99": null,
+                "std": 34.03299962341774
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 152.92052589999895,
+                "p50": 149.08203899999353,
+                "p90": 180.68030230000193,
+                "p95": 228.94606094999438,
+                "p99": null,
+                "std": 33.94479992860391
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 140.5786026,
+                "p50": 127.034398,
+                "p90": 163.2814418,
+                "p95": 163.4543204,
+                "p99": null,
+                "std": 20.693928477042885
+              }
+            },
+            "50": {
+              "calibration": {
+                "n": 20,
+                "mean": 240.69869699999998,
+                "p50": 234.34020650000002,
+                "p90": 273.843256,
+                "p95": 278.7426125,
+                "p99": null,
+                "std": 26.482815046244877
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 239.14609705000038,
+                "p50": 232.5790249999991,
+                "p90": 272.19159830000206,
+                "p95": 277.0298243000009,
+                "p99": null,
+                "std": 26.396698349880772
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 268.68726260000005,
+                "p50": 281.004451,
+                "p90": 321.9846096,
+                "p95": 334.5644018,
+                "p99": null,
+                "std": 55.6932270197047
+              }
+            },
+            "100": {
+              "calibration": {
+                "n": 20,
+                "mean": 492.14456989999996,
+                "p50": 466.4342955,
+                "p90": 620.1510765,
+                "p95": 646.24362105,
+                "p99": null,
+                "std": 80.69004161231788
+              },
+              "physical_predict": {
+                "n": 20,
+                "mean": 489.3267684999995,
+                "p50": 463.77907500000583,
+                "p90": 616.5108870000076,
+                "p95": 643.0311905000068,
+                "p99": null,
+                "std": 80.3999132663927
+              },
+              "held_out": {
+                "n": 5,
+                "mean": 476.3084366,
+                "p50": 475.645876,
+                "p90": 536.1075194,
+                "p95": 542.2482552,
+                "p99": null,
+                "std": 61.844898937282935
+              }
+            }
+          },
+          "complete_calibration": true,
+          "monotonic_p95": true,
+          "scenarios": {
+            "250": {
+              "feasibility_ceiling_k": 20,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 17.013404400000024,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            },
+            "500": {
+              "feasibility_ceiling_k": 50,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 17.013404400000024,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            },
+            "1000": {
+              "feasibility_ceiling_k": 100,
+              "held_out_n": 5,
+              "attainment": 1.0,
+              "prediction_mae_ms": 17.013404400000024,
+              "decision_reason": "RECOVERED_SAGE_ON_HELD_OUT_PHYSICAL_MEASUREMENTS",
+              "selected_k_distribution": {
+                "10": 5
+              },
+              "fallback_rate": 0.0
+            }
+          },
+          "status": "Calibrated â€” Experimental",
+          "reason": "RECOVERED_TRAIN_CHECKPOINT; FIVE_HELD_OUT_ONLY"
+        }
+      },
+      "slo_scope": "Warm CE adapter stage with pre-reserved request allowance; excludes PostgreSQL admission/finalization, retrieval, generation, initialization and HTTP",
+      "reserve_ms": 25,
+      "primary_slo_ms": 500,
+      "seed": 20261227,
+      "raw_samples": 255,
+      "physical_pairs": 10710,
+      "limitations": [
+        "Five held-out development queries per dataset; no production tail guarantee.",
+        "Quality uses historical CE cache. Full-cohort SLO values are estimates, not physical compliance.",
+        "T=1 and lambda=0 fixed before outcomes; no quality-based threshold tuning."
+      ]
+    },
+    "items": [
+      {
+        "id": "f76-scifact-sage_500_10",
+        "dataset": "scifact",
+        "split": "VALIDATION",
+        "sample_count": 162.0,
+        "method": "sage_500_10",
+        "budget": 10,
+        "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.7367211938539235,
+          "Recall@10": 0.8595679012345679,
+          "MRR@10": 0.6999730550656477
+        },
+        "cost": {
+          "logical_pairs": 10.0,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 61.36306975000002
+        },
+        "budget_utilization": 1.0,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 10 / 500 ms simulation"
+      },
+      {
+        "id": "f76-scifact-sage_500_20",
+        "dataset": "scifact",
+        "split": "VALIDATION",
+        "sample_count": 162.0,
+        "method": "sage_500_20",
+        "budget": 20,
+        "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.7367211938539235,
+          "Recall@10": 0.8595679012345679,
+          "MRR@10": 0.6999730550656477
+        },
+        "cost": {
+          "logical_pairs": 10.061728395061728,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 61.71470782654324
+        },
+        "budget_utilization": 0.5030864197530864,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 20 / 500 ms simulation"
+      },
+      {
+        "id": "f76-scifact-sage_500_50",
+        "dataset": "scifact",
+        "split": "VALIDATION",
+        "sample_count": 162.0,
+        "method": "sage_500_50",
+        "budget": 50,
+        "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.7367211938539235,
+          "Recall@10": 0.8595679012345679,
+          "MRR@10": 0.6999730550656477
+        },
+        "cost": {
+          "logical_pairs": 10.185185185185185,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 62.49253402160496
+        },
+        "budget_utilization": 0.2037037037037037,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 50 / 500 ms simulation"
+      },
+      {
+        "id": "f76-scifact-sage_500_100",
+        "dataset": "scifact",
+        "split": "VALIDATION",
+        "sample_count": 162.0,
+        "method": "sage_500_100",
+        "budget": 100,
+        "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.7367211938539235,
+          "Recall@10": 0.8595679012345679,
+          "MRR@10": 0.6999730550656477
+        },
+        "cost": {
+          "logical_pairs": 10.185185185185185,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 62.49253402160496
+        },
+        "budget_utilization": 0.10185185185185185,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 100 / 500 ms simulation"
+      },
+      {
+        "id": "f76-fiqa-sage_500_10",
+        "dataset": "fiqa",
+        "split": "DEV",
+        "sample_count": 500.0,
+        "method": "sage_500_10",
+        "budget": 10,
+        "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.3586119633301202,
+          "Recall@10": 0.4060371295371296,
+          "MRR@10": 0.4440944444444444
+        },
+        "cost": {
+          "logical_pairs": 10.0,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 63.793771400000004
+        },
+        "budget_utilization": 1.0,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 10 / 500 ms simulation"
+      },
+      {
+        "id": "f76-fiqa-sage_500_20",
+        "dataset": "fiqa",
+        "split": "DEV",
+        "sample_count": 500.0,
+        "method": "sage_500_20",
+        "budget": 20,
+        "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.3587124453361096,
+          "Recall@10": 0.4060371295371296,
+          "MRR@10": 0.4440944444444444
+        },
+        "cost": {
+          "logical_pairs": 10.14,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 64.5371211225
+        },
+        "budget_utilization": 0.507,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 20 / 500 ms simulation"
+      },
+      {
+        "id": "f76-fiqa-sage_500_50",
+        "dataset": "fiqa",
+        "split": "DEV",
+        "sample_count": 500.0,
+        "method": "sage_500_50",
+        "budget": 50,
+        "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.3587124453361096,
+          "Recall@10": 0.4060371295371296,
+          "MRR@10": 0.4440944444444444
+        },
+        "cost": {
+          "logical_pairs": 10.22,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 65.2028714225
+        },
+        "budget_utilization": 0.20440000000000003,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 50 / 500 ms simulation"
+      },
+      {
+        "id": "f76-fiqa-sage_500_100",
+        "dataset": "fiqa",
+        "split": "DEV",
+        "sample_count": 500.0,
+        "method": "sage_500_100",
+        "budget": 100,
+        "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+        "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+        "execution_regime": "frozen_F6_exploratory_cache_replay",
+        "cost_unit": "logical CE pairs/query",
+        "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+        "models": {},
+        "quality": {
+          "nDCG@10": 0.3587124453361096,
+          "Recall@10": 0.4060371295371296,
+          "MRR@10": 0.4440944444444444
+        },
+        "cost": {
+          "logical_pairs": 10.22,
+          "actual_attempts": null,
+          "end_to_end_ms": null,
+          "estimated_reranking_ms": 65.2028714225
+        },
+        "budget_utilization": 0.10220000000000001,
+        "provenance": {
+          "artifact_id": "results/phase2/checkpoints/sage_slo.pkl",
+          "sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+          "source_commit": "69abd54",
+          "approval_status": "exploratory_authorized"
+        },
+        "frontier": {},
+        "display_name": "SAGE-adapted / cap 100 / 500 ms simulation"
+      }
+    ],
+    "policy": {
+      "checkpoint_sha256": "b8bb00aa12b649348e5fa300581dee6d3082759692f70000bc0d48a1d116690d",
+      "temperature": 1,
+      "budget_bias_lambda": 0,
+      "datasets": {
+        "scifact": {
+          "250": {
+            "full_cohort_selected_k": {
+              "10": 160,
+              "20": 1,
+              "30": 1
+            },
+            "full_cohort_n": 162,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              46.341515,
+              55.862752,
+              54.729117,
+              38.974729,
+              47.101553
+            ],
+            "held_out_n": 5
+          },
+          "500": {
+            "full_cohort_selected_k": {
+              "10": 160,
+              "20": 1,
+              "30": 1
+            },
+            "full_cohort_n": 162,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              46.341515,
+              55.862752,
+              54.729117,
+              38.974729,
+              47.101553
+            ],
+            "held_out_n": 5
+          },
+          "1000": {
+            "full_cohort_selected_k": {
+              "10": 160,
+              "20": 1,
+              "30": 1
+            },
+            "full_cohort_n": 162,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              46.341515,
+              55.862752,
+              54.729117,
+              38.974729,
+              47.101553
+            ],
+            "held_out_n": 5
+          }
+        },
+        "fiqa": {
+          "250": {
+            "full_cohort_selected_k": {
+              "10": 493,
+              "20": 7
+            },
+            "full_cohort_n": 500,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              57.379112,
+              47.083428,
+              51.81206,
+              48.60607,
+              29.021165
+            ],
+            "held_out_n": 5
+          },
+          "500": {
+            "full_cohort_selected_k": {
+              "10": 491,
+              "20": 7,
+              "30": 2
+            },
+            "full_cohort_n": 500,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              57.379112,
+              47.083428,
+              51.81206,
+              48.60607,
+              29.021165
+            ],
+            "held_out_n": 5
+          },
+          "1000": {
+            "full_cohort_selected_k": {
+              "10": 491,
+              "20": 7,
+              "30": 2
+            },
+            "full_cohort_n": 500,
+            "full_cohort_slo_physical_compliance": null,
+            "held_out_observed_stage_ms": [
+              57.379112,
+              47.083428,
+              51.81206,
+              48.60607,
+              29.021165
+            ],
+            "held_out_n": 5
+          }
+        }
+      },
+      "quality_mode": "Calibrated cached simulation on the exact F6 comparison cohorts; not a new F6 run or statistical superiority claim"
+    }
+  },
+  "physical_samples": [
+    ["scifact",-1,"warmup",30,30,235.011921,233.812379,0.005809,57.637839,0,35.722711000000004,192.83878326416016],
+    ["scifact",-1,"warmup",10,10,72.534287,72.01540299999999,0.009496,57.637839,0,12.268762,57.60479927062988],
+    ["scifact",-1,"warmup",100,100,450.671222,447.61451199999993,0.0064589999999999995,57.637839,0,113.426731,319.11888217926025],
+    ["scifact",-1,"warmup",50,50,216.159215,214.53755999999976,0.006784000000000002,57.637839,0,56.490881,148.97366333007812],
+    ["scifact",-1,"warmup",20,20,91.014815,90.16608999999994,0.0073589999999999975,57.637839,0,24.543931999999998,61.160447120666504],
+    ["scifact",0,"calibration",10,10,86.923613,86.46965299999988,0.002236000000000002,61.240508,0,12.041566000000001,72.39670276641846],
+    ["scifact",0,"calibration",100,100,495.908337,493.20628099999976,0.0032919999999999963,61.240508,0,110.54722099999998,370.0770597457886],
+    ["scifact",0,"calibration",20,20,88.187124,87.49785599999996,0.0017000000000000001,61.240508,0,22.278866,62.37315273284912],
+    ["scifact",0,"calibration",50,50,211.83315,210.44912000000022,0.0013149999999999967,61.240508,0,54.485762,149.37539196014404],
+    ["scifact",0,"calibration",30,30,131.363145,130.40686000000005,0.0013109999999999997,61.240508,0,33.289779,93.32873725891113],
+    ["scifact",1,"calibration",10,10,49.5212,49.050510999999915,0.002239999999999999,57.925807,0,13.263199,33.6910719871521],
+    ["scifact",1,"calibration",50,50,236.857855,235.38170600000012,0.0018970000000000029,57.925807,0,57.043223,171.66246366500854],
+    ["scifact",1,"calibration",30,30,144.64078,143.67168500000025,0.0013299999999999979,57.925807,0,35.975474,103.79990196228027],
+    ["scifact",1,"calibration",20,20,103.37058,102.64303700000028,0.001451000000000001,57.925807,0,24.983895,74.80863857269287],
+    ["scifact",1,"calibration",100,100,459.749191,457.0072209999994,0.0015490000000000018,57.925807,0,113.24998799999997,330.7523527145386],
+    ["scifact",2,"calibration",30,30,207.653173,206.68161400000008,0.0019409999999999983,46.605215,0,34.271485999999996,168.3271656036377],
+    ["scifact",2,"calibration",100,100,474.68495,471.8410520000002,0.0014369999999999938,46.605215,0,118.852793,340.34294509887695],
+    ["scifact",2,"calibration",50,50,235.817695,234.29881999999998,0.001467999999999997,46.605215,0,60.44339599999999,167.12787342071533],
+    ["scifact",2,"calibration",20,20,97.248461,96.51537599999983,0.001571000000000003,46.605215,0,23.520354,70.11983966827393],
+    ["scifact",2,"calibration",10,10,53.701758,53.27709099999993,0.001799999999999996,46.605215,0,12.632197999999999,38.78380870819092],
+    ["scifact",3,"calibration",100,100,505.753046,502.7036249999992,0.0018230000000000052,42.044707,0,129.001482,360.4394836425781],
+    ["scifact",3,"calibration",10,10,50.94015,50.441241999999875,0.0019470000000000043,42.044707,0,13.658885,34.94912099838257],
+    ["scifact",3,"calibration",30,30,146.90767,145.8808399999998,0.0015509999999999968,42.044707,0,36.645827999999995,105.29004859924316],
+    ["scifact",3,"calibration",50,50,258.374748,256.7671530000007,0.0015949999999999992,42.044707,0,63.019828000000004,186.8224639892578],
+    ["scifact",3,"calibration",20,20,102.899621,102.11788699999943,0.0020489999999999953,42.044707,0,26.552231,72.68899250030518],
+    ["scifact",4,"calibration",30,30,139.511118,138.27484599999934,0.010326000000000002,63.404653,0,37.099134,94.18310260772705],
+    ["scifact",4,"calibration",50,50,243.094198,241.4246920000005,0.0023169999999999996,63.404653,0,60.95768199999999,168.68652725219727],
+    ["scifact",4,"calibration",100,100,472.943039,470.0402869999998,0.0020619999999999944,63.404653,0,119.33756099999998,333.50063610076904],
+    ["scifact",4,"calibration",20,20,89.567472,88.80142700000033,0.0018510000000000054,63.404653,0,22.716507999999997,62.232577323913574],
+    ["scifact",4,"calibration",10,10,40.165326,39.672921999999744,0.0025550000000000017,63.404653,0,10.360212,27.434175968170166],
+    ["scifact",5,"calibration",50,50,255.680425,254.08648600000015,0.001903000000000002,45.085797,0,64.067602,182.94659233093262],
+    ["scifact",5,"calibration",10,10,54.362597,53.883632000000034,0.0017579999999999957,45.085797,0,12.846817,38.961920738220215],
+    ["scifact",5,"calibration",30,30,149.798891,148.69901800000025,0.0017009999999999942,45.085797,0,37.839835,106.72355079650879],
+    ["scifact",5,"calibration",20,20,103.545634,102.77056799999991,0.0019320000000000032,45.085797,0,24.309475,75.27424049377441],
+    ["scifact",5,"calibration",100,100,517.465756,514.3382190000002,0.0020639999999999964,45.085797,0,135.878388,363.6230688095093],
+    ["scifact",6,"calibration",30,30,159.836884,158.64726900000005,0.0015610000000000068,47.940359,0,46.867810999999996,107.24931144714355],
+    ["scifact",6,"calibration",50,50,274.645573,272.77872599999955,0.0022709999999999952,47.940359,0,77.62533800000001,187.25356578826904],
+    ["scifact",6,"calibration",100,100,539.726448,536.2536209999989,0.0020479999999999943,47.940359,0,149.74420899999998,371.6117115020752],
+    ["scifact",6,"calibration",10,10,53.29276,52.76553699999931,0.002340999999999996,47.940359,0,15.233413,35.55999994277954],
+    ["scifact",6,"calibration",20,20,108.526291,107.60175899999922,0.0018819999999999948,47.940359,0,31.205988,73.30704116821289],
+    ["scifact",7,"calibration",20,20,183.640637,182.84227800000008,0.0016169999999999934,45.82349,0,26.829155,152.80230712890625],
+    ["scifact",7,"calibration",30,30,186.303426,185.19310799999766,0.0016599999999999948,45.82349,0,40.260577999999995,139.74572944641113],
+    ["scifact",7,"calibration",100,100,493.471264,490.5021199999992,0.0025079999999999963,45.82349,0,125.44401100000002,349.63362884521484],
+    ["scifact",7,"calibration",10,10,49.602812,49.17624500000056,0.0022049999999999986,45.82349,0,12.854999000000001,34.541407108306885],
+    ["scifact",7,"calibration",50,50,251.313857,249.72380399999747,0.0011809999999999876,45.82349,0,65.246138,177.3129596710205],
+    ["scifact",8,"calibration",30,30,113.965727,113.01908999999978,0.001900999999999986,51.028244,0,30.971339999999998,78.11439990997314],
+    ["scifact",8,"calibration",50,50,217.417441,216.0281559999985,0.0014049999999999896,51.028244,0,54.836233,154.60111808776855],
+    ["scifact",8,"calibration",20,20,84.887952,84.19725599999947,0.001365000000000005,51.028244,0,21.113730999999998,60.33487892150879],
+    ["scifact",8,"calibration",100,100,462.430203,459.6808280000005,0.0015380000000000116,51.028244,0,115.883148,328.89488220214844],
+    ["scifact",8,"calibration",10,10,50.126303,49.701372000001356,0.0018309999999999993,51.028244,0,11.753049,36.10297679901123],
+    ["scifact",9,"calibration",20,20,106.641356,105.71313100000043,0.0017099999999999893,57.869357,0,31.098146,71.24841690063477],
+    ["scifact",9,"calibration",50,50,263.902562,262.10201999999845,0.0018849999999999978,57.869357,0,72.845304,181.89203119277954],
+    ["scifact",9,"calibration",10,10,57.533934,56.98712400000113,0.0017840000000000078,57.869357,0,16.75444,38.20319938659668],
+    ["scifact",9,"calibration",30,30,166.036096,164.67582199999742,0.0018539999999999945,57.869357,0,46.600749,113.06716728210449],
+    ["scifact",9,"calibration",100,100,536.034279,532.6026770000008,0.0020840000000000025,57.869357,0,146.615306,372.5223388671875],
+    ["scifact",10,"calibration",50,50,271.291347,269.4141499999987,0.0018880000000000008,46.252439,0,79.233773,180.87622213363647],
+    ["scifact",10,"calibration",20,20,108.811282,107.92085299999962,0.0019669999999999965,46.252439,0,30.805015,73.7061128616333],
+    ["scifact",10,"calibration",30,30,165.365269,164.11872700000094,0.0021059999999999968,46.252439,0,46.139288,113.58054542541504],
+    ["scifact",10,"calibration",100,100,539.159771,535.835490999998,0.0022669999999999912,46.252439,0,148.31599799999998,372.62342262268066],
+    ["scifact",10,"calibration",10,10,52.933208,52.41244799999913,0.0024139999999999995,46.252439,0,15.216667,35.39238452911377],
+    ["scifact",11,"calibration",50,50,238.062933,236.44725599999947,0.0015509999999999968,41.181398,0,61.034934,166.8529920578003],
+    ["scifact",11,"calibration",30,30,133.304233,132.26756000000023,0.0022310000000000108,41.181398,0,34.414795,92.80281448364258],
+    ["scifact",11,"calibration",10,10,44.413944,43.91504300000088,0.0018690000000000095,41.181398,0,11.844628,29.841248035430908],
+    ["scifact",11,"calibration",100,100,508.266585,505.19003000000157,0.002137,41.181398,0,128.95274700000002,359.17299365997314],
+    ["scifact",11,"calibration",20,20,83.958359,83.20962700000018,0.0018589999999999995,41.181398,0,22.557896,57.19363021850586],
+    ["scifact",12,"calibration",10,10,38.865011,38.43066500000168,0.0015999999999999903,45.628657,0,11.169882000000001,25.35923147201538],
+    ["scifact",12,"calibration",50,50,217.851178,216.27226600000176,0.0012900000000000134,45.628657,0,57.643411,151.49855995178223],
+    ["scifact",12,"calibration",30,30,131.56776,130.4199260000005,0.002248,45.628657,0,36.113384,89.88835144042969],
+    ["scifact",12,"calibration",20,20,89.204072,88.35178799999994,0.002609,45.628657,0,25.061839000000003,59.67686367034912],
+    ["scifact",12,"calibration",100,100,454.995697,452.1045639999993,0.0017369999999999886,45.628657,0,118.149334,320.4816951751709],
+    ["scifact",13,"calibration",20,20,107.047206,106.13617199999862,0.0015090000000000103,47.73816,0,29.438977,72.84800148010254],
+    ["scifact",13,"calibration",50,50,273.641765,271.81175200000143,0.002018999999999993,47.73816,0,74.939201,186.87139177322388],
+    ["scifact",13,"calibration",100,100,541.828811,538.4551169999995,0.001912999999999998,47.73816,0,148.22784000000001,374.488450050354],
+    ["scifact",13,"calibration",10,10,51.713981,51.194870999999694,0.0021770000000000123,47.73816,0,13.281833,35.97308874130249],
+    ["scifact",13,"calibration",30,30,159.655946,158.4349170000005,0.0017560000000000076,47.73816,0,44.099842,109.30601692199707],
+    ["scifact",14,"calibration",30,30,155.325155,154.16896799999995,0.0014939999999999953,34.241706,0,41.475305000000006,107.99990463256836],
+    ["scifact",14,"calibration",100,100,522.132464,518.8124799999969,0.0018239999999999923,34.241706,0,137.803611,367.6449604034424],
+    ["scifact",14,"calibration",50,50,268.03831,266.27695799999856,0.0019299999999999873,34.241706,0,69.371576,189.6784315109253],
+    ["scifact",14,"calibration",10,10,56.519015,55.990734999999404,0.0019859999999999878,34.241706,0,14.956703999999998,39.212544441223145],
+    ["scifact",14,"calibration",20,20,108.689224,107.79600500000015,0.0012199999999999989,34.241706,0,28.335081,76.35241508483887],
+    ["scifact",15,"calibration",100,100,499.256475,496.10781700000007,0.00179399999999999,52.457397,0,134.09968899999998,346.54198265075684],
+    ["scifact",15,"calibration",50,50,256.905534,255.1541049999978,0.0017830000000000068,52.457397,0,70.025625,177.38710498809814],
+    ["scifact",15,"calibration",30,30,153.111385,151.93762200000128,0.001693,52.457397,0,42.585457,105.33388900756836],
+    ["scifact",15,"calibration",10,10,49.753471,49.27014000000054,0.0021059999999999968,52.457397,0,13.086451,34.39651155471802],
+    ["scifact",15,"calibration",20,20,98.626023,97.71460900000238,0.0017409999999999926,52.457397,0,25.746768000000003,68.89839935302734],
+    ["scifact",16,"calibration",50,50,269.360292,267.4559019999979,0.0025449999999999917,54.27577,0,76.02702099999999,182.11609554290771],
+    ["scifact",16,"calibration",100,100,526.357333,523.0862080000043,0.002127999999999991,54.27577,0,140.56138599999997,366.1563186645508],
+    ["scifact",16,"calibration",20,20,103.617366,102.72963000000163,0.001809000000000005,54.27577,0,27.821533000000002,71.86566352844238],
+    ["scifact",16,"calibration",30,30,156.374906,155.1020299999982,0.0023140000000000105,54.27577,0,43.530370000000005,106.74815940856934],
+    ["scifact",16,"calibration",10,10,54.39172,53.84769299999971,0.0021960000000000035,54.27577,0,14.924272,36.52956819534302],
+    ["scifact",17,"calibration",30,30,142.718214,141.67441999999937,0.0024299999999999877,41.421453,0,35.419081,101.8054084777832],
+    ["scifact",17,"calibration",100,100,479.468503,476.65077900000324,0.0017359999999999876,41.421453,0,115.02316299999998,347.95507431030273],
+    ["scifact",17,"calibration",50,50,239.409737,237.92959900000278,0.0016239999999999866,41.421453,0,59.242268,169.6801300048828],
+    ["scifact",17,"calibration",20,20,99.634566,98.83369800000219,0.0016569999999999918,41.421453,0,24.240767,70.7414083480835],
+    ["scifact",17,"calibration",10,10,52.693012,52.200472000000445,0.0020070000000000088,41.421453,0,12.540995,37.226816177368164],
+    ["scifact",18,"calibration",100,100,551.436394,547.8884389999985,0.0019579999999999875,52.956801,0,159.98951800000003,370.9209289550781],
+    ["scifact",18,"calibration",30,30,169.303883,168.0032439999959,0.0022780000000000022,52.956801,0,50.461979,112.58540725708008],
+    ["scifact",18,"calibration",20,20,113.575313,112.57607299999654,0.0019760000000000055,52.956801,0,34.399908999999994,74.90057563781738],
+    ["scifact",18,"calibration",10,10,60.017778,59.43701599999986,0.0018299999999999983,52.956801,0,18.505026,38.662590980529785],
+    ["scifact",18,"calibration",50,50,279.647912,277.675734000004,0.001807000000000003,52.956801,0,81.43918199999999,187.54598426818848],
+    ["scifact",19,"calibration",50,50,274.221486,272.30973800000356,0.0014280000000000126,58.702093,0,79.37564499999999,184.18144130706787],
+    ["scifact",19,"calibration",100,100,551.159026,547.6365609999993,0.0020459999999999923,58.702093,0,157.374069,372.6756191253662],
+    ["scifact",19,"calibration",20,20,114.890954,113.92923299999893,0.0017490000000000006,58.702093,0,34.919456,75.27631950378418],
+    ["scifact",19,"calibration",30,30,168.947271,167.58637799999633,0.0017260000000000053,58.702093,0,50.047216,112.52377700805664],
+    ["scifact",19,"calibration",10,10,57.647276,57.09366699999737,0.002144000000000007,58.702093,0,16.518408,38.48224067687988],
+    ["scifact",20,"held_out",30,30,134.662845,133.69084600000133,0.0015539999999999998,41.25202,0,33.412584,96.19987106323242],
+    ["scifact",20,"held_out",100,100,494.93603,492.1544970000032,0.0014899999999999913,41.25202,0,117.94151900000001,358.7613754272461],
+    ["scifact",20,"held_out",20,20,94.952438,94.20733499999915,0.0021819999999999895,41.25202,0,23.111114,67.77638339996338],
+    ["scifact",20,"held_out",10,10,46.341515,45.913478000002215,0.0018380000000000063,41.25202,0,11.116527999999999,32.92400097846985],
+    ["scifact",20,"held_out",50,50,242.193581,240.64615300000514,0.0015529999999999988,41.25202,0,59.935606,173.33078289031982],
+    ["scifact",21,"held_out",50,50,229.367855,227.89235299999564,0.0018449999999999855,45.00853,0,55.981672999999994,164.9270725250244],
+    ["scifact",21,"held_out",30,30,139.489645,138.45847600000343,0.0019549999999999845,45.00853,0,33.737320999999994,100.71439933776855],
+    ["scifact",21,"held_out",20,20,101.8829,101.1048660000015,0.0017630000000000146,45.00853,0,24.660089000000003,72.61033535003662],
+    ["scifact",21,"held_out",100,100,474.582006,471.7281109999931,0.0023909999999999765,45.00853,0,117.136901,336.4832000732422],
+    ["scifact",21,"held_out",10,10,55.862752,55.36821100000088,0.0018159999999999843,45.00853,0,13.105976,39.644704818725586],
+    ["scifact",22,"held_out",10,10,54.729117,54.18062500000087,0.0015220000000000233,46.588803,0,14.776256,37.09696006774902],
+    ["scifact",22,"held_out",50,50,269.65537,267.75742199999513,0.0019790000000000085,46.588803,0,73.732383,186.2968626022339],
+    ["scifact",22,"held_out",30,30,164.461277,163.2688739999976,0.0016780000000000128,46.588803,0,44.778598,113.26323127746582],
+    ["scifact",22,"held_out",100,100,544.107907,540.8338029999977,0.0018400000000000083,46.588803,0,145.6032,377.1996183395386],
+    ["scifact",22,"held_out",20,20,108.892863,108.01459999999861,0.0021300000000000208,46.588803,0,30.011572,74.11580848693848],
+    ["scifact",23,"held_out",20,20,87.428246,86.63612700000158,0.0015800000000000258,53.740478,0,23.620084000000002,59.382240295410156],
+    ["scifact",23,"held_out",50,50,253.630718,252.00463099999251,0.0017699999999999938,53.740478,0,62.848428999999996,178.6333131790161],
+    ["scifact",23,"held_out",10,10,38.974729,38.459194999999454,0.0027659999999999907,53.740478,0,10.254116,25.883615016937256],
+    ["scifact",23,"held_out",100,100,478.547655,475.53088700000444,0.0018560000000000243,53.740478,0,121.88194099999998,336.5420169830322],
+    ["scifact",23,"held_out",30,30,141.008832,139.84015600000203,0.0017199999999999993,53.740478,0,35.949885,98.86339378356934],
+    ["scifact",24,"held_out",10,10,47.101553,46.63613500000065,0.001385000000000025,45.527208,0,12.407716,32.051551818847656],
+    ["scifact",24,"held_out",20,20,106.048542,105.2054790000002,0.00171300000000002,45.527208,0,27.295437,73.49052810668945],
+    ["scifact",24,"held_out",100,100,518.860584,515.5521110000009,0.0026349999999999985,45.527208,0,129.03009300000002,370.21679878234863],
+    ["scifact",24,"held_out",30,30,143.784556,142.76699100000042,0.0022989999999999955,45.527208,0,34.748638,104.04768180847168],
+    ["scifact",24,"held_out",50,50,245.291018,243.80826799999704,0.002043000000000017,45.527208,0,59.16618,177.87123250961304],
+    ["fiqa",0,"calibration",30,30,176.415505,175.45211200000267,0.007844000000000018,382.068781,0,26.234606,144.11747360229492],
+    ["fiqa",0,"calibration",50,50,218.732362,217.47308099999645,0.0036089999999999733,382.068781,0,41.43085699999999,167.8649296760559],
+    ["fiqa",0,"calibration",100,100,382.491841,380.1263740000031,0.0044139999999999735,382.068781,0,87.35578899999999,278.12163257598877],
+    ["fiqa",0,"calibration",20,20,83.100626,82.41581800000131,0.0040999999999999925,382.068781,0,17.954524,61.25417518615723],
+    ["fiqa",0,"calibration",10,10,52.512155,52.04771400000027,0.003342999999999985,382.068781,0,11.569051,37.94569683074951],
+    ["fiqa",1,"calibration",50,50,237.103775,235.7774270000009,0.001921000000000006,348.671956,0,51.251029,174.4383029937744],
+    ["fiqa",1,"calibration",30,30,154.805441,153.8026830000017,0.0016550000000000176,348.671956,0,32.594750999999995,115.57049751281738],
+    ["fiqa",1,"calibration",10,10,47.790836,47.3833510000004,0.0018480000000000163,348.671956,0,10.366271,34.84166383743286],
+    ["fiqa",1,"calibration",100,100,439.587195,436.9124669999983,0.0018920000000000048,348.671956,0,105.77139799999999,313.8025255203247],
+    ["fiqa",1,"calibration",20,20,105.707486,104.744157000001,0.0016579999999999928,348.671956,0,24.356836,74.09468650817871],
+    ["fiqa",2,"calibration",20,20,105.576622,104.59652700000152,0.0021959999999999757,425.851332,0,28.724217,70.62233638763428],
+    ["fiqa",2,"calibration",30,30,154.331425,153.13930900000196,0.001902999999999988,425.851332,0,38.818887,107.44022178649902],
+    ["fiqa",2,"calibration",10,10,56.903718,56.380302999998094,0.011707999999999996,425.851332,0,15.280985,37.81481647491455],
+    ["fiqa",2,"calibration",50,50,252.10813,250.4552150000054,0.0020919999999999828,425.851332,0,64.851585,173.1020164489746],
+    ["fiqa",2,"calibration",100,100,503.208715,500.34104600000137,0.0017980000000000218,425.851332,0,128.94642,353.4396171569824],
+    ["fiqa",3,"calibration",100,100,420.457942,417.9054169999981,0.0017759999999999998,299.919819,0,109.26428,285.75117015838623],
+    ["fiqa",3,"calibration",50,50,216.119527,214.6683189999967,0.001697000000000004,299.919819,0,58.068741,145.35273551940918],
+    ["fiqa",3,"calibration",10,10,36.863248,36.45071100000132,0.0020589999999999775,299.919819,0,8.840615,24.73910427093506],
+    ["fiqa",3,"calibration",20,20,85.562507,84.73129400000107,0.0021769999999999845,299.919819,0,23.136039,56.93305492401123],
+    ["fiqa",3,"calibration",30,30,113.251457,112.24856100000034,0.0017730000000000246,299.919819,0,29.583367000000003,76.41475105285645],
+    ["fiqa",4,"calibration",20,20,77.901377,77.08332899999732,0.0016979999999999773,277.16577,0,20.164049,52.683966636657715],
+    ["fiqa",4,"calibration",100,100,389.106898,386.6992460000074,0.001589000000000007,277.16577,0,94.09459500000001,272.4588508605957],
+    ["fiqa",4,"calibration",10,10,37.476831,37.06320399999822,0.0022519999999999762,277.16577,0,9.200049,25.3418550491333],
+    ["fiqa",4,"calibration",30,30,125.474579,124.43905099999756,0.0018429999999999835,277.16577,0,30.314597,87.94851207733154],
+    ["fiqa",4,"calibration",50,50,189.688971,188.41518200000428,0.0018199999999999883,277.16577,0,46.77788999999999,131.34748697280884],
+    ["fiqa",5,"calibration",50,50,253.821657,252.15579900000375,0.0021340000000000248,293.030156,0,67.474658,173.00131225585938],
+    ["fiqa",5,"calibration",20,20,96.404014,95.54756899999848,0.0017659999999999898,293.030156,0,23.973317,67.55017566680908],
+    ["fiqa",5,"calibration",10,10,38.454676,38.00141599999915,0.0019689999999999985,293.030156,0,9.484988999999999,26.21881651878357],
+    ["fiqa",5,"calibration",100,100,504.65017,501.76825599998847,0.0021649999999999725,293.030156,0,119.361604,352.9680976867676],
+    ["fiqa",5,"calibration",30,30,155.156534,153.89929200000188,0.0022929999999999895,293.030156,0,40.548998999999995,106.77737426757812],
+    ["fiqa",6,"calibration",30,30,131.428815,130.39365700000053,0.0016559999999999908,358.975362,0,33.165405,90.37311935424805],
+    ["fiqa",6,"calibration",10,10,59.341365,58.86576000000059,0.0017599999999999838,358.975362,0,12.790152,42.925888538360596],
+    ["fiqa",6,"calibration",100,100,449.056084,446.35364599998866,0.0020549999999999735,358.975362,0,108.50882400000002,317.8794250488281],
+    ["fiqa",6,"calibration",20,20,87.173588,86.43127000000095,0.0017329999999999846,358.975362,0,21.670988,60.27251148223877],
+    ["fiqa",6,"calibration",50,50,228.101835,226.66932900000393,0.0017220000000000013,358.975362,0,56.706247999999995,159.35369753837585],
+    ["fiqa",7,"calibration",30,30,153.924855,152.4080660000036,0.0017240000000000033,361.701611,0,39.512124,104.92563056945801],
+    ["fiqa",7,"calibration",50,50,228.971287,227.4543520000152,0.002124999999999988,361.701611,0,61.766795,151.7283205986023],
+    ["fiqa",7,"calibration",100,100,445.458356,442.63357299999916,0.0020990000000000175,361.701611,0,122.91987199999998,299.0820484161377],
+    ["fiqa",7,"calibration",10,10,57.31995,56.81355099999928,0.004251999999999978,361.701611,0,15.935039,37.91878414154053],
+    ["fiqa",7,"calibration",20,20,95.447854,94.5324299999993,0.0017349999999999866,361.701611,0,23.736938,67.01337766647339],
+    ["fiqa",8,"calibration",20,20,83.440556,82.6789179999978,0.0019819999999999838,569.519793,0,21.666579,57.175296783447266],
+    ["fiqa",8,"calibration",10,10,50.784944,50.36574499999551,0.0019140000000000268,569.519793,0,11.016886,37.30947256088257],
+    ["fiqa",8,"calibration",30,30,141.701704,140.63722699999926,0.0016229999999999856,569.519793,0,33.531728,102.06940841674805],
+    ["fiqa",8,"calibration",50,50,225.968867,224.56465699999535,0.002334999999999976,569.519793,0,57.250643000000004,156.77926063537598],
+    ["fiqa",8,"calibration",100,100,448.34991,445.8430149999913,0.00190499999999999,569.519793,0,111.84184400000001,311.30486392974854],
+    ["fiqa",9,"calibration",50,50,277.259998,275.53688300000067,0.0018730000000000135,489.767097,0,70.162584,191.21964740753174],
+    ["fiqa",9,"calibration",100,100,514.660587,511.86712499998976,0.0024080000000000212,489.767097,0,129.045468,357.92985820770264],
+    ["fiqa",9,"calibration",20,20,111.456887,110.53117799999745,0.0017309999999999826,489.767097,0,30.563821000000004,75.43696022033691],
+    ["fiqa",9,"calibration",10,10,55.26069,54.72086499999568,0.002031000000000005,489.767097,0,14.698129999999999,37.607903480529785],
+    ["fiqa",9,"calibration",30,30,160.825979,159.42383799999516,0.0017039999999999833,489.767097,0,42.201684,109.9699821472168],
+    ["fiqa",10,"calibration",30,30,253.450038,251.97493399999075,0.0021999999999999797,502.441634,0,42.16469,201.5957145690918],
+    ["fiqa",10,"calibration",10,10,55.314389,54.838535000002594,0.001666999999999974,502.441634,0,13.194958,38.23168134689331],
+    ["fiqa",10,"calibration",100,100,534.035119,530.9124129999982,0.0023159999999999847,502.441634,0,138.111117,366.8370237350464],
+    ["fiqa",10,"calibration",20,20,85.873934,85.06426400000055,0.0016880000000000228,502.441634,0,23.800994000000003,56.968064308166504],
+    ["fiqa",10,"calibration",50,50,240.812447,239.28056699999433,0.0016800000000000148,502.441634,0,62.657381,167.45772886276245],
+    ["fiqa",11,"calibration",30,30,229.00931,227.73401499999454,0.002900999999999987,507.237142,0,38.663520999999996,181.7566375732422],
+    ["fiqa",11,"calibration",20,20,112.195169,111.33096300000034,0.0029810000000000114,507.237142,0,25.209823,82.08006477355957],
+    ["fiqa",11,"calibration",50,50,228.070888,226.59508000000642,0.0023980000000000112,507.237142,0,56.843075,158.13488054275513],
+    ["fiqa",11,"calibration",100,100,452.224684,449.58885400000145,0.0025029999999999775,507.237142,0,112.787573,316.65916442871094],
+    ["fiqa",11,"calibration",10,10,46.318419,45.8402219999989,0.002234999999999987,507.237142,0,10.664954,33.11356830596924],
+    ["fiqa",12,"calibration",100,100,648.393624,645.2788809999984,0.0026800000000000157,612.819005,0,139.005468,487.04672050476074],
+    ["fiqa",12,"calibration",50,50,262.859267,261.0993659999949,0.00189499999999998,612.819005,0,74.145854,178.25753784179688],
+    ["fiqa",12,"calibration",10,10,53.553731,53.045846999993955,0.0017579999999999818,612.819005,0,15.555557,34.957088470458984],
+    ["fiqa",12,"calibration",20,20,89.968715,89.11504599999898,0.0016939999999999733,612.819005,0,25.912645,59.54028797149658],
+    ["fiqa",12,"calibration",30,30,149.627833,148.36914699999033,0.0017599999999999838,612.819005,0,40.844844,100.68918418884277],
+    ["fiqa",13,"calibration",100,100,646.130463,642.9128910000072,0.0028409999999999824,729.967485,0,148.255253,467.0825605392456],
+    ["fiqa",13,"calibration",30,30,150.998979,149.79493099999672,0.002713000000000021,729.967485,0,40.424123,104.08358383178711],
+    ["fiqa",13,"calibration",20,20,99.297755,98.33708999999362,0.0024879999999999902,729.967485,0,27.738154,66.3603515625],
+    ["fiqa",13,"calibration",10,10,40.672903,40.173470000001544,0.0024410000000000265,729.967485,0,11.087792,26.78684711456299],
+    ["fiqa",13,"calibration",50,50,260.492035,258.74000700000033,0.0025470000000000215,729.967485,0,72.23351100000001,174.04076766967773],
+    ["fiqa",14,"calibration",100,100,617.264478,613.5773310000077,0.0023520000000000207,720.26007,0,135.63452200000003,454.4786605834961],
+    ["fiqa",14,"calibration",30,30,142.907059,141.82932799999253,0.001790999999999987,720.26007,0,36.028130000000004,99.76771354675293],
+    ["fiqa",14,"calibration",50,50,241.79449,240.31722099999024,0.0021220000000000128,720.26007,0,60.76568399999999,170.88208055496216],
+    ["fiqa",14,"calibration",10,10,41.874111,41.44560800000181,0.0023310000000000275,720.26007,0,10.407087,28.85184097290039],
+    ["fiqa",14,"calibration",20,20,89.20961,88.43292699999438,0.0016780000000000128,720.26007,0,21.335603999999996,60.71753692626953],
+    ["fiqa",15,"calibration",20,20,206.095392,205.12886300000537,0.0024739999999999762,727.902033,0,54.196299,136.9162540435791],
+    ["fiqa",15,"calibration",10,10,96.023004,95.48100700000214,0.0021820000000000173,727.902033,0,22.569062,68.7213773727417],
+    ["fiqa",15,"calibration",30,30,160.510714,159.22988100000657,0.0025370000000000115,727.902033,0,45.907951,104.98326683044434],
+    ["fiqa",15,"calibration",100,100,432.146654,429.5721359999952,0.002939000000000025,727.902033,0,119.22409700000001,287.7886085510254],
+    ["fiqa",15,"calibration",50,50,231.576638,229.38062299999729,0.0020419999999999883,727.902033,0,65.63767299999999,147.39708709716797],
+    ["fiqa",16,"calibration",50,50,306.912288,305.395709000004,0.0031059999999999977,868.016627,0,56.578523,234.74486351013184],
+    ["fiqa",16,"calibration",10,10,59.554494,59.065005999997084,0.0024080000000000212,868.016627,0,13.17651,43.1350736618042],
+    ["fiqa",16,"calibration",20,20,74.502975,73.73746799999935,0.0026510000000000145,868.016627,0,19.787074999999998,49.879711627960205],
+    ["fiqa",16,"calibration",30,30,113.964545,112.88574899999367,0.0024760000000000337,868.016627,0,30.218824,76.07046413421631],
+    ["fiqa",16,"calibration",100,100,436.750716,434.19792299999244,0.002475000000000005,868.016627,0,119.09201699999998,290.18896198272705],
+    ["fiqa",17,"calibration",10,10,62.097496,61.538478000002215,0.002466999999999997,502.684112,0,12.173008000000001,45.8252477645874],
+    ["fiqa",17,"calibration",100,100,603.906855,600.7365700000082,0.002558999999999978,502.684112,0,136.592935,442.30419540405273],
+    ["fiqa",17,"calibration",50,50,224.239187,222.71313299999747,0.0021280000000000188,502.684112,0,60.251495000000006,153.49081802368164],
+    ["fiqa",17,"calibration",30,30,125.669503,124.52731499999936,0.002909999999999968,502.684112,0,33.28949,86.5156478881836],
+    ["fiqa",17,"calibration",20,20,82.059308,81.18833200000518,0.0022680000000000478,502.684112,0,21.035776,56.73222351074219],
+    ["fiqa",18,"calibration",100,100,480.643907,477.9692960000102,0.003074000000000021,436.003825,0,119.55890600000001,335.53929901123047],
+    ["fiqa",18,"calibration",30,30,141.56648,140.52022500000749,0.012695000000000012,436.003825,0,31.049041,104.44934463500977],
+    ["fiqa",18,"calibration",20,20,96.115443,95.39377999999851,0.002574999999999994,436.003825,0,20.243444000000004,71.66735935211182],
+    ["fiqa",18,"calibration",10,10,53.854357,53.42189800000051,0.0022980000000000222,436.003825,0,11.103745,39.922240257263184],
+    ["fiqa",18,"calibration",50,50,215.876673,214.41009099999792,0.0024619999999999642,436.003825,0,51.999647,152.77679777145386],
+    ["fiqa",19,"calibration",50,50,273.463618,271.81990000000224,0.003245999999999971,522.818677,0,71.629797,183.566077709198],
+    ["fiqa",19,"calibration",100,100,494.3672,491.33891000000585,0.003330999999999973,522.818677,0,140.451242,323.63257694244385],
+    ["fiqa",19,"calibration",30,30,146.892246,145.70119700000214,0.0025680000000000147,522.818677,0,38.588817,100.82310676574707],
+    ["fiqa",19,"calibration",20,20,99.939536,99.0829539999977,0.0023090000000000055,522.818677,0,25.290808,68.84182357788086],
+    ["fiqa",19,"calibration",10,10,54.070973,53.53800200000114,0.0026890000000000525,522.818677,0,13.680788999999999,37.281343936920166],
+    ["fiqa",20,"held_out",10,10,57.379112,56.69828799999959,0.00259100000000001,590.316232,0,22.999525,30.774208545684814],
+    ["fiqa",20,"held_out",100,100,548.388991,545.1320679999917,0.0031170000000000364,590.316232,0,139.538752,384.6313285827637],
+    ["fiqa",20,"held_out",20,20,120.129267,119.01291900000797,0.0034650000000000514,590.316232,0,40.785348000000006,72.8495044708252],
+    ["fiqa",20,"held_out",30,30,163.627199,162.19583299999795,0.0029249999999999554,590.316232,0,52.103918,102.68992042541504],
+    ["fiqa",20,"held_out",50,50,284.245233,282.44175799999357,0.002889999999999948,590.316232,0,86.07912100000001,181.58950090408325],
+    ["fiqa",21,"held_out",100,100,388.054027,385.4209730000075,0.0031769999999999854,356.263828,0,94.458672,273.7389440536499],
+    ["fiqa",21,"held_out",20,20,75.954314,75.24259700000403,0.0018650000000000055,356.263828,0,16.694537,55.00566387176514],
+    ["fiqa",21,"held_out",50,50,205.41103,203.99465600000258,0.002283000000000035,356.263828,0,54.150994000000004,136.30470418930054],
+    ["fiqa",21,"held_out",30,30,123.311453,122.05376999999862,0.002071000000000045,356.263828,0,30.990128,84.44528102874756],
+    ["fiqa",21,"held_out",10,10,47.083428,46.6076999999932,0.0020980000000000443,356.263828,0,9.771448,34.06012773513794],
+    ["fiqa",22,"held_out",50,50,347.144194,345.4094330000007,0.0020759999999999668,522.311943,0,72.889762,261.51689529418945],
+    ["fiqa",22,"held_out",20,20,110.223687,109.26204600000347,0.002367000000000008,522.311943,0,29.322111,76.20550346374512],
+    ["fiqa",22,"held_out",30,30,162.762806,161.40030499999557,0.0019639999999999658,522.311943,0,42.651956,113.27500915527344],
+    ["fiqa",22,"held_out",100,100,517.685312,514.3422599999976,0.002445999999999948,522.311943,0,138.80810799999998,357.8519687652588],
+    ["fiqa",22,"held_out",10,10,51.81206,51.27794900000299,0.0019639999999999658,522.311943,0,14.396075,34.47257661819458],
+    ["fiqa",23,"held_out",50,50,281.004451,279.4741129999966,0.0026650000000000285,481.574742,0,64.945092,201.3823685646057],
+    ["fiqa",23,"held_out",100,100,451.767977,449.04132599999866,0.0021130000000000315,481.574742,0,116.412204,312.4017267227173],
+    ["fiqa",23,"held_out",20,20,89.965638,89.22910899999988,0.0020440000000000458,481.574742,0,21.975758999999996,63.76470375061035],
+    ["fiqa",23,"held_out",30,30,126.157157,125.10220499999559,0.001678999999999986,481.574742,0,30.847102000000003,89.78291130065918],
+    ["fiqa",23,"held_out",10,10,48.60607,48.18878399999812,0.001898999999999984,481.574742,0,10.678982,35.51424026489258],
+    ["fiqa",24,"held_out",20,20,83.669262,82.72587300000305,0.0022010000000000085,436.731937,0,21.960093,55.687360763549805],
+    ["fiqa",24,"held_out",100,100,475.645876,472.72223600000143,0.002546999999999966,436.731937,0,124.811172,324.38988876342773],
+    ["fiqa",24,"held_out",50,50,225.631405,224.1541440000001,0.0020219999999999683,436.731937,0,56.117878999999995,155.78348636627197],
+    ["fiqa",24,"held_out",10,10,29.021165,28.596346999998786,0.002143000000000006,436.731937,0,7.247044,19.213919639587402],
+    ["fiqa",24,"held_out",30,30,127.034398,125.95767299999716,0.0016340000000000243,436.731937,0,30.658855,90.4533748626709]
+  ],
+  "after": [
+    {
+      "http_ms": 4936.525099969003,
+      "server_timing": "owner;dur=2970.065, initialization;dur=2374.221, volume_commit;dur=0, postgres_lock_wait;dur=0.007, postgres_connection;dur=0.000, postgres_sql;dur=33.393, postgres_commit;dur=10.162, postgres_transaction;dur=61.136",
+      "status": 200,
+      "client_id": "7e2a253c6dc945298cb67fcb5fcfdcef",
+      "trace_id": "ce3a788db65e7ccb68ed90f8701469e1",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 35.8538100000203,
+        "selector": 20.329483000040227,
+        "reranker": 336.009808999961,
+        "generation": null,
+        "end_to_end": 495.1784140000086,
+        "initialization": 2374.220842,
+        "query_embedding": 5.116803000000004,
+        "bm25": 18.02012999999647,
+        "dense": 9.542089000007081,
+        "fusion": 0.5893649999961781,
+        "policy": 3.113521000017272,
+        "evidence": 20.50075299999321
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 40,
+        "cache_hits": 10,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2009.0390000259504,
+      "server_timing": "owner;dur=218.861, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=28.013, postgres_commit;dur=10.060, postgres_transaction;dur=55.347",
+      "status": 200,
+      "client_id": "2250a6b87b2845f582d422907df401c7",
+      "trace_id": "47280145cce8e42cbb3e03bbaff985c4",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 47.654324999996334,
+        "selector": 8.922781999984863,
+        "reranker": 1.2281409999843618,
+        "generation": null,
+        "end_to_end": 138.93358499998953,
+        "initialization": 0.0,
+        "query_embedding": 6.887328000000025,
+        "bm25": 26.706280000013294,
+        "dense": 12.237215999988393,
+        "fusion": 0.664267000018981,
+        "policy": 2.940901000016538,
+        "evidence": 16.555559000011044
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 50,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 11047.901699959766,
+      "server_timing": "owner;dur=9238.626, initialization;dur=8424.801, volume_commit;dur=0, postgres_lock_wait;dur=0.020, postgres_connection;dur=0.000, postgres_sql;dur=28.078, postgres_commit;dur=9.689, postgres_transaction;dur=54.154",
+      "status": 200,
+      "client_id": "becb584c4929438ea8ff6d3d8fa4e165",
+      "trace_id": "9fcea5cfbb31985c9983d082d86f40ae",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 440.1928850000161,
+        "selector": 7.732623000009653,
+        "reranker": 203.6848670000211,
+        "generation": null,
+        "end_to_end": 737.0507180000061,
+        "initialization": 8424.801254,
+        "query_embedding": 7.908039000000031,
+        "bm25": 353.3476399999813,
+        "dense": 76.9465410000123,
+        "fusion": 0.6998140000007425,
+        "policy": 2.5705740000034893,
+        "evidence": 12.987954000010404
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 30,
+        "cache_hits": 10,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2721.4234999846667,
+      "server_timing": "owner;dur=551.539, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=27.786, postgres_commit;dur=6.703, postgres_transaction;dur=50.288",
+      "status": 200,
+      "client_id": "737420eb4c54420da6db518f498ef2b5",
+      "trace_id": "e739812e238ecd43be19e03e3f185166",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 389.1945759999942,
+        "selector": 7.61994500001606,
+        "reranker": 1.0082909999766798,
+        "generation": null,
+        "end_to_end": 480.20885500000077,
+        "initialization": 0.0,
+        "query_embedding": 7.20345599999996,
+        "bm25": 299.5967070000063,
+        "dense": 79.80505899999457,
+        "fusion": 0.7671070000014879,
+        "policy": 2.4547059999804333,
+        "evidence": 11.94875900003467
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 40,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    }
+  ],
+  "unpinned_after": [
+    {
+      "http_ms": 28758.50840000203,
+      "server_timing": "owner;dur=13437.639, initialization;dur=11044.386, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1262.643, postgres_commit;dur=169.839, postgres_transaction;dur=1858.507",
+      "status": 200,
+      "client_id": "9dedf30217194de3b287066cef6a6f36",
+      "trace_id": "e46a4c4577c7d0a97ba0186cbe5f5cb6",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 41.618341999999586,
+        "selector": 9.446332999992535,
+        "reranker": 265.7999849999939,
+        "generation": null,
+        "end_to_end": 414.50890900000206,
+        "initialization": 11044.386056,
+        "query_embedding": 6.216188999999986,
+        "bm25": 21.465001000002815,
+        "dense": 11.320167999997466,
+        "fusion": 0.6240000000019563,
+        "policy": 3.0877669999931356,
+        "evidence": 18.063743999999105
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 40,
+        "cache_hits": 10,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3744.052800000645,
+      "server_timing": "owner;dur=1523.466, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=679.565, postgres_commit;dur=173.252, postgres_transaction;dur=1278.002",
+      "status": 200,
+      "client_id": "b9ab4cf9c36449cfa1f21ef88547b0dc",
+      "trace_id": "6fdb92396a917db7430b09841d5a06f6",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "aebaee57d706bbd038a7c44bd7eed38ea5b8947bd2ce52caa669507c7d677890",
+      "latency_ms": {
+        "retrieval": 44.027862999996614,
+        "selector": 9.209103999996415,
+        "reranker": 1.2730589999954134,
+        "generation": null,
+        "end_to_end": 136.8919470000023,
+        "initialization": 0.0,
+        "query_embedding": 6.962013000000013,
+        "bm25": 21.93787500000255,
+        "dense": 13.102473000000003,
+        "fusion": 0.6502489999995476,
+        "policy": 2.960138000002388,
+        "evidence": 17.160671999995714
+      },
+      "result_status": "abstained",
+      "termination_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 50,
+        "selection_rounds": 5,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 13130.15159999486,
+      "server_timing": "owner;dur=11101.356, initialization;dur=9078.352, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=679.397, postgres_commit;dur=172.944, postgres_transaction;dur=1276.657",
+      "status": 200,
+      "client_id": "4bb3a855651b4497b9a9427180f4fcb8",
+      "trace_id": "5cec828b0261c399677ec6cc70cd2cd9",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 336.8067130000014,
+        "selector": 7.961919999999623,
+        "reranker": 212.10796399999765,
+        "generation": null,
+        "end_to_end": 640.535829000001,
+        "initialization": 9078.352414,
+        "query_embedding": 6.384423000000027,
+        "bm25": 253.8620389999977,
+        "dense": 72.80805399999934,
+        "fusion": 0.6732800000008865,
+        "policy": 2.513541999995539,
+        "evidence": 12.870407999990618
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 30,
+        "cache_hits": 10,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 4195.574200013652,
+      "server_timing": "owner;dur=1815.344, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=678.191, postgres_commit;dur=169.684, postgres_transaction;dur=1271.756",
+      "status": 200,
+      "client_id": "aeafc9c516b04d2b90161ffc0b4420a8",
+      "trace_id": "a2572446c217016ca3188e39a77e3e6a",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "9113a5ff7b5440b1d08ded28498beb19e93ddc4fb4c82f465eccbf2ccb08ee2e",
+      "latency_ms": {
+        "retrieval": 347.07702200000057,
+        "selector": 8.000113999997893,
+        "reranker": 1.0584140000062803,
+        "generation": null,
+        "end_to_end": 438.23121799999853,
+        "initialization": 0.0,
+        "query_embedding": 6.587631999999985,
+        "bm25": 263.4259180000029,
+        "dense": 73.44342799999737,
+        "fusion": 0.6888830000022494,
+        "policy": 2.4516129999980762,
+        "evidence": 12.693335999991007
+      },
+      "result_status": "abstained",
+      "termination_reason": "AUTO_STABLE_RANKING",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "repeat": 1,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 40,
+        "selection_rounds": 4,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "http_ms": 5082.54550001584,
+      "server_timing": "owner;dur=3109.889, initialization;dur=2180.914, volume_commit;dur=0, postgres_lock_wait;dur=0.016, postgres_connection;dur=0.000, postgres_sql;dur=31.705, postgres_commit;dur=15.554, postgres_transaction;dur=73.191",
+      "status": 200,
+      "client_id": "58e188ab3a5144febcf5bb763ce69a06",
+      "trace_id": "d853816c7ef56c616cb7908554929aa3",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "f7d0db82a1a0d0737862279f142ee4243363ed7cde55122542c102697f18a1d4",
+      "latency_ms": {
+        "retrieval": 44.59751100000631,
+        "selector": 4.920266000056017,
+        "reranker": 151.62683599999127,
+        "generation": 607.4648980000177,
+        "end_to_end": 852.955412,
+        "initialization": 2180.913895,
+        "query_embedding": 6.379320000000007,
+        "bm25": 23.658823999994638,
+        "dense": 11.71553700001482,
+        "fusion": 0.6624349999810875,
+        "policy": 1.5972709999800827,
+        "evidence": 7.761578000042846
+      },
+      "result_status": "answered",
+      "termination_reason": "ANSWER_COMPLETE",
+      "citation_count": 2,
+      "quoted_citations": 2,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "answered",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1471,
+        "output_tokens": 199,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00032171",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_supported",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3570.7983000320382,
+      "server_timing": "owner;dur=1071.947, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.013, postgres_connection;dur=0.000, postgres_sql;dur=37.038, postgres_commit;dur=15.280, postgres_transaction;dur=78.136",
+      "status": 200,
+      "client_id": "bd9be1b0ba254113afe1140e6c87138b",
+      "trace_id": "10858654fcb14825d3fd95e3442e948c",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "b1d29bbf1a0c7c9f6de960feb787889cbdebfd21fd55a60c630dcb60abb8c8b5",
+      "latency_ms": {
+        "retrieval": 44.38289600000189,
+        "selector": 4.870983999978762,
+        "reranker": 209.6234230000107,
+        "generation": 685.9456770000065,
+        "end_to_end": 990.6370219999872,
+        "initialization": 0.0,
+        "query_embedding": 7.324111000000016,
+        "bm25": 20.057280000003175,
+        "dense": 12.459328999995023,
+        "fusion": 0.6403280000029099,
+        "policy": 2.1369350000099985,
+        "evidence": 8.23173699998847
+      },
+      "result_status": "abstained",
+      "termination_reason": "EVIDENCE_INSUFFICIENT",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "abstained",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1692,
+        "output_tokens": 182,
+        "error_code": "EVIDENCE_INSUFFICIENT",
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00035316",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_insufficient",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3212.449499987997,
+      "server_timing": "owner;dur=1094.584, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.016, postgres_connection;dur=0.000, postgres_sql;dur=28.133, postgres_commit;dur=13.998, postgres_transaction;dur=65.978",
+      "status": 200,
+      "client_id": "cd6d33f450cb4dcda42386b590966dd4",
+      "trace_id": "cae53bcde486bcac32997f6bfc31c6d8",
+      "dataset": "scifact",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "348b31346863b76a16b392d87359ef62c2d12eb39c578ace5168e1e06ad09e20",
+      "latency_ms": {
+        "retrieval": 55.59949499999561,
+        "selector": 4.8643660000209366,
+        "reranker": 189.74149099997817,
+        "generation": 726.6483230000063,
+        "end_to_end": 1022.1859629999983,
+        "initialization": 0.0,
+        "query_embedding": 7.157621999999947,
+        "bm25": 32.815012000014576,
+        "dense": 12.481782999998359,
+        "fusion": 0.7608079999954498,
+        "policy": 1.8122550000043702,
+        "evidence": 8.367893000013282
+      },
+      "result_status": "answered",
+      "termination_reason": "ANSWER_COMPLETE",
+      "citation_count": 2,
+      "quoted_citations": 2,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "answered",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1870,
+        "output_tokens": 217,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00039602",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_supported",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 10953.884899965487,
+      "server_timing": "owner;dur=8842.725, initialization;dur=7728.208, volume_commit;dur=0, postgres_lock_wait;dur=0.018, postgres_connection;dur=0.000, postgres_sql;dur=28.603, postgres_commit;dur=15.905, postgres_transaction;dur=70.463",
+      "status": 200,
+      "client_id": "85513f974b214321886f59de5744ad38",
+      "trace_id": "6a72679cb4f8c56dea65e2f3398bd974",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "4cd747fa2a7d65dc6dfa4feb2ac7749e2442b650917d57bb04dc9b2a661becbd",
+      "latency_ms": {
+        "retrieval": 283.7445510000123,
+        "selector": 4.776759999998603,
+        "reranker": 182.36237499999675,
+        "generation": 512.3810860000049,
+        "end_to_end": 1043.8274189999959,
+        "initialization": 7728.207731,
+        "query_embedding": 6.937494000000015,
+        "bm25": 198.2892020000122,
+        "dense": 74.97272000000521,
+        "fusion": 0.6986789999814391,
+        "policy": 1.644907000013518,
+        "evidence": 7.873224000007895
+      },
+      "result_status": "answered",
+      "termination_reason": "ANSWER_COMPLETE",
+      "citation_count": 2,
+      "quoted_citations": 2,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "answered",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1315,
+        "output_tokens": 236,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00030851",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_supported",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3743.568799982313,
+      "server_timing": "owner;dur=1065.628, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.016, postgres_connection;dur=0.000, postgres_sql;dur=29.058, postgres_commit;dur=14.798, postgres_transaction;dur=69.173",
+      "status": 200,
+      "client_id": "40d5103c1b4f45c795c8f15d9589a7b2",
+      "trace_id": "c37073090d687347c3c91e7392b76fb8",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "74d18159cda95f346034774805a841166e2cbfdf70970befd909861f9fa48262",
+      "latency_ms": {
+        "retrieval": 261.5529439999875,
+        "selector": 4.8603729999854295,
+        "reranker": 174.89882899999998,
+        "generation": 492.63780000001134,
+        "end_to_end": 995.1796500000114,
+        "initialization": 0.0,
+        "query_embedding": 7.146825000000035,
+        "bm25": 177.45470200000568,
+        "dense": 75.90725899999029,
+        "fusion": 0.7046670000079303,
+        "policy": 1.4401260000056482,
+        "evidence": 7.987920000033455
+      },
+      "result_status": "answered",
+      "termination_reason": "ANSWER_COMPLETE",
+      "citation_count": 2,
+      "quoted_citations": 2,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "answered",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1640,
+        "output_tokens": 207,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00035332",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_supported",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3484.7919999738224,
+      "server_timing": "owner;dur=1168.210, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.014, postgres_connection;dur=0.000, postgres_sql;dur=31.204, postgres_commit;dur=14.671, postgres_transaction;dur=72.973",
+      "status": 200,
+      "client_id": "2710f58362654c26be9896ad47d76d8e",
+      "trace_id": "b8c4b71a40af1a9745142098ba5acca7",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "eeb4e1d989f0dc411a29f231ce62d7ff9f33a2afada25e5c3d86979614bc0cd8",
+      "latency_ms": {
+        "retrieval": 336.8756710000014,
+        "selector": 4.859062000008407,
+        "reranker": 203.23223599996254,
+        "generation": 486.18316599998934,
+        "end_to_end": 1093.0492699999945,
+        "initialization": 0.0,
+        "query_embedding": 7.0949379999999564,
+        "bm25": 248.95999100002086,
+        "dense": 76.99483099997906,
+        "fusion": 0.707979000026171,
+        "policy": 1.8534529999953975,
+        "evidence": 8.014472999974487
+      },
+      "result_status": "answered",
+      "termination_reason": "ANSWER_COMPLETE",
+      "citation_count": 2,
+      "quoted_citations": 2,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "answered",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1594,
+        "output_tokens": 213,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.00034766",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_supported",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 4246.004800021183,
+      "status": 503,
+      "client_id": "a1f71e1df7ce468593061efe899ee528",
+      "trace_id": "6877544d0b4c279d0d4cb0c0d02de3d8",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "bcfd87f87c1f48533247a10ef19703ac185546972b626966d17914e7bc2191e7",
+      "latency_ms": {
+        "retrieval": 315.26122600001827,
+        "selector": 4.779554999998936,
+        "reranker": 180.18175499997824,
+        "generation": 104.15766799999915,
+        "end_to_end": 664.5792500000027,
+        "initialization": 0.0,
+        "query_embedding": 7.919644999999946,
+        "bm25": 225.28976899999975,
+        "dense": 80.67423199997847,
+        "fusion": 0.7709300000158237,
+        "policy": 1.5016360000288387,
+        "evidence": 7.756575999934512
+      },
+      "result_status": "failed",
+      "termination_reason": "PROVIDER_RATE_LIMITED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "error",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": "PROVIDER_RATE_LIMITED",
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 0,
+          "failed_invocations": 1,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "unavailable",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 3695.2379000140354,
+      "server_timing": "owner;dur=1004.523, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.016, postgres_connection;dur=0.000, postgres_sql;dur=27.766, postgres_commit;dur=14.040, postgres_transaction;dur=65.996",
+      "status": 200,
+      "client_id": "421d9b265feb490293760e7ed01891e1",
+      "trace_id": "9bb1c2cd25d48a8fee479f55bf0d06a4",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "a0e597b2d532c22900f525093f94b4188940f11cf93787c3b052cac41ae0e134",
+      "latency_ms": {
+        "retrieval": 348.0952050000212,
+        "selector": 4.861881000010726,
+        "reranker": 144.363114000015,
+        "generation": 379.11766499999544,
+        "end_to_end": 936.3836440000171,
+        "initialization": 0.0,
+        "query_embedding": 7.172003000000018,
+        "bm25": 266.11815999999067,
+        "dense": 74.47270800000183,
+        "fusion": 0.7180540000035762,
+        "policy": 1.2920289999840406,
+        "evidence": 7.7067329999920275
+      },
+      "result_status": "abstained",
+      "termination_reason": "EVIDENCE_INSUFFICIENT",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "abstained",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": 1490,
+        "output_tokens": 125,
+        "error_code": "EVIDENCE_INSUFFICIENT",
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 1,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": "0.0002983",
+          "cost_status": "usage_based_estimate",
+          "answer_support_status": "provider_reports_insufficient",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2942.991100018844,
+      "status": 503,
+      "client_id": "e68cc8d7d8784fb6aad2e40f01012a46",
+      "trace_id": "7eea7aa138c79381e2e8d58a0c88cc7a",
+      "dataset": "fiqa",
+      "method": "POOLADAPT_AGENTIC",
+      "question_sha256": "2bd7fe57b27718f2ff43beb581fdd426a9fa9714c3f01aaa1b5bc9f06ba01649",
+      "latency_ms": {
+        "retrieval": 421.8074199999933,
+        "selector": 4.91655400000468,
+        "reranker": 185.03997299998787,
+        "generation": 101.22770300000639,
+        "end_to_end": 773.2833069999856,
+        "initialization": 0.0,
+        "query_embedding": 6.996184999999969,
+        "bm25": 335.1494110000033,
+        "dense": 76.90712599998051,
+        "fusion": 0.7266500000184806,
+        "policy": 1.5606370000114111,
+        "evidence": 8.05515000001833
+      },
+      "result_status": "failed",
+      "termination_reason": "PROVIDER_RATE_LIMITED",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 20,
+        "cache_hits": 0,
+        "selection_rounds": 2,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "error",
+        "provider": "groq",
+        "model_id": "openai/gpt-oss-20b",
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": "PROVIDER_RATE_LIMITED",
+        "accounting": {
+          "invocation_attempts": 1,
+          "successful_provider_responses": 0,
+          "failed_invocations": 1,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "unavailable",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    }
+  ],
+  "methods": [
+    {
+      "http_ms": 2991.3643000181764,
+      "server_timing": "owner;dur=744.046, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=22.080, postgres_commit;dur=8.085, postgres_transaction;dur=44.458",
+      "status": 200,
+      "client_id": "78ec49f66c3a4391955d0258e54adf1e",
+      "trace_id": "08428d52a0a69538715243a315b2a965",
+      "dataset": "fiqa",
+      "method": "S0",
+      "question_sha256": "d25fe66990cc5190cc6135a4df71f85e08f3b0f788ca6c35cee41b978faa4516",
+      "latency_ms": {
+        "retrieval": 305.8998420000023,
+        "selector": 1.6157119999888891,
+        "reranker": 345.48761499999614,
+        "generation": null,
+        "end_to_end": 680.8386620000135,
+        "initialization": 0.0,
+        "query_embedding": 7.066352000000052,
+        "bm25": 219.306094999979,
+        "dense": 77.3341600000208,
+        "fusion": 0.7294529999910537,
+        "policy": 0.029403000013417113,
+        "evidence": 4.213433000018085
+      },
+      "result_status": "abstained",
+      "termination_reason": "ABSTAIN_NO_SUPPORT",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "ce_attempts_dispatched": 50,
+        "cache_hits": 0,
+        "selection_rounds": 1,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2929.3267999892123,
+      "server_timing": "owner;dur=865.678, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.010, postgres_connection;dur=0.000, postgres_sql;dur=23.557, postgres_commit;dur=8.413, postgres_transaction;dur=46.761",
+      "status": 200,
+      "client_id": "faf2298886bd4fa38e1279b2e496d299",
+      "trace_id": "11ec40c042051ceef41a15726db4b867",
+      "dataset": "fiqa",
+      "method": "S1",
+      "question_sha256": "d25fe66990cc5190cc6135a4df71f85e08f3b0f788ca6c35cee41b978faa4516",
+      "latency_ms": {
+        "retrieval": 375.3442899999868,
+        "selector": 0.0064819999749943236,
+        "reranker": 396.9979999999964,
+        "generation": null,
+        "end_to_end": 800.2804279999793,
+        "initialization": 0.0,
+        "query_embedding": 6.964615999999978,
+        "bm25": 289.54003399999806,
+        "dense": 76.44985300001395,
+        "fusion": 0.7472249999977976,
+        "policy": 0.03226699999459015,
+        "evidence": 4.318213999994214
+      },
+      "result_status": "abstained",
+      "termination_reason": "ABSTAIN_NO_SUPPORT",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 100,
+        "logical_spent": 100,
+        "ce_attempts_dispatched": 50,
+        "cache_hits": 50,
+        "selection_rounds": 1,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    },
+    {
+      "http_ms": 2996.9589000102133,
+      "server_timing": "owner;dur=485.563, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.010, postgres_connection;dur=0.000, postgres_sql;dur=21.697, postgres_commit;dur=8.546, postgres_transaction;dur=45.234",
+      "status": 200,
+      "client_id": "424a02830d3345c9b2d4dc63b9e95bd5",
+      "trace_id": "826eaa32eccf571b18674a507d0cbad5",
+      "dataset": "fiqa",
+      "method": "ANCHOR",
+      "question_sha256": "d25fe66990cc5190cc6135a4df71f85e08f3b0f788ca6c35cee41b978faa4516",
+      "latency_ms": {
+        "retrieval": 368.2714529999771,
+        "selector": 3.306180999999242,
+        "reranker": 0.5291999999883501,
+        "generation": null,
+        "end_to_end": 421.6023969999867,
+        "initialization": 0.0,
+        "query_embedding": 7.060345999999981,
+        "bm25": 270.56387199999676,
+        "dense": 87.7793519999841,
+        "fusion": 0.8176910000088355,
+        "policy": 0.028694000036466605,
+        "evidence": 5.000497999986919
+      },
+      "result_status": "abstained",
+      "termination_reason": "ABSTAIN_NO_SUPPORT",
+      "citation_count": 0,
+      "quoted_citations": 0,
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "ce_attempts_dispatched": 0,
+        "cache_hits": 20,
+        "selection_rounds": 1,
+        "uncertain_pairs": 0
+      },
+      "generation": {
+        "status": "not_requested",
+        "provider": null,
+        "model_id": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error_code": null,
+        "accounting": {
+          "invocation_attempts": 0,
+          "successful_provider_responses": 0,
+          "failed_invocations": 0,
+          "uncertain_invocations": 0,
+          "monetary_cost": null,
+          "cost_status": "not_dispatched",
+          "answer_support_status": "not_assessed",
+          "synthetic": false
+        }
+      }
+    }
+  ],
+  "offline_replay": {
+    "evaluator_sha256": "564f30a166499e924fec340d0a395fa7f83dbcecc111ca0b3d19bc81f589c6b0",
+    "datasets": {
+      "scifact": {
+        "status": "VERIFIED_CACHED_REPLAY",
+        "queries": 162,
+        "source_rank_mismatches": 0,
+        "physical_ce": 0
+      },
+      "fiqa": {
+        "status": "VERIFIED_CACHED_REPLAY",
+        "queries": 500,
+        "source_rank_mismatches": 0,
+        "physical_ce": 0
+      }
+    },
+    "f5_manifest_sha256": "2ced54c74e3e03d1af0bd4ffc223bd85b0da6a478367509922bb45ca0502346c",
+    "f6_config_sha256": "e6ece7a1d21862c417495991e4f61b0078500eae90bf62c974103712c5a4bc91"
+  },
+  "neon_audit": {
+    "campaign_counters": {
+      "ce_pairs": "19550",
+      "estimated_microusd": "778902",
+      "generation": "9",
+      "gpu_seconds": "3300",
+      "initializations": "9",
+      "queries": "480"
+    },
+    "statuses": [
+      [
+        "unknown",
+        2,
+        40,
+        null
+      ],
+      [
+        "completed",
+        105,
+        19710,
+        19510
+      ]
+    ],
+    "matched_sizes": [
+      [
+        "842ac579aed140b3b5c4c9a7aeffd6f6",
+        "fiqa",
+        244611
+      ],
+      [
+        "7ef5823a40834104a148456080fe3223",
+        "scifact",
+        300530
+      ],
+      [
+        "ce2d3ce0321744c1aa2c98c484ce6d8c",
+        "scifact",
+        299005
+      ],
+      [
+        "197533547e7a44139005e73eae4363a8",
+        "fiqa",
+        243778
+      ],
+      [
+        "7e2a253c6dc945298cb67fcb5fcfdcef",
+        "scifact",
+        301467
+      ],
+      [
+        "2250a6b87b2845f582d422907df401c7",
+        "scifact",
+        300672
+      ],
+      [
+        "becb584c4929438ea8ff6d3d8fa4e165",
+        "fiqa",
+        244873
+      ],
+      [
+        "737420eb4c54420da6db518f498ef2b5",
+        "fiqa",
+        244922
+      ]
+    ],
+    "new_compressed_execution_bytes": [
+      [
+        "ANCHOR",
+        1,
+        148619.0
+      ],
+      [
+        "POOLADAPT_AGENTIC",
+        17,
+        227188.4705882353
+      ],
+      [
+        "S0",
+        1,
+        153962.0
+      ],
+      [
+        "S1",
+        1,
+        165355.0
+      ]
+    ],
+    "execution_and_dispatch_counts": [
+      166,
+      219
+    ],
+    "legacy_sqlite_sha256": "18fe36d8e13d8345f638a2b4e40ea312e81dc32b8396805b1e8517312a22a923",
+    "gpu": false,
+    "live_isolation_checks": [
+      {
+        "route": "execution",
+        "status": 404
+      },
+      {
+        "route": "trace",
+        "status": 404
+      },
+      {
+        "route": "inspection",
+        "status": 404
+      },
+      {
+        "route": "metrics",
+        "status": 403
+      },
+      {
+        "route": "cloud",
+        "status": 403
+      },
+      {
+        "route": "requests",
+        "status": 200
+      }
+    ],
+    "owner_response_recovery": true,
+    "live_research_catalog": {
+      "items": 48,
+      "statistics": 86,
+      "status": "Calibrated â€” Experimental"
+    }
+  },
+  "semantic_review": {
+    "method": "Manual inspection of generated claims against the cited quoted spans; exact quote validation is insufficient",
+    "answered": 5,
+    "fully_supported_in_inspected_spans": 1,
+    "partially_supported_or_overstated": 4,
+    "findings": [
+      "Obesity: association wording strengthened to a mechanism in the answer.",
+      "Vitamin D: numerical thresholds are absent from the selected citation quote.",
+      "Diversification: risk tolerance formulation exceeds the selected quoted span.",
+      "Stocks/bonds: fixed-interest and bond voting-right claims exceed selected quoted spans.",
+      "Compound interest: inspected claims supported by the quoted passages."
+    ],
+    "negative_controls": {
+      "bank_balance": "Appropriate evidence-insufficient abstention",
+      "exact_future_stock_price": "Provider rate limit; negative control not semantically assessed"
+    },
+    "public_generation_certified": false
+  },
+  "accounting": {
+    "campaign_physical_ce_charged": 19550,
+    "normal_matched_ce": 180,
+    "total_physical_ce_conservatively_charged": 19730,
+    "combined_calibration_inference_admission_units": 492,
+    "gpu_allocation_seconds_reserved": 5220,
+    "gpu_cpu_ram_and_provider_reserved_usd": 1.1513052,
+    "provider_attempts": 9,
+    "provider_confirmed_input_tokens": 11072,
+    "provider_confirmed_output_tokens": 1379,
+    "provider_known_usage_estimate_usd": 0.00237868,
+    "provider_unreported_usage_attempts": 2,
+    "maximum_projected_total_usd": 1.4,
+    "actual_invoice_known": false
+  },
+  "cleanup": {
+    "approved_previous_qa_artifacts": "Retained; automatic approval review rejected deletion even though the attachment explicitly authorized it. No deletion performed."
+  },
+  "storage_comparison": {
+    "before": {
+      "scifact": 299767.5,
+      "fiqa": 244194.5
+    },
+    "after": {
+      "scifact": 301069.5,
+      "fiqa": 244897.5
+    },
+    "conclusion": "No measured JSONB size reduction for these matched executions; versioned response compression preserves recovery but no storage saving is claimed."
+  },
+  "deployment": {
+    "version": "v13",
+    "workspace": "mth1805",
+    "environment": "main",
+    "app": "pooladapt-api",
+    "app_id": "ap-qisH1aGRACwUoReHFU2bHm",
+    "region": "us-east",
+    "source_sha256": "a73f845c7147964ec9f990c8403be85c527b78ca85f634685a07a720bdebf63e",
+    "tasks_after_validation": 0
+  },
+  "tests": {
+    "backend_passed": 543,
+    "frontend_passed": 48,
+    "real_postgres_assertions": 14,
+    "packaged_source_files": 125,
+    "typecheck": "production build passed",
+    "eslint": "passed",
+    "production_build": "passed",
+    "browser": "Six pages, desktop/mobile, light/dark, real persisted answer/citation/trace/inspection, GET-only refresh; no fresh browser inference",
+    "independent_runtime_identity_tamper_rejections": 3
+  },
+  "browser_validation": {
+    "pages": [
+      {
+        "route": "/",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/playground",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/inspector",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/agent-trace",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/experiments",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/logs",
+        "mobile": false,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/",
+        "mobile": true,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/playground",
+        "mobile": true,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/inspector",
+        "mobile": true,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/agent-trace",
+        "mobile": true,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/experiments",
+        "mobile": true,
+        "horizontalOverflow": false
+      },
+      {
+        "route": "/logs",
+        "mobile": true,
+        "horizontalOverflow": false
+      }
+    ],
+    "consoleErrors": [],
+    "postRequests": [],
+    "savedRealAnswerRecovery": true,
+    "citationExpandAndHighlight": true,
+    "refreshRecovery": true,
+    "persistedInspection": true,
+    "persistedTrace": true,
+    "sageDashboard": true,
+    "freshBrowserInference": false
+  },
+  "input_construction_note": "Initial cohort freeze decoded shared query-file rows before applying the approved DEV/VALIDATION ID allowlist. Noncohort text was not selected, transferred, fitted or evaluated; no TEST qrels or outcomes were opened. Subsequent extraction filters ID tokens before decoding query text. Cohort IDs and schedule were fixed independently of text/outcomes.",
+  "physical_sample_columns": [
+    "dataset",
+    "sample",
+    "role",
+    "k",
+    "attempted",
+    "stage_ms",
+    "predict_ms",
+    "reservation_ms",
+    "retrieval_ms",
+    "cache_hits",
+    "tokenization_ms",
+    "gpu_forward_ms"
+  ],
+  "local_studio": {
+    "url": "http://127.0.0.1:3000/",
+    "mode": "normal Modal production build",
+    "automated_validation": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "gemini-3.8-flash",
+  "provider": "google-gemini-developer-api",
+  "tier": "standard",
+  "currency": "USD",
+  "input_per_million": "0.75",
+  "output_per_million_including_thinking": "3.75",
+  "reviewed_date": "2026-12-12",
+  "valid_through": "2026-12-31",
+  "source_url": "https://aistudio.google.com/docs/pricing#gemini-3.8-flash",
+  "basis": "Text-only uncached-rate upper estimate; not invoice reconciliation. Free-tier billing and cache discounts are not assumed. Token counting charges are unavailable."
+}

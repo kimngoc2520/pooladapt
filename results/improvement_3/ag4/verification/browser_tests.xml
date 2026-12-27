@@ -1,0 +1,8 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="62.543001999999994">
+<testsuite name="studio.spec.ts" timestamp="2026-12-10T18:09:26.663Z" hostname="local-verification" tests="2" failures="0" skipped="0" time="40.349" errors="0">
+<testcase name="real local execution → persisted inspection → recorded trace → all six pages" classname="studio.spec.ts" time="40.183">
+</testcase>
+<testcase name="proxy refuses arbitrary paths, invalid inputs and unavailable learned strategies" classname="studio.spec.ts" time="0.166">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,174 @@
+{
+  "status": "COMPLETE",
+  "stage": "AG1_DESIGN_ONLY",
+  "client_date": "2026-12-09",
+  "timezone": "Asia/Saigon",
+  "recorded_at_utc": "2026-12-08T18:45:53.059335+00:00",
+  "requested_repository": "D:/NAM 4/pooladapt-3",
+  "actual_repository": "D:\\NAM 4\\pooladapt",
+  "location_resolution": "User explicitly authorized current checkout after missing requested directory was reported.",
+  "branch": "mth/imp3_agentic_system",
+  "head": "328355c1e34f318d0ff0d0c2f0553d6ab6b19913",
+  "initial_tracked_and_untracked_status": "clean",
+  "source_sha256": {
+    "AGENTS.md": "b2fde5cccc6cf7dc1952fe2b2df56b13be9b73181c4eb84f08ea048b66e3eaca",
+    "pyproject.toml": "25e11e9393f5f3317a38121add8c36e3bb93844702ef013ffc081917b85f5c14",
+    "src/agent/state.py": "8b282b8183243316949195f61cc0a7f4c0dfc702030765d077ea86a2727636da",
+    "src/agent/router.py": "0b6367d3956634dbf949d473f0ceddd71f55ef245103698347c92e45cbd8ccd5",
+    "src/agent/workflow.py": "65d7a6a3ebb4c0948da9aa401491056715471ef39e9d64700c56f78be909ed33",
+    "src/retrieval/bm25.py": "b48c8860c628d4b0a9b955093ee91de9188682d146a6bdd5cec8b97e6b88da60",
+    "src/retrieval/dense.py": "056a17cc4d8b3b266c344b1bab9b0b8a43391000635c4a736604876a08055a02",
+    "src/retrieval/rrf.py": "a1b4eb5de8bca47efe54623465979162db2a38005faee2a28e3b1aacbb05b30d",
+    "src/reranking/cross_encoder.py": "18e63cf32ef0dc2d01de0b0b8e5810aaccb3e1c11be1ca63d8d5b298ef51cabe",
+    "src/pooladapt/features.py": "6f65d9d52f907ffdfdd9d46b9d89aeb49d7f15c45a13fbc26f2f5f79998c824a",
+    "src/pooladapt/selector.py": "00ac6ccc23bc43403a7bc8497bee5ea9d4ffac744359d62616a94b7e7fa6a1b7",
+    "src/pooladapt/policy.py": "09c2756bea9076115ac633b963a5addf9f31943d9b847ed4b704b37418de21a8",
+    "src/evaluation/phase2_inputs.py": "8d90c2aeeae0015c94263a4d9478830fb6daa1106b741692e0275a3f8d692595",
+    "src/evaluation/retrieval_metrics.py": "ee9ccd07cd27ee9437f87eaffb70902fbe856c441af279645135c6251a1bcc23",
+    "src/evaluation/efficiency_metrics.py": "7fdd848d983be3cfadd4d50ecb9586d4cc6f38b8c97d1136cc68e34938650a99",
+    "src/evaluation/latency_metrics.py": "5208ff84b0e9bbba90b6aaee0b9fcf23de86f92d62b9e5a580f9fa482f7a0e2c",
+    "src/evaluation/cost_metrics.py": "13e0587d57a89562ead6286d3f85adac68378336d8e2e161127f614e466d89a6",
+    "src/evaluation/statistical_tests.py": "af1034533cbe56c81d98b04551695ec15cef66d7c7fdaa685d80255af95e0bde",
+    "improvement/improvement_2/cross_domain/scripts/run_cross_domain.py": "4e630f666080041c7e8348e375d98ed1dabee896f4407c5572ec84792ae5cfec",
+    "improvement/improvement_2/cross_domain/scripts/prepare_fiqa.py": "df2248b1bb0e8c73f07cea8cdf913e5e848d7c23f2bef30c8c314e923eb7660a",
+    "improvement/improvement_2/cross_domain/configs/fiqa_preparation.yaml": "862c7e8d534be5bcfa0656b492e86e1aac4c1f0812b20f4799dc159b920be196",
+    "improvement/improvement_2/scripts/protocol.py": "d4a90ccb485cf2665d65089b4f0808f1aa83373928dbd6c52768c8ebba663183",
+    "improvement/improvement_2/configs/query_level_schema.yaml": "af8b3e774f8fa129ec39fab92d89c583369a027d554f82c71f76c6ef60fc5908",
+    "improvement/improvement_2/configs/statistical_config.yaml": "e66191e003ff7d81d2d095f62f71bc28e9b1f77922e01ce473994d92f8a60de8",
+    "improvement/improvement_2/configs/statistical_analysis_config.yaml": "c44ebc77102c4e7039a3579747f6e48d7f5b283afcf83ba8f0ca77a3f1942f19"
+  },
+  "environment": {
+    "interpreter": "existing .task-report-env/Scripts/python.exe with existing .venv/Lib/site-packages on PYTHONPATH",
+    "python": "3.11.15 (main, Mar 20 2026, 00:32:44) [MSC v.1944 64 bit (AMD64)]",
+    "packages": {
+      "numpy": {
+        "version": "2.4.6",
+        "verification": "distribution metadata only"
+      },
+      "scipy": {
+        "version": "1.17.1",
+        "verification": "distribution metadata only"
+      },
+      "scikit-learn": {
+        "version": "1.9.1",
+        "verification": "distribution metadata only"
+      },
+      "rank-bm25": {
+        "version": "0.2.2",
+        "verification": "distribution metadata only"
+      },
+      "sentence-transformers": {
+        "version": "6.1.0",
+        "verification": "distribution metadata only"
+      },
+      "torch": {
+        "version": "2.14.0",
+        "verification": "distribution metadata only"
+      },
+      "psutil": {
+        "version": "7.2.2",
+        "verification": "distribution metadata only"
+      },
+      "pytest": {
+        "version": "9.1.1",
+        "verification": "distribution metadata only"
+      },
+      "pydantic": {
+        "status": "missing in inspected environment"
+      },
+      "fastapi": {
+        "status": "missing in inspected environment"
+      },
+      "streamlit": {
+        "status": "missing in inspected environment"
+      },
+      "plotly": {
+        "status": "missing in inspected environment"
+      },
+      "jsonschema": {
+        "status": "missing in inspected environment"
+      },
+      "PyYAML": {
+        "version": "6.0.3",
+        "verification": "distribution metadata only"
+      },
+      "httpx": {
+        "version": "0.28.1",
+        "verification": "distribution metadata only"
+      }
+    },
+    "packages_installed": false,
+    "runtime_stack_compatibility_verified": false
+  },
+  "checks": {
+    "required_design_files": 10,
+    "report_present": true,
+    "yaml_parse": "PASS (installed PyYAML)",
+    "json_parse": "PASS (standard library, no nonfinite constants)",
+    "schema_local_references_resolved": 36,
+    "declared_object_properties_and_enums": "PASS",
+    "eight_action_and_reason_code_consistency": "PASS",
+    "configuration_limit_and_read_only_invariants": "PASS",
+    "relative_document_links_and_code_fences": "PASS",
+    "mermaid_blocks_present": "architecture and sequence",
+    "sensitive_marker_scan": "PASS",
+    "tracked_source_unchanged": "PASS",
+    "staged_changes": "none",
+    "full_json_schema_metaschema_validation": "NOT_RUN: jsonschema metadata missing",
+    "mermaid_rendering": "NOT_RUN",
+    "runtime_or_experiment_tests": "NOT_RUN by scope"
+  },
+  "output_sha256": {
+    "improvement/improvement_3/README.md": "91af7cd83a4e49cdcc66f30ce43707e22fff3ccf25bf5d2421b8e1529b4abe8a",
+    "improvement/improvement_3/docs/implementation_plan.md": "de7068fd8bb866bef4aa00d3fe6fe7957089c681df31b2f3c68660e7acebb715",
+    "improvement/improvement_3/docs/repository_integration_analysis.md": "e65798522356cf4ecf4f6155d016c8d72c31103c3e286200971629b2d4415430",
+    "improvement/improvement_3/docs/architecture.md": "a2473f0b0d1803c6379cf859c28b62370db88b068b415640e94093dc8a0301d1",
+    "improvement/improvement_3/docs/integration_contract.md": "62d95542d38b1ecc85af2a6d75ddc58fcdba6dd3773f9a759b73603c1525bcee",
+    "improvement/improvement_3/docs/agent_policy_design.md": "15f8adfabe9960000f521cf5c3fa6ab92a4677beebbc9846a634d972abf69129",
+    "improvement/improvement_3/docs/evaluation_protocol.md": "92b4662a2724bcb2a5428b6b32f6f529436e5a02917c92cb99c91a6c6aaf444a",
+    "improvement/improvement_3/docs/api_ui_design.md": "5a93b6998b2fd0c4de98904936e0e437eeeb2bd18ff1de13814c294176be258e",
+    "improvement/improvement_3/configs/agentic_config.yaml": "73312f248edaac3b36d5a7f117645b9417a7a0a58d27c5d42b9d2507a278ecb4",
+    "improvement/improvement_3/schemas/execution_trace.schema.json": "9d8ab84f886f64751e7881466799787ca170a46130bfa33dfa2ed8135ac7aa2a",
+    "results/improvement_3/ag1/ag1_report.md": "3a94508fc79c06a1bda5f4c06927a946b991c5af0404bd4ddbcc101881bb4b79"
+  },
+  "unresolved": [
+    "Deadline-capable worker/provider cancellation and hard-limit implementation",
+    "Provisional stack dependencies missing; no runtime compatibility verified",
+    "Evidence rules/thresholds, skip/rewrite decisions and generation provider/model not approved",
+    "Genuine frozen learned-selector and optional adaptive artifacts not supplied",
+    "Task-provided 2A closure not independently reaudited; closure document absent in checkout",
+    "External-resource adapter and read-only shared SQLite access need implementation",
+    "RQ6 final statistical endpoints, margins and rubric need later approval"
+  ],
+  "final_git_status": [
+    "?? improvement/improvement_3/README.md",
+    "?? improvement/improvement_3/configs/agentic_config.yaml",
+    "?? improvement/improvement_3/docs/agent_policy_design.md",
+    "?? improvement/improvement_3/docs/api_ui_design.md",
+    "?? improvement/improvement_3/docs/architecture.md",
+    "?? improvement/improvement_3/docs/evaluation_protocol.md",
+    "?? improvement/improvement_3/docs/implementation_plan.md",
+    "?? improvement/improvement_3/docs/integration_contract.md",
+    "?? improvement/improvement_3/docs/repository_integration_analysis.md",
+    "?? improvement/improvement_3/schemas/execution_trace.schema.json"
+  ],
+  "results_git_visibility": "results/improvement_3/ag1 is ignored by existing rules; files remain local",
+  "restrictions": {
+    "ag2_ag3_ag4_ag5_implemented": false,
+    "inference_or_model_loading": false,
+    "embeddings_generated": false,
+    "full_bm25_built": false,
+    "benchmark_queries_or_qrels_accessed": false,
+    "scifact_test_accessed": false,
+    "models_trained_or_tuned": false,
+    "cs4_or_cs5_executed": false,
+    "datasets_or_shared_caches_copied_or_modified": false,
+    "historical_results_modified": false,
+    "other_improvements_modified": false,
+    "teammate_worktree_inspected": false,
+    "dependencies_installed": false,
+    "new_environment_created": false,
+    "commit_push_merge": false
+  },
+  "manifest_self_hashed": false
+}

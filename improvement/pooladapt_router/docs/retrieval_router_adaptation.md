@@ -1,0 +1,5 @@
+# RetrievalRouter adaptation
+
+Source inspected: [official RetrievalRouter repository](https://github.com/emrekuruu/retrieval-router), accessed 2026-12-19. Its README describes a query-only policy choosing retrieval pipelines, offline pipeline data, and separate lambda operating points. R1 adapts the general multi-arm idea to selection-policy × CE-budget actions after a fixed hybrid pool. It does not copy reported performance or claim the same architecture/objective implementation.
+
+The user-requested reward is explicitly Q-lambda*K/100, with a separate hard mask, signed rewards retained, and stable softmax temperature0.1. These are R1 definitions. The individual upstream objective source was not accessible through the available web reader, so exact formula/temperature equivalence to upstream code is not independently verified. No upstream datasets, model checkpoints or prediction files were downloaded. A future learned model would make a single strategy choice using pre-CE features. R1 stops at counterfactual replay, supervision preparation and Oracle feasibility.

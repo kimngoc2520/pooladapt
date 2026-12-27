@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pooladapt:improvement3:ag1:execution-trace:v1",
+  "title": "AG1 proposed privacy-filtered execution trace",
+  "$comment": "Design only. Structural validation cannot prove ledger arithmetic, legal transitions, deadline enforcement, model truthfulness, or privacy of arbitrary strings. Those require AG2/3 semantic validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request_id", "record_kind", "id_encoding", "source_commit", "config_sha256", "corpus_sha256", "requested_strategy_id", "effective_strategy_id", "models", "state", "outcome", "termination_reason", "ranking_rule_id", "events", "final_budget", "metrics", "citation_document_ids", "fallback_used", "trace_complete"],
+  "properties": {
+    "schema_version": {"const": "ag1-trace-v1"},
+    "request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "record_kind": {"enum": ["measured", "illustrative", "mock"]},
+    "id_encoding": {"enum": ["hmac_sha256", "public_approved"]},
+    "source_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "config_sha256": {"$ref": "#/$defs/sha256"},
+    "corpus_sha256": {"$ref": "#/$defs/sha256"},
+    "requested_strategy_id": {"enum": ["S0", "S1", "S2", "S3", "S4"]},
+    "effective_strategy_id": {"type": ["string", "null"], "enum": ["S0", "S1", "S2", "S3", "S4", null]},
+    "models": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dense", "cross_encoder", "budget_controller", "candidate_selector", "generator"],
+      "properties": {
+        "dense": {"$ref": "#/$defs/model"},
+        "cross_encoder": {"$ref": "#/$defs/model"},
+        "budget_controller": {"anyOf": [{"$ref": "#/$defs/model"}, {"type": "null"}]},
+        "candidate_selector": {"anyOf": [{"$ref": "#/$defs/model"}, {"type": "null"}]},
+        "generator": {"anyOf": [{"$ref": "#/$defs/model"}, {"type": "null"}]}
+      }
+    },
+    "state": {"$ref": "#/$defs/state"},
+    "outcome": {"enum": ["running", "completed", "abstained", "failed", "timed_out"]},
+    "termination_reason": {"anyOf": [{"$ref": "#/$defs/reason"}, {"type": "null"}]},
+    "ranking_rule_id": {"const": "compatible_ce_tier_then_original_rrf_v1"},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}, "maxItems": 256},
+    "final_budget": {"$ref": "#/$defs/budget"},
+    "metrics": {"$ref": "#/$defs/metrics"},
+    "citation_document_ids": {"$ref": "#/$defs/document_ids"},
+    "fallback_used": {"type": "boolean"},
+    "trace_complete": {"type": "boolean"}
+  },
+  "allOf": [
+    {"if": {"properties": {"outcome": {"const": "running"}}, "required": ["outcome"]}, "then": {"properties": {"termination_reason": {"type": "null"}, "trace_complete": {"const": false}, "state": {"enum": ["NEW", "RETRIEVING", "ASSESSING", "DECIDING", "RERANKING", "GENERATING"]}}}, "else": {"properties": {"termination_reason": {"$ref": "#/$defs/reason"}, "events": {"minItems": 1}}}},
+    {"if": {"properties": {"outcome": {"const": "completed"}}, "required": ["outcome"]}, "then": {"properties": {"state": {"const": "COMPLETED"}}}},
+    {"if": {"properties": {"outcome": {"const": "abstained"}}, "required": ["outcome"]}, "then": {"properties": {"state": {"const": "ABSTAINED"}}}},
+    {"if": {"properties": {"outcome": {"const": "failed"}}, "required": ["outcome"]}, "then": {"properties": {"state": {"const": "FAILED"}}}},
+    {"if": {"properties": {"outcome": {"const": "timed_out"}}, "required": ["outcome"]}, "then": {"properties": {"state": {"const": "TIMED_OUT"}}}}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "document_ids": {"type": "array", "uniqueItems": true, "maxItems": 100, "items": {"type": "string", "minLength": 1, "maxLength": 256}},
+    "state": {"enum": ["NEW", "RETRIEVING", "ASSESSING", "DECIDING", "RERANKING", "GENERATING", "COMPLETED", "ABSTAINED", "FAILED", "TIMED_OUT"]},
+    "action": {"enum": ["INITIAL_RETRIEVAL", "SKIP_RERANK", "PREFIX_RERANK", "SELECTIVE_RERANK", "FULL_RERANK", "RETRIEVE_AGAIN", "GENERATE_ANSWER", "ABSTAIN"]},
+    "reason": {"enum": ["INITIAL_QUERY", "FIXED_BUDGET", "PREFIX_SELECTED", "LEARNED_SELECTED", "FULL_SELECTED", "SKIP_SUPPORTED", "EVIDENCE_SUFFICIENT", "EVIDENCE_INSUFFICIENT", "EVIDENCE_CONFLICTING", "EVIDENCE_UNKNOWN", "RETRIEVAL_REWRITE", "NO_RETRIEVAL_PROGRESS", "SHORT_POOL", "NO_ADMISSIBLE_K", "LOGICAL_BUDGET_EXHAUSTED", "CE_BUDGET_EXHAUSTED", "ITERATION_LIMIT", "ACTION_LIMIT", "DEADLINE_EXCEEDED", "TOKEN_LIMIT", "SELECTOR_UNAVAILABLE", "CONTROLLER_UNAVAILABLE", "INVALID_SELECTION", "CACHE_INTEGRITY_ERROR", "RERANK_FAILED", "PROVIDER_FAILED", "UNSUPPORTED_CITATION", "TRACE_WRITE_FAILED", "RESOURCE_UNAVAILABLE", "CANCELLED", "ANSWER_COMPLETE", "ABSTAIN_NO_SUPPORT"]},
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model_id", "revision", "weights_sha256", "identity_status", "feature_schema_id"],
+      "properties": {
+        "model_id": {"type": "string", "minLength": 1},
+        "revision": {"type": ["string", "null"]},
+        "weights_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "identity_status": {"enum": ["config_declared", "verified_loaded", "unavailable"]},
+        "feature_schema_id": {"type": ["string", "null"]}
+      }
+    },
+    "metric": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "status", "unit", "source"],
+      "properties": {
+        "value": {"type": ["number", "null"], "minimum": 0},
+        "status": {"enum": ["measured", "illustrative", "mock", "unavailable"]},
+        "unit": {"enum": ["ms", "bytes", "pairs", "tokens", "calls", "fraction", "currency_units"]},
+        "source": {"type": "string", "minLength": 1},
+        "currency": {"type": ["string", "null"]},
+        "price_date": {"type": ["string", "null"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "unavailable"}}, "required": ["status"]}, "then": {"properties": {"value": {"type": "null"}}}, "else": {"properties": {"value": {"type": "number"}}}}
+      ]
+    },
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["end_to_end_ms", "queue_ms", "selector_ms", "orchestration_ms", "ce_ms", "llm_input_tokens", "llm_output_tokens", "monetary_cost"],
+      "properties": {
+        "end_to_end_ms": {"$ref": "#/$defs/metric"}, "queue_ms": {"$ref": "#/$defs/metric"},
+        "selector_ms": {"$ref": "#/$defs/metric"}, "orchestration_ms": {"$ref": "#/$defs/metric"},
+        "ce_ms": {"$ref": "#/$defs/metric"}, "llm_input_tokens": {"$ref": "#/$defs/metric"},
+        "llm_output_tokens": {"$ref": "#/$defs/metric"}, "monetary_cost": {"$ref": "#/$defs/metric"}
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["logical_limit", "logical_spent", "logical_reserved", "logical_remaining", "ce_attempt_limit", "ce_attempts_dispatched", "ce_attempts_reserved", "ce_attempts_remaining", "unique_pairs", "successful_pairs", "uncertain_pairs", "retrieval_iterations", "retrieval_iteration_limit", "policy_actions", "llm_calls", "llm_tokens_reserved", "remaining_duration_ms"],
+      "properties": {
+        "logical_limit": {"type": "integer", "minimum": 0}, "logical_spent": {"type": "integer", "minimum": 0},
+        "logical_reserved": {"type": "integer", "minimum": 0}, "logical_remaining": {"type": "integer", "minimum": 0},
+        "ce_attempt_limit": {"type": "integer", "minimum": 0}, "ce_attempts_dispatched": {"type": "integer", "minimum": 0},
+        "ce_attempts_reserved": {"type": "integer", "minimum": 0}, "ce_attempts_remaining": {"type": "integer", "minimum": 0},
+        "unique_pairs": {"type": "integer", "minimum": 0}, "successful_pairs": {"type": "integer", "minimum": 0},
+        "uncertain_pairs": {"type": "integer", "minimum": 0}, "retrieval_iterations": {"type": "integer", "minimum": 0},
+        "retrieval_iteration_limit": {"type": "integer", "minimum": 1}, "policy_actions": {"type": "integer", "minimum": 0},
+        "llm_calls": {"type": "integer", "minimum": 0}, "llm_tokens_reserved": {"type": "integer", "minimum": 0},
+        "remaining_duration_ms": {"type": "number", "minimum": 0}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "assessor_version", "reason_codes", "document_ids", "indicator_provenance"],
+      "properties": {
+        "status": {"enum": ["NOT_ASSESSED", "SUFFICIENT", "INSUFFICIENT", "CONFLICTING", "UNKNOWN"]},
+        "assessor_version": {"type": ["string", "null"]},
+        "reason_codes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/reason"}},
+        "document_ids": {"$ref": "#/$defs/document_ids"},
+        "indicator_provenance": {"enum": ["observable_heuristic_not_probability", "not_assessed", "illustrative", "mock"]}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "sequence", "elapsed_ms", "phase", "state_before", "state_after", "action", "reason_codes", "pool_id", "pool_document_ids", "feature_schema_ids", "query_reference", "selected_document_ids", "requested_k", "ranking_rule_id", "budget_before", "budget_after", "stage_latency", "evidence", "error"],
+      "properties": {
+        "event_id": {"type": "string", "minLength": 1},
+        "sequence": {"type": "integer", "minimum": 0}, "elapsed_ms": {"type": "number", "minimum": 0},
+        "phase": {"enum": ["admitted", "dispatched", "completed", "failed", "internal", "terminal"]},
+        "state_before": {"$ref": "#/$defs/state"}, "state_after": {"$ref": "#/$defs/state"},
+        "action": {"anyOf": [{"$ref": "#/$defs/action"}, {"type": "null"}]},
+        "reason_codes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/reason"}},
+        "pool_id": {"type": ["string", "null"]},
+        "pool_document_ids": {"$ref": "#/$defs/document_ids"},
+        "feature_schema_ids": {"type": "object", "additionalProperties": false, "required": ["query_pool", "candidate"], "properties": {"query_pool": {"type": ["string", "null"]}, "candidate": {"type": ["string", "null"]}}},
+        "query_reference": {"type": "string", "minLength": 1, "$comment": "HMAC pseudonym by default, never raw query; not the cache-content digest."},
+        "selected_document_ids": {"$ref": "#/$defs/document_ids"},
+        "requested_k": {"type": ["integer", "null"], "enum": [10, 20, 30, 50, 100, null]},
+        "ranking_rule_id": {"const": "compatible_ce_tier_then_original_rrf_v1"},
+        "budget_before": {"$ref": "#/$defs/budget"}, "budget_after": {"$ref": "#/$defs/budget"},
+        "stage_latency": {"$ref": "#/$defs/metric"}, "evidence": {"$ref": "#/$defs/evidence"},
+        "error": {
+          "anyOf": [
+            {"type": "null"},
+            {"type": "object", "additionalProperties": false, "required": ["safe_code", "stage", "retryable"], "properties": {"safe_code": {"$ref": "#/$defs/reason"}, "stage": {"type": "string", "minLength": 1}, "retryable": {"type": "boolean"}}}
+          ]
+        }
+      }
+    }
+  }
+}

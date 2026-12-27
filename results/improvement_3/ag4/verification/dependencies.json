@@ -1,0 +1,291 @@
+{
+
+  "version": "0.1.0",
+
+  "name": "pooladapt-studio",
+
+  "dependencies": {
+
+    "@playwright/test": {
+
+      "version": "1.65.2",
+
+      "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.65.2.tgz",
+
+      "overridden": false
+
+    },
+
+    "@radix-ui/react-slot": {
+
+      "version": "1.5.3",
+
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "@tailwindcss/postcss": {
+
+      "version": "4.3.5",
+
+      "resolved": "https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz",
+
+      "overridden": false
+
+    },
+
+    "@tanstack/react-query": {
+
+      "version": "5.108.7",
+
+      "resolved": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.108.7.tgz",
+
+      "overridden": false
+
+    },
+
+    "@tanstack/react-table": {
+
+      "version": "8.21.3",
+
+      "resolved": "https://registry.npmjs.org/@tanstack/react-table/-/react-table-8.21.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "@testing-library/jest-dom": {
+
+      "version": "8.0.0",
+
+      "resolved": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz",
+
+      "overridden": false
+
+    },
+
+    "@testing-library/react": {
+
+      "version": "16.3.3",
+
+      "resolved": "https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "@types/node": {
+
+      "version": "24.19.5",
+
+      "resolved": "https://registry.npmjs.org/@types/node/-/node-24.19.5.tgz",
+
+      "overridden": false
+
+    },
+
+    "@types/react-dom": {
+
+      "version": "19.3.0",
+
+      "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+
+      "overridden": false
+
+    },
+
+    "@types/react": {
+
+      "version": "19.3.3",
+
+      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "@xyflow/react": {
+
+      "version": "12.12.1",
+
+      "resolved": "https://registry.npmjs.org/@xyflow/react/-/react-12.12.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "class-variance-authority": {
+
+      "version": "0.7.1",
+
+      "resolved": "https://registry.npmjs.org/class-variance-authority/-/class-variance-authority-0.7.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "clsx": {
+
+      "version": "2.1.1",
+
+      "resolved": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "eslint-config-next": {
+
+      "version": "16.5.1",
+
+      "resolved": "https://registry.npmjs.org/eslint-config-next/-/eslint-config-next-16.5.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "eslint": {
+
+      "version": "9.39.5",
+
+      "resolved": "https://registry.npmjs.org/eslint/-/eslint-9.39.5.tgz",
+
+      "overridden": false
+
+    },
+
+    "jsdom": {
+
+      "version": "31.1.0",
+
+      "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-31.1.0.tgz",
+
+      "overridden": false
+
+    },
+
+    "lucide-react": {
+
+      "version": "0.577.0",
+
+      "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-0.577.0.tgz",
+
+      "overridden": false
+
+    },
+
+    "next": {
+
+      "version": "16.5.1",
+
+      "resolved": "https://registry.npmjs.org/next/-/next-16.5.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "react-dom": {
+
+      "version": "19.3.1",
+
+      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "react": {
+
+      "version": "19.3.1",
+
+      "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "recharts": {
+
+      "version": "3.11.3",
+
+      "resolved": "https://registry.npmjs.org/recharts/-/recharts-3.11.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "server-only": {
+
+      "version": "0.0.1",
+
+      "resolved": "https://registry.npmjs.org/server-only/-/server-only-0.0.1.tgz",
+
+      "overridden": false
+
+    },
+
+    "tailwind-merge": {
+
+      "version": "3.7.3",
+
+      "resolved": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "tailwindcss": {
+
+      "version": "4.3.5",
+
+      "resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz",
+
+      "overridden": false
+
+    },
+
+    "typescript": {
+
+      "version": "5.9.3",
+
+      "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+
+      "overridden": false
+
+    },
+
+    "vite": {
+
+      "version": "8.4.2",
+
+      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.2.tgz",
+
+      "overridden": false
+
+    },
+
+    "vitest": {
+
+      "version": "5.1.2",
+
+      "resolved": "https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz",
+
+      "overridden": false
+
+    },
+
+    "zod": {
+
+      "version": "4.6.7",
+
+      "resolved": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
+
+      "overridden": false
+
+    }
+
+  }
+
+}

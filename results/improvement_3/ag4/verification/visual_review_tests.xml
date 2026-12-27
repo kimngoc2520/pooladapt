@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="30.929672999999998">
+<testsuite name="review.spec.ts" timestamp="2026-12-10T18:19:34.588Z" hostname="local-verification" tests="1" failures="0" skipped="0" time="12.657" errors="0">
+<testcase name="saved-view visual review, theme, bounded table and no additional inference" classname="review.spec.ts" time="12.657">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,213 @@
+{
+  "additionalProperties": false,
+  "description": "One assigned trial, including failed/rejected and unmatched replays.",
+  "properties": {
+    "schema_version": {
+      "const": "ag5.4-trial-v1",
+      "default": "ag5.4-trial-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "query_id": {
+      "title": "Query Id",
+      "type": "string"
+    },
+    "dataset": {
+      "enum": [
+        "scifact",
+        "fiqa",
+        "synthetic"
+      ],
+      "title": "Dataset",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "synthetic",
+        "development",
+        "TEST"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "arm": {
+      "pattern": "^(S[03]-(20|50|100)|S1-100|S0-replay-(20|50|100))$",
+      "title": "Arm",
+      "type": "string"
+    },
+    "cache": {
+      "enum": [
+        "cold",
+        "warm"
+      ],
+      "title": "Cache",
+      "type": "string"
+    },
+    "cap": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Cap",
+      "type": "integer"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "ranking": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Ranking",
+      "type": "array"
+    },
+    "usage": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Usage"
+    },
+    "latency_ms": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Latency Ms",
+      "type": "object"
+    },
+    "engine_elapsed_ms": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Engine Elapsed Ms"
+    },
+    "seed_usage": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed Usage"
+    },
+    "trace_complete": {
+      "default": false,
+      "title": "Trace Complete",
+      "type": "boolean"
+    },
+    "trace_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Sha256"
+    },
+    "trace_budget": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Budget"
+    },
+    "generation_calls": {
+      "const": 0,
+      "default": 0,
+      "title": "Generation Calls",
+      "type": "integer"
+    },
+    "matched": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Matched"
+    }
+  },
+  "required": [
+    "query_id",
+    "dataset",
+    "split",
+    "arm",
+    "cache",
+    "cap",
+    "status",
+    "reason"
+  ],
+  "title": "Trial",
+  "type": "object"
+}

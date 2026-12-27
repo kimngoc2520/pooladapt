@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="14" failures="0" errors="0" time="0.6637128">
+    <testsuite name="tests/components.test.tsx" timestamp="2026-12-10T18:19:00.275Z" hostname="local-verification" tests="2" failures="0" errors="0" skipped="0" time="0.1926054">
+        <testcase classname="tests/components.test.tsx" name="shows five distinct honest research-unavailable components" time="0.1620325">
+        </testcase>
+        <testcase classname="tests/components.test.tsx" name="keeps N/A and zero distinct in cards" time="0.027711">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/contract.test.ts" timestamp="2026-12-10T18:19:00.278Z" hostname="local-verification" tests="8" failures="0" errors="0" skipped="0" time="0.4141622">
+        <testcase classname="tests/contract.test.ts" name="strict inference contract &gt; accepts supported requests and rejects blank query, budget escalation types and extras" time="0.060807">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="strict inference contract &gt; does not accept malformed execution or unknown snapshot versions" time="0.021528">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="strict inference contract &gt; preserves empty resource registration and unavailable old snapshots" time="0.0632109">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="proxy route boundary &gt; uses the inbound local origin tuple despite Next localhost normalization" time="0.0366113">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="proxy route boundary &gt; allowlists methods and exact routes" time="0.0016421">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="proxy route boundary &gt; rejects unknown or duplicate query parameters" time="0.0011216">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="honest display calculations &gt; never imputes null scores or a zero-denominator ratio" time="0.2069403">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="honest display calculations &gt; uses final backend ordinal rank rather than mixing score domains" time="0.0013238">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/response.test.ts" timestamp="2026-12-10T18:19:00.282Z" hostname="local-verification" tests="4" failures="0" errors="0" skipped="0" time="0.0569452">
+        <testcase classname="tests/response.test.ts" name="parses evidence-only, answered, abstained, failed and timed-out contracts without inventing data" time="0.025554">
+        </testcase>
+        <testcase classname="tests/response.test.ts" name="preserves an inspectable failed execution body even on HTTP 503" time="0.0171221">
+        </testcase>
+        <testcase classname="tests/response.test.ts" name="never retries an inference request or exposes arbitrary server error strings" time="0.0063148">
+        </testcase>
+        <testcase classname="tests/response.test.ts" name="rejects malformed successful responses rather than showing fabricated metrics" time="0.004171">
+        </testcase>
+    </testsuite>
+</testsuites>

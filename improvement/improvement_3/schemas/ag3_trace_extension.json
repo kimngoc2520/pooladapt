@@ -1,0 +1,7 @@
+{
+  "schema_version": "ag3-trace-v1",
+  "base_schema": "execution_trace.schema.json",
+  "additional_reason_codes": ["MORE_CANDIDATES", "POOL_EXHAUSTED", "SELECTION_ROUND_LIMIT", "FULL_FALLBACK"],
+  "requested_k": "Newly selected round size 1..100, including non-grid remainder for full fallback; null when no selection.",
+  "description": "Additive reasons and remainder-size semantics. Loaded over an in-memory copy of AG1; the historical AG1 schema is unchanged. Service/generation metrics are a separate AG3 persistence envelope."
+}

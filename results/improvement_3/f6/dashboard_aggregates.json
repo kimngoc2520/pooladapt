@@ -1,0 +1,1362 @@
+[
+  {
+    "id": "f6-scifact-prefix_10",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7367211938539235,
+      "Recall@10": 0.8595679012345679,
+      "MRR@10": 0.6999730550656477
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-prefix_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7543493298489462,
+      "Recall@10": 0.8811728395061729,
+      "MRR@10": 0.7194444444444444
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-scifact-prefix_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7415291348233952,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7080491867528904
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_10",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7465261603134975,
+      "Recall@10": 0.8611111111111112,
+      "MRR@10": 0.7148295120517342
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7485232879982057,
+      "Recall@10": 0.8688271604938271,
+      "MRR@10": 0.715414951989026
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7447567512047205,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7123113854595337
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-prefix_agentic_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_agentic_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7543493298489462,
+      "Recall@10": 0.8811728395061729,
+      "MRR@10": 0.7194444444444444
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-scifact-prefix_agentic_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_agentic_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7422814855946888,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7082549480697629
+    },
+    "cost": {
+      "logical_pairs": 42.46913580246913,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.8493827160493826,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-prefix_agentic_100",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "prefix_agentic_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7416806014913551,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7075935724083872
+    },
+    "cost": {
+      "logical_pairs": 47.22222222222222,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.4722222222222222,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_agentic_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_agentic_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7485232879982057,
+      "Recall@10": 0.8688271604938271,
+      "MRR@10": 0.715414951989026
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_agentic_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_agentic_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7462496807389785,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7135459533607682
+    },
+    "cost": {
+      "logical_pairs": 41.72839506172839,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.8345679012345678,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-anchor_agentic_100",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "anchor_agentic_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.745189976640869,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7122599451303154
+    },
+    "cost": {
+      "logical_pairs": 47.34567901234568,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.47345679012345676,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-auto_pool_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "auto_pool_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7543493298489462,
+      "Recall@10": 0.8811728395061729,
+      "MRR@10": 0.7194444444444444
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-scifact-auto_pool_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "auto_pool_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7415967644158101,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7080491867528904
+    },
+    "cost": {
+      "logical_pairs": 43.95061728395062,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.8790123456790124,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-auto_pool_100",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "auto_pool_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7406552803652909,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.707044875563394
+    },
+    "cost": {
+      "logical_pairs": 56.54320987654321,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.5654320987654321,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-pace_10",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "pace_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7512986534498637,
+      "Recall@10": 0.8734567901234568,
+      "MRR@10": 0.7148466588281404
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-scifact-pace_20",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "pace_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.751317544088685,
+      "Recall@10": 0.875,
+      "MRR@10": 0.7174725651577504
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-pace_50",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "pace_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7415291348233952,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7080491867528904
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-scifact-skip",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "skip",
+    "budget": 0,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7316764051780745,
+      "Recall@10": 0.8595679012345679,
+      "MRR@10": 0.6935087203605723
+    },
+    "cost": {
+      "logical_pairs": 0.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": null,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-scifact-full_100",
+    "dataset": "scifact",
+    "split": "VALIDATION",
+    "sample_count": 162.0,
+    "method": "full_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-scifact-VALIDATION-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.7395588441885139,
+      "Recall@10": 0.8657407407407407,
+      "MRR@10": 0.7057956104252402
+    },
+    "cost": {
+      "logical_pairs": 100.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_10",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3586119633301202,
+      "Recall@10": 0.4060371295371296,
+      "MRR@10": 0.4440944444444444
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3817301384832335,
+      "Recall@10": 0.456475174825175,
+      "MRR@10": 0.4538174603174602
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3800183872392002,
+      "Recall@10": 0.4633664446664448,
+      "MRR@10": 0.4519920634920634
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_10",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3855779173790021,
+      "Recall@10": 0.44658323343323353,
+      "MRR@10": 0.4669333333333333
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.39118487694240545,
+      "Recall@10": 0.46964184149184174,
+      "MRR@10": 0.4635825396825397
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3831795593534486,
+      "Recall@10": 0.4659108891108893,
+      "MRR@10": 0.45382539682539674
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_agentic_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_agentic_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3817301384832335,
+      "Recall@10": 0.456475174825175,
+      "MRR@10": 0.4538174603174602
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_agentic_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_agentic_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.38032420853525856,
+      "Recall@10": 0.45992200022200036,
+      "MRR@10": 0.45354206349206344
+    },
+    "cost": {
+      "logical_pairs": 45.18,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.9036,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-prefix_agentic_100",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "prefix_agentic_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3814032766249677,
+      "Recall@10": 0.46127438117438135,
+      "MRR@10": 0.45311984126984123
+    },
+    "cost": {
+      "logical_pairs": 51.5,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.515,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_agentic_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_agentic_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.39118487694240545,
+      "Recall@10": 0.46964184149184174,
+      "MRR@10": 0.4635825396825397
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_agentic_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_agentic_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.38394819616393455,
+      "Recall@10": 0.46467755577755593,
+      "MRR@10": 0.4542388888888888
+    },
+    "cost": {
+      "logical_pairs": 44.98,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.8996,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-anchor_agentic_100",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "anchor_agentic_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3822756107771386,
+      "Recall@10": 0.4618775557775559,
+      "MRR@10": 0.452326984126984
+    },
+    "cost": {
+      "logical_pairs": 51.86,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.5186,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-auto_pool_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "auto_pool_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3817301384832335,
+      "Recall@10": 0.456475174825175,
+      "MRR@10": 0.4538174603174602
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-auto_pool_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "auto_pool_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.38086570778498496,
+      "Recall@10": 0.46436644466644467,
+      "MRR@10": 0.4524309523809523
+    },
+    "cost": {
+      "logical_pairs": 48.4,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.968,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-auto_pool_100",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "auto_pool_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.37944913702059435,
+      "Recall@10": 0.46107438117438126,
+      "MRR@10": 0.4502484126984126
+    },
+    "cost": {
+      "logical_pairs": 69.8,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 0.698,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-pace_10",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "pace_10",
+    "budget": 10,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3573252391568996,
+      "Recall@10": 0.40559268509268526,
+      "MRR@10": 0.4462134920634921
+    },
+    "cost": {
+      "logical_pairs": 10.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-pace_20",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "pace_20",
+    "budget": 20,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.38094656050511955,
+      "Recall@10": 0.45671961926961946,
+      "MRR@10": 0.45345079365079355
+    },
+    "cost": {
+      "logical_pairs": 20.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-pace_50",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "pace_50",
+    "budget": 50,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3800183872392002,
+      "Recall@10": 0.4633664446664448,
+      "MRR@10": 0.4519920634920634
+    },
+    "cost": {
+      "logical_pairs": 50.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  },
+  {
+    "id": "f6-fiqa-skip",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "skip",
+    "budget": 0,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.33669649948358366,
+      "Recall@10": 0.4060371295371296,
+      "MRR@10": 0.4097119047619049
+    },
+    "cost": {
+      "logical_pairs": 0.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": null,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": true
+    }
+  },
+  {
+    "id": "f6-fiqa-full_100",
+    "dataset": "fiqa",
+    "split": "DEV",
+    "sample_count": 500.0,
+    "method": "full_100",
+    "budget": 100,
+    "comparison_cohort_id": "F6-fiqa-DEV-exploratory",
+    "hardware": "CPU score-cache replay; physical GPU NOT_MEASURED",
+    "execution_regime": "frozen_F6_exploratory_cache_replay",
+    "cost_unit": "logical CE pairs/query",
+    "cost_definition": "Selected unique historical CE mappings; not physical GPU work or dollars",
+    "models": {},
+    "quality": {
+      "nDCG@10": 0.3733877790502529,
+      "Recall@10": 0.44722200022200037,
+      "MRR@10": 0.4464365079365079
+    },
+    "cost": {
+      "logical_pairs": 100.0,
+      "actual_attempts": null,
+      "end_to_end_ms": null
+    },
+    "budget_utilization": 1.0,
+    "provenance": {
+      "artifact_id": "results/improvement_3/f6/metrics.csv",
+      "sha256": "428f2f1e68cbdeba4f4fcd0ee024d45ddc01134626bc7324ce1b624146060d06",
+      "source_commit": "7deff1dcde824d64b8ced8a5c5c4ebca280246bd",
+      "approval_status": "exploratory_authorized"
+    },
+    "frontier": {
+      "nDCG@10:logical_pairs": false
+    }
+  }
+]

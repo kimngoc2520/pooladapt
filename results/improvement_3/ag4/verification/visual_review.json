@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "browserName": "chromium",
+  "viewport_widths": [
+    1440,
+    375
+  ],
+  "light_theme": true,
+  "sidebar_collapse": true,
+  "bounded_table": true,
+  "additional_posts": 0,
+  "observations_unchanged": true
+}

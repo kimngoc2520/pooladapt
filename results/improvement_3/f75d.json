@@ -1,0 +1,1212 @@
+{
+  "schema_version": "f75d-operational-v1",
+  "source_sha256": "f8355e91deb43bbe8f6a7f6ed7b14174da24957f2ebeebd93c6d7cba66e4bf08",
+  "authorization_id": "34da91a928ee49cc8c5e40ead3c275b3",
+  "limits": {
+    "queries": 40,
+    "ce_pairs": 2000,
+    "generation": 0,
+    "initializations": 20,
+    "gpu_seconds": 2400
+  },
+  "maximum_projected_usd": 0.8,
+  "started_at": "2026-12-27T11:42:05.778Z",
+  "predispatch_gpu_seconds": 2040,
+  "physical_ce_maximum_precharged": 620,
+  "requests": [
+    {
+      "dataset": "scifact",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "browser",
+      "state": "COMPLETED",
+      "client_id": "f3277731992e409092bdfcdf5db0f4ca",
+      "http_status": 200,
+      "http_ms": 25124.7328,
+      "server_timing": "owner;dur=14515.696, initialization;dur=11715.553, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=1552.010, postgres_commit;dur=175.761, postgres_transaction;dur=2248.216, upstream;dur=24865.590, metadata;dur=0.741, proxy;dur=24892.095",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "9a358e2647537b59ed60f949670d8f42",
+      "latency_ms": {
+        "retrieval": 43.000233000000776,
+        "selector": 9.763045999996223,
+        "reranker": 288.31492700000535,
+        "generation": null,
+        "end_to_end": 442.90115200000105,
+        "initialization": 11715.552904,
+        "query_embedding": 6.442465999999968,
+        "bm25": 21.959083000002266,
+        "dense": 12.131875999997987,
+        "fusion": 0.6191080000021998,
+        "policy": 3.1466969999982553,
+        "evidence": 18.109633000005232
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 40,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 10,
+        "unique_pairs": 50,
+        "successful_pairs": 40,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 7,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119572.699641,
+        "cache_hits": 10,
+        "selection_rounds": 5,
+        "stage_latency_ms": {
+          "retrieval": 43.000233000000776,
+          "selector": 9.763045999996223,
+          "evidence": 18.109633000005232,
+          "policy": 3.1466969999982553,
+          "reranker": 288.31492700000535
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "ranking_sha256": "89a8a190a1e3937d9a29af5d8ba442312829fdce160284f4e42fe6262169f444",
+      "browser_render_ms": 25244.833000000002,
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.009208
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1552.0102640000005
+        },
+        "commit": {
+          "count": 2,
+          "ms": 175.76080199999996
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2248.2163039999996
+        }
+      },
+      "physical_ce_including_admission": 50,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 50,
+        "successful": 50,
+        "uncertain": 0,
+        "latency_ms": 393.82113699999996,
+        "pre_synchronization_ms": 0.216252,
+        "tokenization_ms": 56.581661000000004,
+        "gpu_forward_ms": 324.4073967933655
+      },
+      "gpu_batches": 11
+    },
+    {
+      "dataset": "scifact",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "duplicate_delivery",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 1899.010199999997,
+      "server_timing": "upstream;dur=1868.459, metadata;dur=0.052, proxy;dur=1871.556",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "9a358e2647537b59ed60f949670d8f42",
+      "latency_ms": {
+        "bm25": 21.959083000002266,
+        "dense": 12.131875999997987,
+        "fusion": 0.6191080000021998,
+        "policy": 3.1466969999982553,
+        "evidence": 18.109633000005232,
+        "reranker": 288.31492700000535,
+        "selector": 9.763045999996223,
+        "retrieval": 43.000233000000776,
+        "end_to_end": 442.90115200000105,
+        "generation": null,
+        "initialization": 11715.552904,
+        "query_embedding": 6.442465999999968
+      },
+      "usage": {
+        "llm_calls": 0,
+        "cache_hits": 10,
+        "input_tokens": null,
+        "unique_pairs": 50,
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "monetary_cost": null,
+        "output_tokens": null,
+        "policy_actions": 7,
+        "uncertain_pairs": 0,
+        "ce_attempt_limit": 50,
+        "logical_reserved": 0,
+        "selection_rounds": 5,
+        "stage_latency_ms": {
+          "policy": 3.1466969999982553,
+          "evidence": 18.109633000005232,
+          "reranker": 288.31492700000535,
+          "selector": 9.763045999996223,
+          "retrieval": 43.000233000000776
+        },
+        "successful_pairs": 40,
+        "logical_remaining": 0,
+        "llm_tokens_reserved": 0,
+        "ce_attempts_reserved": 0,
+        "retrieval_iterations": 1,
+        "ce_attempts_remaining": 10,
+        "remaining_duration_ms": 119572.699641,
+        "ce_attempts_dispatched": 40,
+        "retrieval_iteration_limit": 1
+      },
+      "stop_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "ranking_sha256": "89a8a190a1e3937d9a29af5d8ba442312829fdce160284f4e42fe6262169f444"
+    },
+    {
+      "dataset": "scifact",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 2932.778099999996,
+      "server_timing": "owner;dur=2394.256, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=1463.568, postgres_commit;dur=175.521, postgres_transaction;dur=2158.173, upstream;dur=2910.571, metadata;dur=0.054, proxy;dur=2912.568",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "a15da651258c22bab595bb86b13f99c3",
+      "latency_ms": {
+        "retrieval": 44.3750360000017,
+        "selector": 9.37864900000207,
+        "reranker": 1.300606999993903,
+        "generation": null,
+        "end_to_end": 138.94010399999956,
+        "initialization": 0,
+        "query_embedding": 7.025393000000008,
+        "bm25": 22.438795999999428,
+        "dense": 12.822647000000131,
+        "fusion": 0.6425089999986255,
+        "policy": 3.031667999998433,
+        "evidence": 17.3221879999943
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 0,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 50,
+        "unique_pairs": 50,
+        "successful_pairs": 0,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 7,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119862.75968400002,
+        "cache_hits": 50,
+        "selection_rounds": 5,
+        "stage_latency_ms": {
+          "retrieval": 44.3750360000017,
+          "selector": 9.37864900000207,
+          "evidence": 17.3221879999943,
+          "policy": 3.031667999998433,
+          "reranker": 1.300606999993903
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "LOGICAL_BUDGET_EXHAUSTED",
+      "ranking_sha256": "89a8a190a1e3937d9a29af5d8ba442312829fdce160284f4e42fe6262169f444",
+      "client_id": "9fefa79ae95e44798c427fba8f5e8c4d",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.008622999999999999
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1463.568236
+        },
+        "commit": {
+          "count": 2,
+          "ms": 175.52066200000002
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2158.1727849999997
+        }
+      },
+      "physical_ce_including_admission": 0,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 0,
+        "successful": 0,
+        "uncertain": 0,
+        "latency_ms": 0,
+        "pre_synchronization_ms": 0,
+        "tokenization_ms": 0,
+        "gpu_forward_ms": 0
+      },
+      "gpu_batches": 0
+    },
+    {
+      "dataset": "scifact",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3179.1482999999935,
+      "server_timing": "owner;dur=2714.931, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1547.732, postgres_commit;dur=175.626, postgres_transaction;dur=2242.120, upstream;dur=3137.781, metadata;dur=0.105, proxy;dur=3139.145",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "9726052009d2456f293381a4c91e3395",
+      "latency_ms": {
+        "retrieval": 39.441902000000084,
+        "selector": 8.164078999996605,
+        "reranker": 256.85191599999513,
+        "generation": null,
+        "end_to_end": 376.8895859999972,
+        "initialization": 0,
+        "query_embedding": 6.969088000000056,
+        "bm25": 18.442710000002194,
+        "dense": 12.06956700000461,
+        "fusion": 0.6396649999942383,
+        "policy": 2.53049599999855,
+        "evidence": 14.280672999994692
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "logical_reserved": 0,
+        "logical_remaining": 10,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 40,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 10,
+        "unique_pairs": 40,
+        "successful_pairs": 40,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 6,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119624.65884799999,
+        "cache_hits": 0,
+        "selection_rounds": 4,
+        "stage_latency_ms": {
+          "retrieval": 39.441902000000084,
+          "selector": 8.164078999996605,
+          "evidence": 14.280672999994692,
+          "policy": 2.53049599999855,
+          "reranker": 256.85191599999513
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "AUTO_STABLE_RANKING",
+      "ranking_sha256": "6d801161419adbe18805b7e1999d7803aff445a70b29f0ec2f5623f5b272975e",
+      "client_id": "a94b043a481d44b48a341e3c68921d20",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.008322000000000003
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1547.732191000001
+        },
+        "commit": {
+          "count": 2,
+          "ms": 175.62631900000008
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2242.119546
+        }
+      },
+      "physical_ce_including_admission": 40,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 40,
+        "successful": 40,
+        "uncertain": 0,
+        "latency_ms": 254.82991000000004,
+        "pre_synchronization_ms": 0.12434900000000002,
+        "tokenization_ms": 43.40345099999999,
+        "gpu_forward_ms": 201.68899250030518
+      },
+      "gpu_batches": 8
+    },
+    {
+      "dataset": "scifact",
+      "strategy": "S0",
+      "cap": 50,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3065.9997000000003,
+      "server_timing": "owner;dur=2623.940, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1458.955, postgres_commit;dur=172.779, postgres_transaction;dur=2149.205, upstream;dur=3046.599, metadata;dur=0.096, proxy;dur=3047.976",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "01eaeb2d5ae842bb1ff231a5c444921f",
+      "latency_ms": {
+        "retrieval": 38.44206099999781,
+        "selector": 1.898081999996748,
+        "reranker": 311.963071000001,
+        "generation": null,
+        "end_to_end": 381.454533000003,
+        "initialization": 0,
+        "query_embedding": 7.032569999999964,
+        "bm25": 17.020023000000606,
+        "dense": 12.387473000003979,
+        "fusion": 0.6806629999971392,
+        "policy": 0.025700000001904755,
+        "evidence": 4.325833999999418
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 50,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 0,
+        "unique_pairs": 50,
+        "successful_pairs": 50,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 3,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119619.548551,
+        "cache_hits": 0,
+        "selection_rounds": 1,
+        "stage_latency_ms": {
+          "retrieval": 38.44206099999781,
+          "evidence": 4.325833999999418,
+          "policy": 0.025700000001904755,
+          "selector": 1.898081999996748,
+          "reranker": 311.963071000001
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "ABSTAIN_NO_SUPPORT",
+      "ranking_sha256": "b890268bc4faaad4d713ccd510e29794afb508a1f8655f7b8a873b2b2fb37058",
+      "client_id": "609c202f95394e31bb9dc950869c9d69",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.007927000000000003
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1458.955231
+        },
+        "commit": {
+          "count": 2,
+          "ms": 172.77921800000001
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2149.2045550000003
+        }
+      },
+      "physical_ce_including_admission": 50,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 50,
+        "successful": 50,
+        "uncertain": 0,
+        "latency_ms": 310.3272,
+        "pre_synchronization_ms": 0.10977500000000001,
+        "tokenization_ms": 55.533384999999996,
+        "gpu_forward_ms": 244.36906051635742
+      },
+      "gpu_batches": 7
+    },
+    {
+      "dataset": "scifact",
+      "strategy": "S1",
+      "cap": 100,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3273.464399999997,
+      "server_timing": "owner;dur=2819.961, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1458.640, postgres_commit;dur=174.766, postgres_transaction;dur=2150.926, upstream;dur=3249.387, metadata;dur=0.078, proxy;dur=3251.237",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "c677edd03b7a067dd676e564ffd21b90",
+      "latency_ms": {
+        "retrieval": 43.291226000000904,
+        "selector": 0.007123000003161906,
+        "reranker": 502.50451800000207,
+        "generation": null,
+        "end_to_end": 575.2881960000025,
+        "initialization": 0,
+        "query_embedding": 6.871379000000047,
+        "bm25": 21.431085999999766,
+        "dense": 12.348305999999809,
+        "fusion": 0.6586359999971592,
+        "policy": 0.025254999997059713,
+        "evidence": 4.545503999999312
+      },
+      "usage": {
+        "logical_limit": 100,
+        "logical_spent": 100,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 100,
+        "ce_attempts_dispatched": 100,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 0,
+        "unique_pairs": 100,
+        "successful_pairs": 100,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 3,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119425.75575400003,
+        "cache_hits": 0,
+        "selection_rounds": 1,
+        "stage_latency_ms": {
+          "retrieval": 43.291226000000904,
+          "evidence": 4.545503999999312,
+          "policy": 0.025254999997059713,
+          "selector": 0.007123000003161906,
+          "reranker": 502.50451800000207
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "ABSTAIN_NO_SUPPORT",
+      "ranking_sha256": "82f90ec90d4e2d98c68dc0270c428d91af3a8475eef2812781a2cb2d7a9ad23f",
+      "client_id": "3b20f9576e684b3ebf64196a0d3467a3",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.007866999999999999
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1458.6402719999996
+        },
+        "commit": {
+          "count": 2,
+          "ms": 174.76646899999992
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2150.9257070000003
+        }
+      },
+      "physical_ce_including_admission": 100,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 100,
+        "successful": 100,
+        "uncertain": 0,
+        "latency_ms": 499.6569640000001,
+        "pre_synchronization_ms": 0.241465,
+        "tokenization_ms": 104.30540000000002,
+        "gpu_forward_ms": 378.0614376068115
+      },
+      "gpu_batches": 13
+    },
+    {
+      "dataset": "fiqa",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "browser",
+      "state": "COMPLETED",
+      "client_id": "a1d6487779d84025b6d8539a777be7ce",
+      "http_status": 200,
+      "http_ms": 13195.458699999996,
+      "server_timing": "owner;dur=12498.363, initialization;dur=9439.391, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1547.611, postgres_commit;dur=175.640, postgres_transaction;dur=2242.341, upstream;dur=13041.263, metadata;dur=0.151, proxy;dur=13042.386",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "e1b16db34faec37f99e50174f016b775",
+      "latency_ms": {
+        "retrieval": 399.16850699999884,
+        "selector": 8.326983000010557,
+        "reranker": 220.82650700000528,
+        "generation": null,
+        "end_to_end": 719.2478230000035,
+        "initialization": 9439.391327,
+        "query_embedding": 6.487959000000046,
+        "bm25": 302.15025900000114,
+        "dense": 86.6483969999976,
+        "fusion": 0.7136890000012386,
+        "policy": 2.6584069999984195,
+        "evidence": 13.60894399998358
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "logical_reserved": 0,
+        "logical_remaining": 10,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 30,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 20,
+        "unique_pairs": 40,
+        "successful_pairs": 30,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 6,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119284.00342099999,
+        "cache_hits": 10,
+        "selection_rounds": 4,
+        "stage_latency_ms": {
+          "retrieval": 399.16850699999884,
+          "selector": 8.326983000010557,
+          "evidence": 13.60894399998358,
+          "policy": 2.6584069999984195,
+          "reranker": 220.82650700000528
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "AUTO_STABLE_RANKING",
+      "ranking_sha256": "edffdf33c517675d8b1cdc93c0a4119899b3d4e833ac265728efc3ac3e75c285",
+      "browser_render_ms": 13261.034200000002,
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.008178999999999999
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1547.6110840000001
+        },
+        "commit": {
+          "count": 2,
+          "ms": 175.63961300000005
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2242.3410170000006
+        }
+      },
+      "physical_ce_including_admission": 40,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 40,
+        "successful": 40,
+        "uncertain": 0,
+        "latency_ms": 313.785968,
+        "pre_synchronization_ms": 0.141146,
+        "tokenization_ms": 56.46395700000001,
+        "gpu_forward_ms": 244.10422325134277
+      },
+      "gpu_batches": 8
+    },
+    {
+      "dataset": "fiqa",
+      "strategy": "POOLADAPT_AGENTIC",
+      "cap": 50,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3271.8476999999984,
+      "server_timing": "owner;dur=2852.339, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1545.696, postgres_commit;dur=178.152, postgres_transaction;dur=2243.041, upstream;dur=3254.303, metadata;dur=0.030, proxy;dur=3255.960",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "df7318075e0ef7e0a0ddcd4ba472b643",
+      "latency_ms": {
+        "retrieval": 407.4557960000007,
+        "selector": 8.382631000010576,
+        "reranker": 1.0964880000088328,
+        "generation": null,
+        "end_to_end": 506.7902419999939,
+        "initialization": 0,
+        "query_embedding": 6.98158699999999,
+        "bm25": 308.0592760000016,
+        "dense": 88.9084519999983,
+        "fusion": 0.749668000004533,
+        "policy": 2.5896140000085666,
+        "evidence": 12.989515999997536
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 40,
+        "logical_reserved": 0,
+        "logical_remaining": 10,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 0,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 50,
+        "unique_pairs": 40,
+        "successful_pairs": 0,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 6,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119496.61570999998,
+        "cache_hits": 40,
+        "selection_rounds": 4,
+        "stage_latency_ms": {
+          "retrieval": 407.4557960000007,
+          "selector": 8.382631000010576,
+          "evidence": 12.989515999997536,
+          "policy": 2.5896140000085666,
+          "reranker": 1.0964880000088328
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "AUTO_STABLE_RANKING",
+      "ranking_sha256": "edffdf33c517675d8b1cdc93c0a4119899b3d4e833ac265728efc3ac3e75c285",
+      "client_id": "75e7762b329f4af480412bc710103c82",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.008093999999999997
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1545.6956570000038
+        },
+        "commit": {
+          "count": 2,
+          "ms": 178.151836
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2243.041068999999
+        }
+      },
+      "physical_ce_including_admission": 0,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 0,
+        "successful": 0,
+        "uncertain": 0,
+        "latency_ms": 0,
+        "pre_synchronization_ms": 0,
+        "tokenization_ms": 0,
+        "gpu_forward_ms": 0
+      },
+      "gpu_batches": 0
+    },
+    {
+      "dataset": "fiqa",
+      "strategy": "ANCHOR",
+      "cap": 20,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3276.703899999993,
+      "server_timing": "owner;dur=2835.453, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.009, postgres_connection;dur=0.000, postgres_sql;dur=1458.154, postgres_commit;dur=172.803, postgres_transaction;dur=2147.892, upstream;dur=3249.271, metadata;dur=0.040, proxy;dur=3250.934",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "857f7631bb476189150c1397c90e867d",
+      "latency_ms": {
+        "retrieval": 339.680014999999,
+        "selector": 3.4098189999980377,
+        "reranker": 199.70990100000563,
+        "generation": null,
+        "end_to_end": 592.2555060000008,
+        "initialization": 0,
+        "query_embedding": 6.857857999999965,
+        "bm25": 235.35512700000538,
+        "dense": 93.47164000000419,
+        "fusion": 0.7659429999904432,
+        "policy": 0.02317699998855005,
+        "evidence": 5.368924000009656
+      },
+      "usage": {
+        "logical_limit": 20,
+        "logical_spent": 20,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 20,
+        "ce_attempts_dispatched": 20,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 0,
+        "unique_pairs": 20,
+        "successful_pairs": 20,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 3,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119410.96727299999,
+        "cache_hits": 0,
+        "selection_rounds": 1,
+        "stage_latency_ms": {
+          "retrieval": 339.680014999999,
+          "selector": 3.4098189999980377,
+          "evidence": 5.368924000009656,
+          "policy": 0.02317699998855005,
+          "reranker": 199.70990100000563
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "ABSTAIN_NO_SUPPORT",
+      "ranking_sha256": "d24042df990b9c8111f6cc52ba4d37dc11f3a1e99e0cab6a0d8c6860a0f1531e",
+      "client_id": "58dd5e42e61649a8b1584a020c7c9647",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.008823999999999999
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1458.153937000001
+        },
+        "commit": {
+          "count": 2,
+          "ms": 172.80330000000004
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2147.8915449999986
+        }
+      },
+      "physical_ce_including_admission": 20,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 20,
+        "successful": 20,
+        "uncertain": 0,
+        "latency_ms": 198.40674900000002,
+        "pre_synchronization_ms": 0.049281000000000005,
+        "tokenization_ms": 39.171069,
+        "gpu_forward_ms": 153.02486610412598
+      },
+      "gpu_batches": 3
+    },
+    {
+      "dataset": "fiqa",
+      "strategy": "S0",
+      "cap": 50,
+      "mode": "http",
+      "state": "COMPLETED",
+      "http_status": 200,
+      "http_ms": 3397.5366000000067,
+      "server_timing": "owner;dur=2963.583, initialization;dur=0.000, volume_commit;dur=0, postgres_lock_wait;dur=0.008, postgres_connection;dur=0.000, postgres_sql;dur=1457.732, postgres_commit;dur=172.660, postgres_transaction;dur=2147.859, upstream;dur=3382.815, metadata;dur=0.035, proxy;dur=3383.573",
+      "owner": "659e114051df4567866c8cfddb506460",
+      "request_id": "cfb6e5fb3a4a7736ea3153885e1181a6",
+      "latency_ms": {
+        "retrieval": 344.7440879999988,
+        "selector": 1.6788069999904565,
+        "reranker": 346.1575620000019,
+        "generation": null,
+        "end_to_end": 721.8112789999935,
+        "initialization": 0,
+        "query_embedding": 7.264956999999981,
+        "bm25": 249.66948399999467,
+        "dense": 83.73183400000528,
+        "fusion": 0.7465750000079652,
+        "policy": 0.03174700000840858,
+        "evidence": 4.389291999999045
+      },
+      "usage": {
+        "logical_limit": 50,
+        "logical_spent": 50,
+        "logical_reserved": 0,
+        "logical_remaining": 0,
+        "ce_attempt_limit": 50,
+        "ce_attempts_dispatched": 50,
+        "ce_attempts_reserved": 0,
+        "ce_attempts_remaining": 0,
+        "unique_pairs": 50,
+        "successful_pairs": 50,
+        "uncertain_pairs": 0,
+        "retrieval_iterations": 1,
+        "retrieval_iteration_limit": 1,
+        "policy_actions": 3,
+        "llm_calls": 0,
+        "llm_tokens_reserved": 0,
+        "remaining_duration_ms": 119279.20253200001,
+        "cache_hits": 0,
+        "selection_rounds": 1,
+        "stage_latency_ms": {
+          "retrieval": 344.7440879999988,
+          "evidence": 4.389291999999045,
+          "policy": 0.03174700000840858,
+          "selector": 1.6788069999904565,
+          "reranker": 346.1575620000019
+        },
+        "input_tokens": null,
+        "output_tokens": null,
+        "monetary_cost": null
+      },
+      "stop_reason": "ABSTAIN_NO_SUPPORT",
+      "ranking_sha256": "ebaf0a0a3a48f4445e41d4da22b6947b15b35a38488fd623e6aa2bc4e585edce",
+      "client_id": "16ef55303e2b409e9346a242e7159807",
+      "database": {
+        "lock_wait": {
+          "count": 2,
+          "ms": 0.007688
+        },
+        "connection": {
+          "count": 0,
+          "ms": 0
+        },
+        "sql": {
+          "count": 14,
+          "ms": 1457.7324420000004
+        },
+        "commit": {
+          "count": 2,
+          "ms": 172.65987300000006
+        },
+        "transaction": {
+          "count": 2,
+          "ms": 2147.8585840000014
+        }
+      },
+      "physical_ce_including_admission": 50,
+      "volume_commits": 0,
+      "gpu_aggregate": {
+        "attempted": 50,
+        "successful": 50,
+        "uncertain": 0,
+        "latency_ms": 344.36797400000006,
+        "pre_synchronization_ms": 0.10700000000000001,
+        "tokenization_ms": 74.962085,
+        "gpu_forward_ms": 258.09625816345215
+      },
+      "gpu_batches": 7
+    }
+  ],
+  "navigation": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/playground",
+      "status": 200
+    },
+    {
+      "route": "/inspector",
+      "status": 200
+    },
+    {
+      "route": "/agent-trace",
+      "status": 200
+    },
+    {
+      "route": "/experiments",
+      "status": 200
+    },
+    {
+      "route": "/logs",
+      "status": 200
+    }
+  ],
+  "historical_profile_sha256": "6ccaab618a3cf21767f7ee8fcc50e47170ac3100fc03851bc8f22f1bb09b48ee",
+  "inspection_rank_rows_checked": 2600,
+  "browser": {
+    "query_posts": 2,
+    "navigation_posts": 0,
+    "errors": [],
+    "catalog": 40,
+    "statistics": 86,
+    "sage_status": "Incompatible Runtime",
+    "history_pagination": true
+  },
+  "completed_at": "2026-12-27T11:43:31.808Z",
+  "measurement_notes": [
+    "GPU forward uses opt-in CUDA events; predict wall includes tokenization/transfers/synchronization. Normal requests add no profiling hooks.",
+    "Postgres SQL timing includes network/server waits; transaction spans overlap SQL/commit. 14 application execute calls plus 8 BEGIN/SET/COMMIT control calls in two transactions.",
+    "Historical v10 timings are observations, not controlled before-after samples. FiQA v11 initialized by corpus switching with shared models warm."
+  ],
+  "final_database_audit": {
+    "groups": [
+      [
+        "completed",
+        9,
+        221097.88888888888,
+        394897.8888888889
+      ],
+      [
+        "legacy",
+        42,
+        119425.28571428571,
+        205806.02380952382
+      ]
+    ],
+    "campaign": {
+      "ce_pairs": 350,
+      "gpu_seconds": 1860,
+      "initializations": 2,
+      "queries": 11
+    },
+    "daily": [
+      [
+        "user-2026-12-25",
+        "ce_pairs",
+        120
+      ],
+      [
+        "user-2026-12-25",
+        "estimated_microusd",
+        744809
+      ],
+      [
+        "user-2026-12-25",
+        "initializations",
+        4
+      ],
+      [
+        "user-2026-12-25",
+        "queries",
+        4
+      ],
+      [
+        "user-2026-12-25",
+        "started_at",
+        1798215601.4574776
+      ],
+      [
+        "user-2026-12-27",
+        "ce_pairs",
+        90
+      ],
+      [
+        "user-2026-12-27",
+        "estimated_microusd",
+        186203
+      ],
+      [
+        "user-2026-12-27",
+        "initializations",
+        2
+      ],
+      [
+        "user-2026-12-27",
+        "queries",
+        4
+      ],
+      [
+        "user-2026-12-27",
+        "started_at",
+        1798362347.9900012
+      ]
+    ],
+    "completed": [
+      9,
+      350,
+      9,
+      0
+    ],
+    "relation_bytes": [
+      7577600,
+      65536,
+      81920
+    ],
+    "dispatch_rows": 100,
+    "migration": {
+      "active": true,
+      "rollback": "Stop billable work and reconcile Neon; never resume stale SQLite authority.",
+      "allowances": 25,
+      "dispatches": 91,
+      "executions": 42,
+      "activated_at": "2026-12-27T11:41:07.411623+00:00",
+      "source_bytes": 8802304,
+      "legacy_scopes": [
+        "37bf5fde43d2464aa8a28e9b48c9b696",
+        "a80692fe3bd34e769c78b2039f88e4fc",
+        "f9fe01092ef749399fd4487b71447df7",
+        "user-2026-12-25",
+        "user-2026-12-27"
+      ],
+      "raw_questions": false,
+      "source_sha256": "18fe36d8e13d8345f638a2b4e40ea312e81dc32b8396805b1e8517312a22a923",
+      "content_sha256": "5ea7d42d10bf489fa68a1561dc880079a1410bfa1f474fa22c680c09c9e2b42d",
+      "legacy_dispatch_started": 61,
+      "legacy_dispatch_completed": 61,
+      "legacy_unresolved_client_ids": [],
+      "legacy_dispatch_archive_sha256": "f698a288bfcd0b8c593f5e4d247ee5d1ff6b99e631804dc31e1c79dd88fd48bc"
+    },
+    "sqlite_archive_sha256": "18fe36d8e13d8345f638a2b4e40ea312e81dc32b8396805b1e8517312a22a923"
+  },
+  "restart_verification": {
+    "history_rows": 50,
+    "trace_reads": 2,
+    "all_six_pages_refreshed": true,
+    "posts": 0,
+    "errors": [],
+    "normal_modal_mode": true,
+    "monitoring_rendered_rows": 25,
+    "measured_population_selected": true,
+    "real_api_schema_validated": true
+  },
+  "verification": {
+    "backend_tests": 541,
+    "frontend_tests": 47,
+    "real_postgres_assertions": 14,
+    "isolated_source_files": 125,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "production_build": "passed",
+    "resource_manifest_sha256": "160d90967ce20ec42d966e982e95e68d4b605012653f6df5e647a8401f65d1c8",
+    "normal_daily_limits_unchanged": true,
+    "idempotent_import_returned_original_activation": true,
+    "import_activation_preserved": "2026-12-27T11:41:07.411623+00:00"
+  },
+  "sqlite_audit": {
+    "runtime_path": "/runtime/traces.sqlite3",
+    "bytes": 8802304,
+    "integrity": "ok",
+    "journal_mode": "delete",
+    "synchronous": 2,
+    "tables": {
+      "ag3_owner": 1,
+      "requests": 42,
+      "ag4_metadata": 41,
+      "ag5_generation": 41,
+      "f74_allowance": 25,
+      "f74_dispatch": 91
+    },
+    "primary_keys_only": true,
+    "authoritative_after_cutover": false,
+    "local_fixture_path": "results/improvement_3/ag3/service/traces.sqlite3",
+    "other_local_databases": "offline caches, FixtureDemo and retained historical snapshots; untouched",
+    "local_operational_files": [
+      {
+        "path": "results/improvement_3/ag4/local_demo/traces.sqlite3",
+        "bytes": 5046272,
+        "tables": {
+          "ag3_owner": 1,
+          "requests": 33,
+          "ag4_metadata": 33,
+          "ag5_generation": 33
+        }
+      }
+    ]
+  },
+  "isolated_cpu_sqlite_probe_ms": {
+    "begin_lock": [
+      0.03832,
+      0.03134,
+      0.03216
+    ],
+    "sql": [
+      0.170649,
+      0.04873,
+      0.100239
+    ],
+    "transaction_commit": [
+      0.134569,
+      0.119289,
+      0.126309
+    ],
+    "volume_sync": "not part of this isolated filesystem probe"
+  },
+  "sage_audit": {
+    "checkpoint": "results/phase2/checkpoints/sage_slo.pkl",
+    "sidecar": "results/phase2/checkpoints/sage_slo.metadata.json",
+    "found": false,
+    "loader": "experiments.run_phase2_evaluation.load_model -> src.pooladapt.checkpoints.load_checkpoint",
+    "consumer": "src.baselines.sage_slo.model_logits",
+    "architecture": "TRAIN median imputer + RandomForestClassifier(n_estimators=100,max_depth=10,class_weight=balanced,random_state=42), 13 frozen features; pickle protocol5 + provenance sidecar",
+    "deterministic_gate": "requires supplied learned logits and compatible accepted physical latency profile; no deterministic substitute claimed",
+    "recalibrated": false,
+    "historical_profile_preserved": true,
+    "profile_status": "Incompatible Runtime"
+  },
+  "projected_compute": {
+    "gpu_rate_usd_per_second": 0.00019396,
+    "server_reserved_gpu_seconds": 1860,
+    "client_conservative_gpu_seconds_including_duplicate_delivery": 2040,
+    "client_gpu_estimate_usd": 0.3956784,
+    "maximum_authorized_usd": 0.8,
+    "planning_estimate_including_other_overheads_usd": 0.55,
+    "actual_invoice": "unknown; no current balance assertion",
+    "pricing_sources": [
+      "https://modal.com/pricing",
+      "https://neon.com/pricing"
+    ],
+    "cpu_sandbox_sessions": "bounded CPU-only operations; no GPU allocation",
+    "paid_plan_changes": false
+  },
+  "cleanup": {
+    "retained_outside_git": [
+      "private/f75d_browser.cjs",
+      "private/f75d_final.png",
+      "private/f75d_import_check/"
+    ],
+    "reason": "Automatic approval review rejected deletion because these may be reproducibility evidence; no alternate deletion attempted."
+  },
+  "summary": {
+    "unique_executions": 9,
+    "submissions_including_duplicate": 10,
+    "physical_ce_with_admission": 350,
+    "physical_query_ce": 330,
+    "admission_ce": 20,
+    "llm_calls": 0,
+    "warm_http_n": 7,
+    "warm_http_median_ms": 3271.8476999999984,
+    "warm_http_range_ms": [
+      2932.778099999996,
+      3397.5366000000067
+    ],
+    "transactions_per_unique_execution": 2,
+    "application_sql_execute_calls_per_execution": 14,
+    "additional_transaction_control_execute_calls_per_execution": 8,
+    "explicit_volume_commits_per_execution": 0,
+    "historical_v10_reference": {
+      "source_checkpoint": "4116de6",
+      "scifact_agentic50_reranker_ms": 4648.281,
+      "fiqa_agentic50_reranker_ms": 3660.934,
+      "scifact_http_ms": 34535.394,
+      "fiqa_http_ms": 23589.013,
+      "controlled_comparison": false
+    }
+  }
+}

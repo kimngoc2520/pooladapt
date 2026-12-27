@@ -1,0 +1,13 @@
+{
+  "model": "gemini-3.6-flash",
+  "provider": "google-gemini-developer-api",
+  "tier": "standard",
+  "currency": "USD",
+  "input_per_million": "0.75",
+  "output_per_million_including_thinking": "3.75",
+  "reviewed_date": "2026-12-13",
+  "valid_through": "2026-12-31",
+  "source_url": "https://aistudio.google.com/docs/pricing#gemini-3.6-flash",
+  "model_source_url": "https://aistudio.google.com/docs/models/gemini-3.6-flash#pricing",
+  "basis": "Standard text-only uncached-rate estimate including thinking; not billed cost or a guaranteed cap. Counting charges unknown; no free-tier or cache discount assumed."
+}
