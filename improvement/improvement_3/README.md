@@ -974,3 +974,65 @@ this is not actual billed cost. GPU containers were observed at zero afterward.
 Validation: 509 backend /44 frontend tests, 21 additional proxy/schema checks,
 TypeScript, ESLint, production build and the isolated packaged-source check
 (123 allowlisted files) passed.
+
+### F7.5D: Neon operational accounting and history (2026-12-27)
+
+The `mth1805/main/pooladapt-api` deployment now uses the existing pooled Neon
+`neondb/pooladapt` database through `pooladapt-neon`. Runtime `pooladapt_app`
+uses certificate-verified TLS/channel binding and has no schema CREATE privilege.
+Owner-applied `monitoring/001_neon.sql` creates five versioned tables: schema
+version, runtime recovery/authority, executions, allowance counters and dispatch
+identities. No migrations run inside requests. SQLite remains supported for
+FixtureDemo/offline work; deployed inference fails closed without Neon.
+
+The read-only import verified all 42 legacy traces, 25 counters and 91 dispatch
+identities, including exact content and accounting comparisons. SQLite and the
+61 completed legacy JSONL dispatches remain unchanged on the runtime Volume.
+Neon is the sole spending authority after cutover. **Do not roll back to v10's
+SQLite ledger after new Neon admissions**: stop billable work and reconcile
+Neon first. The v10 code/checkpoint `4116de6` is a reference, not an automatic
+accounting rollback. No source corpus, embeddings or models moved to PostgreSQL.
+
+Admission reserves the entire bounded request (including a lifecycle probe)
+atomically. CE rounds spend that maximum in memory. Terminal persistence and
+known-unused CE reconciliation share one transaction; ambiguous outcomes retain
+their full reservation. Duplicate delivery reads a completed result or reports
+unknown, never reruns inference. Groq accounting remains independently reserved.
+There are two transactions per successful query and zero explicit Volume commits,
+including initialization. Connections are reused; no transaction spans inference.
+
+The same app's authenticated CPU-only `history` endpoint serves owner-scoped
+history/inspection/traces/metrics, including pagination, without waking a GPU.
+The trusted Next proxy uses `POOLADAPT_NEON_HISTORY=1` (also supported in the
+existing private connection settings); it never exposes database credentials.
+On lost POST delivery it may perform one CPU recovery read, without another POST.
+This is still owner-only access, not a completed public multi-user auth system.
+Metrics read the latest 10000 observations; retained data is paginated, payloads
+are bounded to 8 MiB, and PostgreSQL never automatically deletes old history.
+Retention/deletion remains explicit owner maintenance; monitor Free-plan capacity.
+
+Bounded evidence is consolidated in `results/improvement_3/f75d.json`: nine unique
+queries plus one duplicate delivery, 350 physical CE pairs including 20 admission
+pairs, zero LLM calls. All four primary methods and both corpora ran. Seven warm
+HTTP observations have median 3.272s, range 2.933–3.398s; the two physical Prefix50
+reranks took 312/346ms. These are small diagnostic samples. Historical v10 and new
+runtime observations are not a controlled latency experiment; FiQA's new cold
+corpus initialization reused warm models. Two real-browser queries took
+25.245/13.261s through rendering, including initialization. PostgreSQL round trips
+still account for about 2.15–2.25s/request. New persisted executions average about
+221KB JSONB each; full corpus/model data is excluded. Historical F7.5 evidence and
+40 aggregates/86 statistical records are unchanged. Its profile is incompatible
+with this new source/runtime; no SAGE recalibration or training was performed.
+The missing learned artifact is `results/phase2/checkpoints/sage_slo.pkl` plus
+`sage_slo.metadata.json`: `run_phase2_evaluation.load_model` calls
+`src.pooladapt.checkpoints.load_checkpoint`, and `sage_slo.model_logits` needs
+the fitted Pipeline (TRAIN median imputer, 100-tree/depth10 balanced forest,
+13 frozen features). No compatible checkpoint exists in the inspected repository
+or immutable resource manifest. The live SLO feasibility mask is deterministic,
+but requires supplied learned logits and an accepted exact-runtime latency
+profile; choosing the largest feasible K would be a different baseline.
+
+CPU-only operator commands reuse `cloud.connect --neon audit|plan|test|rehearse|
+import|verify|profile`; use the existing API dependency path when running `import`.
+`plan` cannot open a PostgreSQL transaction; rehearsal and integration test writes
+are rolled back. Import checks the exact deployed Neon-only source before cutover.

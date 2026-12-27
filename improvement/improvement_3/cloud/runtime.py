@@ -72,11 +72,17 @@ class CloudOwner:
         self.validation_budget: Any = None
         self.normal_cold_reserved = False
         self.campaign_lease = False
+        self.operational_store: Any = None
         for name, spec in specs.items():
             self.registry.register(name, (scifact_factory if name == 'scifact' else fiqa_factory)(spec))
 
     def persist(self, name: str, value: Any, *, flush: bool = True) -> None:
         """Bound metadata, atomically publish, then commit the runtime Volume."""
+        if self.operational_store is not None:
+            # Readiness/cache diagnostics are owner-local, not recovery authority.
+            # Authoritative request reservations and terminal state live in Neon.
+            self.measurements['runtime_'+name] = {'updated_at': time.time()}
+            return
         data = json.dumps(value, indent=2, allow_nan=False)
         if len(data.encode()) > 8*1024*1024:
             raise ValueError('RUNTIME_METADATA_LIMIT')
@@ -129,6 +135,7 @@ class CloudOwner:
         self.registry.initialize(dataset)
         if self.live_budget is not None and self.models.models is not None:
             self.models.models[1].before_dispatch = lambda count: self.live_budget.reserve('ce_pairs', count)
+            self.models.models[1].profile_stages = getattr(self,'diagnostic_stages',False)
         self.active = dataset
         self.measurements[dataset] = {'initialization_seconds': time.perf_counter()-initialization_started,
             'corpus_and_bm25_seconds': bm25_seconds,
@@ -214,7 +221,8 @@ class CloudOwner:
     def reserve_generation(self, amount: str) -> None:
         """Bind every provider attempt to the current serialized request allowance."""
         from .preflight import UserBudget
-        if isinstance(self.live_budget, UserBudget):
+        from ..monitoring.postgres import RequestReservation
+        if isinstance(self.live_budget, (UserBudget, RequestReservation)):
             self.live_budget.reserve_estimate(generation_usd=amount)
         self.live_budget.reserve('generation')
 
@@ -307,8 +315,10 @@ class CloudOwner:
                 'cpu_gpu_parity': 'NOT_VERIFIED', 'external_generation': bool(self.live_approval and self.live_approval['evidence_policy'] == 'live-exact-coverage-v1')}
 
 
-def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None]) -> Any:
+def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None], *, require_neon: bool = False) -> Any:
     """Mount existing API with proxy-auth upstream and a single persistent writer."""
+    if require_neon and not os.environ.get('POOLADAPT_DATABASE_URL'):
+        raise ValueError('AUTHORITATIVE_DATABASE_CONFIGURATION_REQUIRED')
     from fastapi import HTTPException
     from fastapi.responses import JSONResponse
     from ..api.app import create_app
@@ -317,6 +327,7 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
     commit = owner.commit
     runtime.mkdir(parents=True, exist_ok=True)
     app = create_app(lambda: owner.registry, storage_path=runtime/'traces.sqlite3',
+                     store_factory=(lambda: owner.operational_store) if os.environ.get('POOLADAPT_DATABASE_URL') else None,
                      limits=ServiceLimits(duration_ms=120000, selection_rounds=10, policy_actions=24,
                                           external_generation_authorized=True), shared_roots=(resources,),
                      allowed_hosts=('*.modal.run', 'testserver', 'localhost'))
@@ -326,17 +337,23 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
         import fcntl
         with (runtime/'owner.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.environ.get('POOLADAPT_DATABASE_URL'):
+                from ..monitoring.postgres import Postgres, PostgresTraceStore
+                database = Postgres()
+                await anyio.to_thread.run_sync(database.verify)
+                owner.operational_store = PostgresTraceStore(database)
             async with original(application):
                 application.state.cloud_owner = owner
                 from .preflight import live_approval, LiveBudget
                 owner.live_approval = live_approval()
-                if owner.live_approval is not None:
+                if owner.live_approval is not None and owner.operational_store is None:
                     owner.live_budget = LiveBudget(runtime/'traces.sqlite3', owner.live_approval, commit)
                     owner.validation_budget = owner.live_budget
                 print(json.dumps({'event': 'owner_started', 'owner_id': owner.owner_id,
                     'container_id': owner.container_id, 'source_sha256': os.environ.get('POOLADAPT_SOURCE_SHA256')}), flush=True)
                 yield
-            await anyio.to_thread.run_sync(commit)
+            if owner.operational_store is None:
+                await anyio.to_thread.run_sync(commit)
     app.router.lifespan_context = lifespan
     gate = anyio.Lock()
     @app.middleware('http')
@@ -348,6 +365,8 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
         except anyio.WouldBlock:
             return JSONResponse({'detail': 'ADMISSION_LIMIT'}, status_code=503)
         try:
+            if owner.operational_store is not None:
+                return await neon_boundary(owner, request, call_next)
             if request.method == 'POST':
                 if request.url.path not in ('/query', '/cloud/ready/scifact', '/cloud/ready/fiqa', '/cloud/calibrate'):
                     return JSONResponse({'detail': 'LIVE_OPERATION_NOT_APPROVED'}, status_code=403)
@@ -518,4 +537,148 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                 except HTTPException:
                     pass  # Missing secondary details do not hide a completed query.
         return {'schema_version': 'f75-snapshot-v1', 'snapshots': rows}
+    return app
+
+
+async def neon_boundary(owner: CloudOwner, request: Any, call_next: Any) -> Any:
+    """Request-level authoritative admission and terminal persistence, no Volume I/O."""
+    import anyio
+    import math
+    from datetime import datetime, timezone
+    from fastapi.responses import JSONResponse
+    from ..api.schemas import QueryRequest
+    from ..monitoring.postgres import DatabaseUnavailable, RequestReservation, request_fingerprint
+    from .preflight import user_limits, RATE_PER_SECOND, validation_limits
+    store = owner.operational_store
+    started = time.perf_counter_ns()
+    before = {k: dict(v) for k,v in store.database.stats.items()}
+    if request.method != 'POST':
+        return await call_next(request)
+    if request.url.path != '/query':
+        return JSONResponse({'detail':'USE_RUN_QUERY; CALIBRATION_DISABLED'}, status_code=403)
+    try:
+        data = bytearray()
+        async for chunk in request.stream():
+            data.extend(chunk)
+            if len(data) > 32768:
+                return JSONResponse({'detail':'REQUEST_TOO_LARGE'}, status_code=413)
+        request._body = bytes(data)
+        parsed = QueryRequest.model_validate_json(request._body)
+        if not parsed.client_request_id or parsed.corpus_id not in owner.specs:
+            raise ValueError('INVALID_REQUEST')
+        if parsed.strategy_id not in ('S0','S1','ANCHOR','POOLADAPT_AGENTIC','PREFIX_AGENTIC','S3','AUTO','AUTO_STABILITY'):
+            raise ValueError('SELECTOR_UNAVAILABLE')
+        # Validate all maxima before reserving or running the lifecycle probe.
+        from ..api.dependencies import ServiceLimits
+        server = ServiceLimits(duration_ms=120000,selection_rounds=10,policy_actions=24)
+        limits = parsed.limits.model_copy(update={k:getattr(server,k) for k in type(parsed.limits).model_fields if k not in parsed.limits.model_fields_set})
+        if any(getattr(limits,k)>getattr(server,k) for k in type(limits).model_fields) or parsed.allow_fallback:
+            raise ValueError('SERVER_LIMIT_EXCEEDED')
+        initialize = parsed.corpus_id not in owner.registry.corpora
+        if initialize and request.headers.get('x-pooladapt-initialize') != '1':
+            return JSONResponse({'detail':'CLOUD_INITIALIZATION_NOT_AUTHORIZED'},status_code=403)
+        maximum = limits.ce_attempt_pairs+(10 if initialize else 0)
+        cold = not owner.normal_cold_reserved
+        seconds = 180+(240 if cold else 0)
+        config = user_limits()
+        day = 'user-'+datetime.now(timezone.utc).date().isoformat()
+        daily = {**config,'estimated_microusd':round(config['estimated_usd']*1e6)}
+        daily.pop('estimated_usd')
+        charges = {'queries':1,'ce_pairs':maximum,'initializations':int(initialize),
+                   'estimated_microusd':math.ceil(seconds*RATE_PER_SECOND*1e6)}
+        scopes = {day:(charges,daily)}
+        if request.headers.get('x-pooladapt-validation') == '1':
+            approval = owner.live_approval
+            if (not approval or approval.get('campaign_kind') != 'f75d'
+                    or time.time()>datetime.fromisoformat(approval['expires_at']).timestamp()
+                    or parsed.generation_mode != 'evidence_only'):
+                return JSONResponse({'detail':'F75D_SCOPE_REQUIRED'},status_code=403)
+            # Campaign allowance is isolated from normal website usage, as in v10.
+            scopes = {approval['authorization_id']:({'queries':1+int(initialize),
+                'ce_pairs':maximum,'initializations':int(initialize),'gpu_seconds':seconds},validation_limits(approval))}
+        admitted = await anyio.to_thread.run_sync(lambda: store.admit(identity=parsed.client_request_id,
+            owner=owner.owner_id,dataset=parsed.corpus_id,strategy=parsed.strategy_id,maximum=maximum,
+            scopes=scopes,fingerprint=request_fingerprint(request._body)))
+        if isinstance(admitted,dict):
+            return JSONResponse(admitted,headers={'X-PoolAdapt-Recovered':'1'})
+        reservation: RequestReservation = admitted
+        owner.live_budget = reservation
+        owner.diagnostic_stages = request.headers.get('x-pooladapt-validation') == '1'
+        owner.normal_cold_reserved = True
+        initialization_ms = 0.0
+        if owner.models.models:
+            owner.models.models[1].before_dispatch = reservation.dispatch
+            owner.models.models[1].profile_stages = owner.diagnostic_stages
+        gpu_before = dict(owner.models.models[1].totals) if owner.models.models else {'batches':0}
+        try:
+            if initialize:
+                init_started = time.perf_counter_ns()
+                await anyio.to_thread.run_sync(lambda: owner.ready(parsed.corpus_id))
+                initialization_ms = (time.perf_counter_ns()-init_started)/1e6
+            owner.registry.corpora[parsed.corpus_id].initialization_ms = initialization_ms
+            # Do not route through a streaming middleware response: terminal commit
+            # must finish before any successful inference result can be delivered.
+            response = await anyio.to_thread.run_sync(lambda: request.app.state.service.execute(parsed))
+            result = response.model_dump()
+            await anyio.to_thread.run_sync(lambda: store.finalize(reservation,result))
+        except BaseException:
+            # Cancellation must not undo an authoritative reservation. A lost commit
+            # acknowledgement is reconciled by ID, never by rerunning inference.
+            reservation.closed = True
+            raise
+        elapsed = (time.perf_counter_ns()-started)/1e6
+        spans = {k:{'count':int(v['count']-before.get(k,{}).get('count',0)),
+                    'ms':v['ms']-before.get(k,{}).get('ms',0)} for k,v in store.database.stats.items()}
+        timing = ', '.join([f'owner;dur={elapsed:.3f}',f'initialization;dur={initialization_ms:.3f}',
+            'volume_commit;dur=0',*[f'postgres_{k};dur={v["ms"]:.3f}' for k,v in spans.items()]])
+        print(json.dumps({'event':'f75d_request','owner_id':owner.owner_id,'client_request_id':parsed.client_request_id,
+            'physical_ce_reserved':maximum,'physical_ce_attempted':reservation.physical,
+            'volume_commits':0,'database':spans,'elapsed_ms':elapsed,
+            'gpu_events':list(owner.models.models[1].events)[-int(owner.models.models[1].totals['batches']-gpu_before['batches']):]
+                if owner.models.models and owner.models.models[1].totals['batches']>gpu_before['batches'] else []}),flush=True)
+        return JSONResponse(result,status_code=504 if result['status']=='timed_out' else 503 if result['status']=='failed' else 200,
+            headers={'Server-Timing':timing,'X-PoolAdapt-Owner':owner.owner_id,
+                     'X-PoolAdapt-Initialization-Ms':str(round(initialization_ms,3))})
+    except (ValueError, DatabaseUnavailable) as exc:
+        known = {'ACCOUNTING_CUTOVER_REQUIRED','IDEMPOTENCY_PAYLOAD_MISMATCH','EXECUTION_OUTCOME_UNKNOWN',
+                 'DUPLICATE_DISPATCH','USER_SPENDING_ALLOWANCE_EXHAUSTED','SERVER_LIMIT_EXCEEDED',
+                 'SELECTOR_UNAVAILABLE','INVALID_REQUEST','REQUEST_CE_ALLOWANCE_EXHAUSTED'}
+        code = str(exc) if str(exc) in known else 'AUTHORITATIVE_DATABASE_UNAVAILABLE'
+        return JSONResponse({'detail':code},status_code=503 if isinstance(exc,DatabaseUnavailable) else 409)
+    except Exception:
+        return JSONResponse({'detail':'EXECUTION_OUTCOME_UNKNOWN; DO_NOT_REPLAY'},status_code=503)
+    finally:
+        owner.live_budget = None
+        owner.diagnostic_stages = False
+        if owner.models.models:
+            owner.models.models[1].profile_stages = False
+
+
+def create_history_app() -> Any:
+    """Reuse API read contracts behind Modal proxy auth without allocating a GPU."""
+    from ..api.app import create_app
+    from ..monitoring.postgres import Postgres, PostgresTraceStore
+    from fastapi.responses import JSONResponse
+    database = Postgres()
+    def factory() -> Any:
+        database.verify()
+        return PostgresTraceStore(database)
+    app = create_app(store_factory=factory,allowed_hosts=('*.modal.run','testserver','localhost'))
+    @app.middleware('http')
+    async def readonly(request: Any, call_next: Any) -> Any:
+        if request.method != 'GET':
+            return JSONResponse({'detail':'READ_ONLY'},status_code=405)
+        return await call_next(request)
+    @app.get('/execution/{client_id}')
+    def recover(client_id: str) -> Any:
+        """Read a completed result or an explicit unknown state, without dispatch."""
+        try:
+            detail = app.state.service.store._details(client_id,client=True)
+            return detail.get('response') or {'detail':'EXECUTION_OUTCOME_UNKNOWN'}
+        except KeyError:
+            return JSONResponse({'detail':'EXECUTION_NOT_FOUND'},status_code=404)
+    @app.get('/cloud/storage')
+    def storage_identity() -> Any:
+        return {'source_sha256':os.environ.get('POOLADAPT_SOURCE_SHA256'),
+                'backend':'neon','principal':'pooladapt-owner','gpu':False}
     return app

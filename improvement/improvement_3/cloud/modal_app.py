@@ -34,6 +34,7 @@ def source_files(root: Path) -> list[Path]:
     names.add('improvement/improvement_3/configs/ag5_4b_evaluation.json')
     names.add('improvement/improvement_3/configs/ag5_5_execution.json')
     names.add('improvement/improvement_3/docs/ag5_4_protocol_freeze.md')
+    names.add('improvement/improvement_3/monitoring/001_neon.sql')
     names.update(p.relative_to(root).as_posix() for p in (root/'improvement/improvement_3/configs').glob('*groq*.json'))
     names.update({'results/improvement_3/f6/manifest.json', 'results/improvement_3/f6/dashboard_aggregates.json',
         'results/improvement_3/f6/statistical_results.csv', 'results/pooladapt_router/fiqa/f5/final/manifest.json',
@@ -58,7 +59,8 @@ SOURCE_SHA256 = hashlib.sha256(json.dumps({p.relative_to(ROOT).as_posix():
 image = (modal.Image.debian_slim(python_version='3.11')
     .pip_install('torch==2.7.1', 'sentence-transformers==5.1.2', 'transformers==4.57.3',
                  'numpy==2.2.6', 'rank-bm25==0.2.2', 'psutil==7.1.3', 'fastapi==0.123.5',
-                 'pydantic==2.12.5', 'scipy==1.16.3', 'scikit-learn==1.7.2', 'pyyaml==6.0.3', 'httpx==0.28.1')
+                 'pydantic==2.12.5', 'scipy==1.16.3', 'scikit-learn==1.7.2', 'pyyaml==6.0.3', 'httpx==0.28.1',
+                 'psycopg[binary]==3.3.3')
     .env({'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'HF_DATASETS_OFFLINE': '1',
           'POOLADAPT_RESOURCE_MANIFEST_SHA256': MANIFEST_SHA256,
           'POOLADAPT_SOURCE_SHA256': SOURCE_SHA256,
@@ -91,10 +93,25 @@ runtime = modal.Volume.from_name('pooladapt-runtime', environment_name='main', c
               scaledown_window=60, timeout=180, startup_timeout=180,
               include_source=False,
               secrets=[modal.Secret.from_name('pooladapt-groq', environment_name='main',
-                       required_keys=['POOLADAPT_GROQ_API_KEY'])])
+                       required_keys=['POOLADAPT_GROQ_API_KEY']),
+                       modal.Secret.from_name('pooladapt-neon', environment_name='main',
+                       required_keys=['POOLADAPT_DATABASE_URL'])])
 @modal.concurrent(max_inputs=1)
 @modal.asgi_app(requires_proxy_auth=True)
 def backend():
     """Protected ASGI endpoint; only this backend receives the dedicated Groq Secret."""
     from improvement.improvement_3.cloud.runtime import create_cloud_app
-    return create_cloud_app(Path('/resources'), Path('/runtime'), runtime.commit)
+    return create_cloud_app(Path('/resources'), Path('/runtime'), runtime.commit, require_neon=True)
+
+
+@app.function(image=image, cpu=(0.25, 0.25), memory=512,
+              min_containers=0, max_containers=1, scaledown_window=30,
+              timeout=60, include_source=False,
+              secrets=[modal.Secret.from_name('pooladapt-neon', environment_name='main',
+                       required_keys=['POOLADAPT_DATABASE_URL'])])
+@modal.concurrent(max_inputs=1)
+@modal.asgi_app(requires_proxy_auth=True)
+def history():
+    """Authenticated CPU-only history in the same app; no volumes or neural models."""
+    from improvement.improvement_3.cloud.runtime import create_history_app
+    return create_history_app()

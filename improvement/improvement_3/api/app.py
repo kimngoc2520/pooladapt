@@ -19,6 +19,7 @@ from ..monitoring.storage import SQLiteTraceStore
 def create_app(resource_factory: Callable[[], ResourceRegistry] | None = None, *,
                storage_path: Path = Path('results/improvement_3/ag3/service/traces.sqlite3'),
                limits: ServiceLimits | None = None, shared_roots: tuple[Path, ...] = (),
+               store_factory: Callable[[], SQLiteTraceStore] | None = None,
                allowed_hosts: tuple[str, ...] = ('localhost', '127.0.0.1', '[::1]', 'testserver')) -> FastAPI:
     """Load injected resources once at lifespan entry; reject absent resources.
 
@@ -29,7 +30,7 @@ def create_app(resource_factory: Callable[[], ResourceRegistry] | None = None, *
     async def lifespan(app: FastAPI):
         registry = resource_factory() if resource_factory else ResourceRegistry()
         try:
-            store = SQLiteTraceStore(storage_path, shared_roots=(*shared_roots,*registry.shared_roots))
+            store = store_factory() if store_factory else SQLiteTraceStore(storage_path, shared_roots=(*shared_roots,*registry.shared_roots))
             app.state.service = QueryService(registry, store, limits)
             yield
         finally:

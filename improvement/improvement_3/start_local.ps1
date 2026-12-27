@@ -90,6 +90,7 @@ try {
         }
         if ($variables.POOLADAPT_BACKEND_URL.TrimEnd('/') -ne 'https://mth1805--pooladapt-api-backend.us-east.modal.run') { throw 'Expected mth1805 PoolAdapt main endpoint only.' }
         $variables.POOLADAPT_BACKEND_MODE = 'modal'
+        $variables.POOLADAPT_NEON_HISTORY = if ($env:POOLADAPT_NEON_HISTORY) { $env:POOLADAPT_NEON_HISTORY } elseif ($settings) { $settings.POOLADAPT_NEON_HISTORY } else { '0' }
         $variables.POOLADAPT_PROXY_TIMEOUT_MS = '180000'
         # Explicit operator opt-in only after the consolidated live approval.
         $variables.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED = if ($env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED) { $env:POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED } elseif ($settings) { $settings.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED } else { '0' }

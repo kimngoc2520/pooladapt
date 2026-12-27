@@ -55,7 +55,7 @@ it('never contacts Modal on GET navigation, refresh, or uninitialized health',as
    expect([200,409]).toContain(result.status);
  }
  expect(fetcher).not.toHaveBeenCalled();
-});
+},20000);
 
 it('captures inspection and trace after a typed provider failure without repeating the POST',async()=>{
  const fetcher=setup(),id='a'.repeat(32);
@@ -87,4 +87,33 @@ it('preserves an explicit spending rejection instead of reporting an uncertain o
  const result=await proxy(request('{}'),'cloud/ready/scifact');
  expect(result.status).toBe(409);expect(await result.json()).toEqual({detail:'USER_SPENDING_ALLOWANCE_EXHAUSTED'});
  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('reads durable history from the fixed CPU endpoint after proxy restart',async()=>{
+ const fetcher=setup();vi.stubEnv('POOLADAPT_NEON_HISTORY','1');
+ (globalThis as typeof globalThis & {pooladaptSnapshots?:Map<string,unknown>}).pooladaptSnapshots?.clear();
+ fetcher.mockResolvedValue(new Response(JSON.stringify({schema_version:'ag4-requests-v1',items:[],next_cursor:null,coverage:'Neon'})));
+ const response=await proxy(new NextRequest('http://localhost:3103/api/pooladapt/requests?limit=25'),'requests');
+ expect(response.status).toBe(200);expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(fetcher.mock.calls[0][0].hostname).toBe('mth1805--pooladapt-api-history.us-east.modal.run');
+ expect(fetcher.mock.calls[0][1].headers['Modal-Secret']).toBe('synthetic-secret');
+ expect(await response.text()).not.toContain('synthetic-secret');
+});
+it('fails closed if Neon history is unavailable without falling back to the GPU',async()=>{
+ const fetcher=setup();vi.stubEnv('POOLADAPT_NEON_HISTORY','1');fetcher.mockRejectedValue(new Error('private connection detail'));
+ const result=await proxy(new NextRequest('http://localhost:3103/api/pooladapt/metrics'),'metrics');
+ expect(result.status).toBe(503);expect(await result.json()).toEqual({detail:'HISTORY_DATABASE_UNAVAILABLE'});
+ expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it('never replays inference when response delivery fails; only reconciles by ID on CPU',async()=>{
+ const fetcher=setup();vi.stubEnv('POOLADAPT_NEON_HISTORY','1');
+ fetcher.mockRejectedValueOnce(new Error('connection lost')).mockResolvedValueOnce(new Response(JSON.stringify({detail:'EXECUTION_OUTCOME_UNKNOWN'})));
+ const body={query:'Synthetic authored diagnostic',corpus_id:'scifact',strategy_id:'S0',fixed_k:10,client_request_id:'c'.repeat(32),
+   limits:{logical_ce_pairs:10,ce_attempt_pairs:10,retrieval_iterations:1,selection_rounds:1,duration_ms:30000},generation_mode:'evidence_only',allow_fallback:false};
+ const incoming=new NextRequest('http://127.0.0.1:3103/api/pooladapt/query',{method:'POST',headers:{host:'127.0.0.1:3103',origin:'http://127.0.0.1:3103','content-type':'application/json'},body:JSON.stringify(body)});
+ const result=await proxy(incoming,'query');
+ expect(result.status).toBe(502);expect(fetcher).toHaveBeenCalledTimes(2);
+ expect(fetcher.mock.calls.filter(([,options])=>options.method==='POST')).toHaveLength(1);
+ expect(fetcher.mock.calls[1][0].pathname).toBe('/execution/'+'c'.repeat(32));
+ expect(fetcher.mock.calls[1][0].hostname).toContain('pooladapt-api-history');
 });

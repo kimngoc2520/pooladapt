@@ -78,9 +78,7 @@ class SQLiteTraceStore(MemoryTraceStore):
     def generation_metrics(self, strategy: str | None, record_kind: str) -> dict[str, Any]:
         """Aggregate known usage with missing counts over the same AG3 population."""
         from decimal import Decimal
-        with self.lock, closing(sqlite3.connect(self.path)) as db:
-            rows = db.execute('SELECT r.summary, g.accounting FROM requests r LEFT JOIN ag5_generation g ON g.id=r.id WHERE r.summary IS NOT NULL ORDER BY r.rowid DESC LIMIT 10000').fetchall()
-        population = [(json.loads(s), json.loads(g) if g else None) for s, g in rows]
+        population = [(s, g) for s, _, g in self.population()]
         selected = [g for s, g in population if s['record_kind'] == record_kind
                     and (strategy is None or s['strategy'] == strategy)]
         valid = [g for g in selected if g is not None]
@@ -128,6 +126,16 @@ class SQLiteTraceStore(MemoryTraceStore):
         Keep at most 100 inspection sidecars and 10,000 AG4 index rows. Historical
         AG3 traces remain untouched. Retention is row-bounded, not time-based.
         """
+        encoded = self.validate_metadata(request_id, metadata, inspection)
+        with self.lock, closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('INSERT INTO ag4_metadata VALUES (?, ?, ?, ?)',
+                       (request_id, metadata['created_at'], json.dumps(metadata, allow_nan=False), encoded))
+            db.execute('UPDATE ag4_metadata SET inspection=NULL WHERE rowid NOT IN (SELECT rowid FROM ag4_metadata ORDER BY rowid DESC LIMIT 100)')
+            db.execute('DELETE FROM ag4_metadata WHERE rowid NOT IN (SELECT rowid FROM ag4_metadata ORDER BY rowid DESC LIMIT 10000)')
+
+    @staticmethod
+    def validate_metadata(request_id: str, metadata: dict[str, Any], inspection: dict[str, Any] | None) -> str | None:
+        """Shared privacy and size validation for SQLite and PostgreSQL backends."""
         from ..api.inspection_schema import validate_inspection
         required = {'request_id', 'trace_id', 'created_at', 'requested_strategy_id', 'effective_strategy_id',
                     'status', 'logical_limit', 'ce_attempt_limit', 'logical_spent', 'ce_attempts_dispatched',
@@ -156,11 +164,7 @@ class SQLiteTraceStore(MemoryTraceStore):
         encoded = json.dumps(inspection, allow_nan=False) if inspection is not None else None
         if encoded is not None and len(encoded.encode()) > 4*1024*1024:
             raise ValueError('Inspection size limit')
-        with self.lock, closing(sqlite3.connect(self.path)) as db, db:
-            db.execute('INSERT INTO ag4_metadata VALUES (?, ?, ?, ?)',
-                       (request_id, metadata['created_at'], json.dumps(metadata, allow_nan=False), encoded))
-            db.execute('UPDATE ag4_metadata SET inspection=NULL WHERE rowid NOT IN (SELECT rowid FROM ag4_metadata ORDER BY rowid DESC LIMIT 100)')
-            db.execute('DELETE FROM ag4_metadata WHERE rowid NOT IN (SELECT rowid FROM ag4_metadata ORDER BY rowid DESC LIMIT 10000)')
+        return encoded
 
     def inspection(self, request_id: str) -> dict[str, Any]:
         """Read a saved sidecar; legacy/expired metadata is explicitly unavailable."""
@@ -203,10 +207,8 @@ class SQLiteTraceStore(MemoryTraceStore):
         """Summarize the SAME last-10000 AG3 population with explicit missingness."""
         from collections import Counter, defaultdict
         from .metrics import aggregate
-        with self.lock, closing(sqlite3.connect(self.path)) as db:
-            rows = db.execute('SELECT r.summary, m.metadata FROM requests r LEFT JOIN ag4_metadata m ON m.id=r.id WHERE r.summary IS NOT NULL ORDER BY r.rowid DESC LIMIT 10000').fetchall()
-        selected = [(json.loads(s), json.loads(m) if m else None) for s, m in rows
-                    if json.loads(s)['record_kind'] == record_kind and (strategy is None or json.loads(s)['strategy'] == strategy)]
+        selected = [(s, m) for s, m, _ in self.population()
+                    if s['record_kind'] == record_kind and (strategy is None or s['strategy'] == strategy)]
         actions: Counter = Counter(); buckets: dict = {}; regimes: dict = defaultdict(list)
         valid = [m for _, m in selected if m]
         for observation, meta in selected:
@@ -227,3 +229,9 @@ class SQLiteTraceStore(MemoryTraceStore):
                 'execution_regime': 'unknown',
                 'regimes': [{'regime': name, **aggregate(group, record_kind=record_kind)} for name, group in regimes.items()],
                 'time_buckets': sorted(buckets.values(), key=lambda b: b['start_utc'])}
+
+    def population(self) -> list[tuple[dict, dict | None, dict | None]]:
+        """Read one bounded population for the shared numerical aggregators."""
+        with self.lock, closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute('SELECT r.summary,m.metadata,g.accounting FROM requests r LEFT JOIN ag4_metadata m ON m.id=r.id LEFT JOIN ag5_generation g ON g.id=r.id WHERE r.summary IS NOT NULL ORDER BY r.rowid DESC LIMIT 10000').fetchall()
+        return [(json.loads(s), json.loads(m) if m else None, json.loads(g) if g else None) for s,m,g in rows]

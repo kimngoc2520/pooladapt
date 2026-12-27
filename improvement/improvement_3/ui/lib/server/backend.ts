@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextRequest,NextResponse } from 'next/server';
 import { allowedRoute,allowedParams,localOriginAllowed } from './policy';
-import { queryRequest } from '../api/schemas';
+import { queryRequest,execution } from '../api/schemas';
 import { backendTarget } from './target';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -57,6 +57,18 @@ export async function proxy(request:NextRequest,path:string){
   if(cloud&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED==='1')headers['X-PoolAdapt-Initialize']='1';
   if(cloud&&process.env.POOLADAPT_AUTOMATED_VALIDATION==='1')headers['X-PoolAdapt-Validation']='1';
   const key=base.origin+'/'+path+request.nextUrl.search;
+  const neon=cloud&&process.env.POOLADAPT_NEON_HISTORY==='1';
+  if(neon&&request.method==='GET'&&(path==='requests'||path==='metrics'||/^(trace|inspection|execution)\//.test(path))){
+    // Fixed, server-owned CPU endpoint in the same Modal app. No GPU activation,
+    // browser credentials, laptop database or process-local history dependency.
+    const historyBase=new URL('https://mth1805--pooladapt-api-history.us-east.modal.run');
+    const url=new URL('/'+path,historyBase);url.search=request.nextUrl.search;
+    try{
+      const response=await fetch(url,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+      const text=await bounded(response.body,6*1024*1024);JSON.parse(text);
+      return new NextResponse(text,{status:response.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+    }catch{return fail('HISTORY_DATABASE_UNAVAILABLE',503);}
+  }
   if(cloud&&request.method==='GET'){
     const saved=snapshots.get(key);
     if(path==='experiments'){
@@ -115,7 +127,7 @@ export async function proxy(request:NextRequest,path:string){
     const parsedResult=JSON.parse(result);
     const upstreamMs=performance.now()-upstreamStarted;
     const metadataStarted=performance.now();
-    if(cloud){
+    if(cloud&&!neon){
       snapshots.delete(base.origin+'/health');
       // Only this explicit POST permits a bounded metadata snapshot. GET navigation is local.
       if(response.ok||(parsedResult.trace_id===parsedResult.request_id&&/^[a-f0-9]{32}$/.test(parsedResult.request_id)&&['failed','timed_out'].includes(parsedResult.status))){
@@ -145,6 +157,20 @@ export async function proxy(request:NextRequest,path:string){
       'Server-Timing':[response.headers.get('Server-Timing'),`upstream;dur=${upstreamMs.toFixed(3)}`,`metadata;dur=${(performance.now()-metadataStarted).toFixed(3)}`,`proxy;dur=${(performance.now()-proxyStarted).toFixed(3)}`].filter(Boolean).join(', '),
       ...(response.headers.get('X-PoolAdapt-Owner')?{'X-PoolAdapt-Owner':response.headers.get('X-PoolAdapt-Owner')!}:{}),
       ...(response.headers.get('X-PoolAdapt-Initialization-Ms')?{'X-PoolAdapt-Initialization-Ms':response.headers.get('X-PoolAdapt-Initialization-Ms')!}:{})}});
-  }catch{return fail(request.method==='POST'?'EXECUTION_OUTCOME_UNKNOWN':'BACKEND_UNAVAILABLE',502);}
+  }catch{
+    if(neon&&path==='query'&&body){
+      // A read-only reconciliation may recover a lost HTTP response. Never
+      // repeat the POST, allocate a GPU or treat an unknown reservation as free.
+      const id=JSON.parse(body).client_request_id;
+      if(typeof id==='string'&&/^[a-f0-9]{32}$/.test(id))try{
+        const recovered=await fetch(new URL('/execution/'+id,'https://mth1805--pooladapt-api-history.us-east.modal.run'),
+          {headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+        const text=await bounded(recovered.body,6*1024*1024);
+        if(recovered.ok&&execution.safeParse(JSON.parse(text)).success)return new NextResponse(text,
+          {headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-PoolAdapt-Recovered':'1'}});
+      }catch{/* Outcome remains unknown; inference is never replayed. */}
+    }
+    return fail(request.method==='POST'?'EXECUTION_OUTCOME_UNKNOWN':'BACKEND_UNAVAILABLE',502);
+  }
   finally{if(cloud)state.pooladaptBusy=false;}
 }
