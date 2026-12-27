@@ -933,3 +933,44 @@ Both returned 200; Inspector/Trace/Monitoring and corpus switching passed, zero
 Groq calls and no navigation POSTs. Service times: 11.039/14.511 seconds; browser:
 84.893/49.398 seconds. Daily reservation after both actions: $0.744809 of $0.80;
 this is conservative planning, not an actual invoice. F7.5 was not started.
+
+### F7.5 bounded performance and SAGE pilot (2026-12-27)
+
+Continued from `68cd3e8` / deployed v9; rollback remains that checkpoint.
+The deployed F7.5 source identity starts `ba324c94defe`. T4 FP32, batch8,
+one owner/input and scale-to-zero remain unchanged. Reserve the current selected
+CE invocation once before its batches; uncertain work stays consumed. Final
+metadata writes share one durable commit. Same-owner initialization/switching,
+authentication, normal UTC-day limits and frozen scoring/policies remain intact.
+
+Equivalent diagnostic queries used 40/30 physical query CE pairs for SciFact/FiQA
+(plus admission). Reranking fell 15.450→4.648s / 12.079→3.661s; service times
+15.622→4.865s / 12.580→4.367s. These are single observations, not tail guarantees.
+v9 synchronized CE predict wall time totaled only 0.698s for 90 pairs; durable reservations,
+Volume commits and ten sequential proxy metadata reads explain major overhead.
+The proxy now supports one metadata bundle, separate Server-Timing spans and a
+hash-verified local research catalog without waking Modal. Browser navigation
+passed all six pages; live browser comparison remains unavailable after a
+transport failure, which was not automatically retried.
+
+See `results/improvement_3/f75/profile.json` and `f75_timings.jsonl.gz` for compact
+evidence, identities, schedules/amendment and reconciliation. Storage variability
+made the original 260-trial schedule infeasible: 55 physical trials completed,
+including warmups; calibration n=5/2 per K, held-out n=1 per dataset/K. P99 is
+suppressed. Timings separate production scoring/reservation, predict wall time,
+tokenization and CUDA-event forward time; transfer subspans remain unavailable.
+Reservations explain 93.85% of measured stage time. Neither dataset meets the
+minimum20/profile acceptance rule. SAGE remains **Insufficient Validation**:
+there is no compatible fitted policy checkpoint, and new training was forbidden.
+No SAGE quality result, substituted latency-only baseline or winner is invented.
+The 250/500/1000ms scenarios (primary500, reserve25) remain experimental and
+unaccepted. All 40 F6 aggregates / 86 statistical records stay unchanged.
+
+Final accounting: 63 query/calibration trials +7 admissions, 2520 physical CE
+pairs, zero LLM calls; historical ledgers and separate daily debits retained.
+3360 conservative allocation-reservation seconds imply $0.651706 compute at the
+rechecked public tariff, excluding independent build/storage/network charges;
+this is not actual billed cost. GPU containers were observed at zero afterward.
+Validation: 509 backend /44 frontend tests, 21 additional proxy/schema checks,
+TypeScript, ESLint, production build and the isolated packaged-source check
+(123 allowlisted files) passed.

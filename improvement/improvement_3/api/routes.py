@@ -96,10 +96,11 @@ def requests(request: Request, limit: int = Query(25, ge=1, le=100), cursor: str
 
 @router.get('/experiments')
 def experiments():
-    from .experiments import CATALOG, f6_catalog, statistical_evidence
+    from .experiments import CATALOG, f6_catalog, statistical_evidence, sage_calibration
     rows = list(CATALOG) + f6_catalog()
     return {'schema_version': 'ag4-experiments-v1', 'items': rows,
             'statistics': statistical_evidence(),
+            'sage_calibration': sage_calibration(),
             'availability_reasons': ['NO_APPROVED_AGGREGATES'] if not rows else []}
 
 

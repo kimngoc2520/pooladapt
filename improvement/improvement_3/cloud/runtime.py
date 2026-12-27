@@ -46,7 +46,20 @@ class CloudOwner:
     """Sequential corpus ownership; no shared experimental score caches."""
 
     def __init__(self, specs: dict[str, ResearchSpec], runtime: Path, commit: Callable[[], None]) -> None:
-        self.specs, self.runtime, self.commit = specs, runtime, commit
+        self.specs, self.runtime = specs, runtime
+        self.commit_stats = {'calls': 0, 'failed': 0, 'latency_ms': 0.0}
+        def timed_commit() -> None:
+            """Measure durable Volume boundaries without changing failure semantics."""
+            before = time.perf_counter_ns()
+            try:
+                commit()
+            except BaseException:
+                self.commit_stats['failed'] += 1
+                raise
+            finally:
+                self.commit_stats['calls'] += 1
+                self.commit_stats['latency_ms'] += (time.perf_counter_ns()-before)/1_000_000
+        self.commit = timed_commit
         self.registry = ResourceRegistry()
         self.models = SharedModels()
         self.measurements: dict[str, Any] = {}
@@ -58,10 +71,11 @@ class CloudOwner:
         self.live_approval: dict[str, Any] | None = None
         self.validation_budget: Any = None
         self.normal_cold_reserved = False
+        self.campaign_lease = False
         for name, spec in specs.items():
             self.registry.register(name, (scifact_factory if name == 'scifact' else fiqa_factory)(spec))
 
-    def persist(self, name: str, value: Any) -> None:
+    def persist(self, name: str, value: Any, *, flush: bool = True) -> None:
         """Bound metadata, atomically publish, then commit the runtime Volume."""
         data = json.dumps(value, indent=2, allow_nan=False)
         if len(data.encode()) > 8*1024*1024:
@@ -70,7 +84,8 @@ class CloudOwner:
         with tmp.open('w') as f:
             f.write(data); f.flush(); os.fsync(f.fileno())
         os.replace(tmp, target)
-        self.commit()
+        if flush:
+            self.commit()
 
     def initialize(self, dataset: str, *, lifecycle: bool = False) -> dict[str, Any]:
         """Initialize through the existing >=3 GiB gated BM25 owner procedure."""
@@ -281,11 +296,13 @@ class CloudOwner:
         import torch
         return {'owner_id': self.owner_id, 'container_id': self.container_id,
                 'source_sha256': os.environ.get('POOLADAPT_SOURCE_SHA256'),
+                'volume_commits': dict(self.commit_stats),
                 'resource_readiness': self.registry.resource_readiness(), 'measurements': self.measurements,
                 'gpu': {'available': torch.cuda.is_available(), 'device': torch.cuda.get_device_name(0),
                         'model_devices': [m.device for m in self.models.models] if self.models.models else [],
                         'inference_totals': {m.kind: dict(m.totals) for m in self.models.models} if self.models.models else {},
-                        'events': [dict(e) for m in self.models.models for e in m.events] if self.models.models else []},
+                        'events': [dict(e) for m in self.models.models for e in m.events] if self.models.models else [],
+                        'reservation_events': list(self.models.models[1].reservation_events) if self.models.models else []},
                 'cold_owner_seconds': time.perf_counter()-self.started,
                 'cpu_gpu_parity': 'NOT_VERIFIED', 'external_generation': bool(self.live_approval and self.live_approval['evidence_policy'] == 'live-exact-coverage-v1')}
 
@@ -297,6 +314,7 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
     from ..api.app import create_app
     import anyio
     owner = CloudOwner(cloud_specs(resources), runtime, commit)
+    commit = owner.commit
     runtime.mkdir(parents=True, exist_ok=True)
     app = create_app(lambda: owner.registry, storage_path=runtime/'traces.sqlite3',
                      limits=ServiceLimits(duration_ms=120000, selection_rounds=10, policy_actions=24,
@@ -323,13 +341,15 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
     gate = anyio.Lock()
     @app.middleware('http')
     async def persistence_boundary(request: Any, call_next: Any) -> Any:
+        boundary_started = time.perf_counter_ns()
+        commit_before = dict(owner.commit_stats)
         try:
             gate.acquire_nowait()
         except anyio.WouldBlock:
             return JSONResponse({'detail': 'ADMISSION_LIMIT'}, status_code=503)
         try:
             if request.method == 'POST':
-                if request.url.path not in ('/query', '/cloud/ready/scifact', '/cloud/ready/fiqa'):
+                if request.url.path not in ('/query', '/cloud/ready/scifact', '/cloud/ready/fiqa', '/cloud/calibrate'):
                     return JSONResponse({'detail': 'LIVE_OPERATION_NOT_APPROVED'}, status_code=403)
                 try:
                     if os.environ.get('POOLADAPT_NORMAL_OPERATION') == '1' and owner.live_approval:
@@ -342,6 +362,20 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                     return JSONResponse({'detail': 'USER_SPENDING_ALLOWANCE_EXHAUSTED'}, status_code=409)
                 if owner.live_budget is None:
                     return JSONResponse({'detail': 'LIVE_APPROVAL_REQUIRED'}, status_code=403)
+                if request.url.path == '/cloud/calibrate':
+                    if (request.headers.get('x-pooladapt-validation') != '1'
+                            or getattr(owner.live_budget, 'approval', {}).get('campaign_kind') != 'f75'):
+                        return JSONResponse({'detail': 'F75_CAMPAIGN_REQUIRED'}, status_code=403)
+                    # The controlled endpoint owns its durable trial accounting.
+                    from .performance import calibrate
+                    try:
+                        raw = await request.body()
+                        if len(raw) > 32768:
+                            return JSONResponse({'detail': 'REQUEST_TOO_LARGE'}, status_code=413)
+                        payload = json.loads(raw)
+                        return JSONResponse(await anyio.to_thread.run_sync(lambda: calibrate(owner, payload)))
+                    except (ValueError, KeyError, TypeError):
+                        return JSONResponse({'detail': 'F75_CALIBRATION_REJECTED'}, status_code=409)
                 dataset = request.url.path.rsplit('/', 1)[-1]
                 parsed = None
                 try:
@@ -369,6 +403,11 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                             initialize=needs_initialization, cold=not owner.normal_cold_reserved))
                         owner.normal_cold_reserved = True
                     else:
+                        if getattr(owner.live_budget, 'approval', {}).get('campaign_kind') == 'f75':
+                            from .performance import lease
+                            await anyio.to_thread.run_sync(lambda: lease(owner))
+                            if parsed is not None and parsed.generation_mode != 'evidence_only':
+                                return JSONResponse({'detail': 'F75_GENERATION_FORBIDDEN'}, status_code=403)
                         if parsed is not None:
                             await anyio.to_thread.run_sync(lambda: owner.live_budget.reserve('queries', dispatch_id=parsed.client_request_id))
                         if needs_initialization:
@@ -423,10 +462,14 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
                     f.flush(); os.fsync(f.fileno())
                 await anyio.to_thread.run_sync(lambda: owner.persist('cache_metadata', {'entries': {k: len(v.reranker._owned) for k,v in owner.registry.corpora.items()},
                     'namespaces': {k: v.reranker.namespace_id for k,v in owner.registry.corpora.items()},
-                    'scores_persisted': False}))
+                    'scores_persisted': False}, flush=False))
                 if owner.models.models is not None:
-                    await anyio.to_thread.run_sync(lambda: owner.persist('gpu_execution', owner.evidence()['gpu']))
+                    await anyio.to_thread.run_sync(lambda: owner.persist('gpu_execution', owner.evidence()['gpu'], flush=False))
                 await anyio.to_thread.run_sync(commit)
+            response.headers['Server-Timing'] = ', '.join((
+                f'owner;dur={(time.perf_counter_ns()-boundary_started)/1_000_000:.3f}',
+                f'volume_commit;dur={owner.commit_stats["latency_ms"]-commit_before["latency_ms"]:.3f}',
+                f'initialization;dur={initialization_ms:.3f}'))
             return response
         finally:
             gate.release()
@@ -451,4 +494,28 @@ def create_cloud_app(resources: Path, runtime: Path, commit: Callable[[], None])
     @app.get('/cloud/evidence')
     def evidence() -> Any:
         return owner.evidence()
+    @app.get('/cloud/snapshot')
+    def snapshot(request_id: str | None = None) -> Any:
+        """One serialized metadata read after explicit work; never runs inference."""
+        from fastapi import Request
+        from ..api import routes
+        # Reuse handlers with explicit values, avoiding FastAPI Query defaults.
+        local = Request({'type': 'http', 'app': app, 'headers': []})
+        rows = {'health': routes.health(local), 'strategies': routes.strategies(local),
+                'experiments': routes.experiments(),
+                'requests?limit=100': routes.requests(local, limit=100, cursor=None,
+                    strategy_id=None, status=None, from_time=None, to_time=None, request_id=None, budget=None)}
+        for kind in ('mock', 'measured', 'illustrative'):
+            rows['metrics?record_kind='+kind] = routes.metrics(local, strategy_id=None, record_kind=kind)
+        rows['metrics'] = rows['metrics?record_kind=measured']
+        if request_id is not None:
+            import re
+            if not re.fullmatch('[a-f0-9]{32}', request_id):
+                raise HTTPException(422, detail='INVALID_REQUEST')
+            for name, handler in (('trace', routes.trace), ('inspection', routes.inspection)):
+                try:
+                    rows[name+'/'+request_id] = handler(request_id, local)
+                except HTTPException:
+                    pass  # Missing secondary details do not hide a completed query.
+        return {'schema_version': 'f75-snapshot-v1', 'snapshots': rows}
     return app

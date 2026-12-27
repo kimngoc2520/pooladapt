@@ -109,7 +109,13 @@ export const benchmark=z.object({id:z.string(),dataset:z.string(),split:z.string
   frontier:z.record(z.string(),z.boolean())});
 export const statistic=z.object({protocol:z.string(),dataset:z.string(),split:z.string(),family:z.string(),method:z.string(),baseline:z.string(),metric:z.string(),n:count,
   difference:finite,ci95_low:finite,ci95_high:finite,holm_p:finite.min(0).max(1),family_size:count,artifact_id:z.string(),sha256:z.string()});
-export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),statistics:z.array(statistic).default([]),availability_reasons:z.array(z.string())});
+const timingSummary=z.object({n:count,mean:finite,p50:finite,p90:finite,p95:finite,p99:nullable,std:nullable});
+const calibration=z.object({status:z.enum(['Pending Calibration','Calibrated — Experimental','Pilot Validated','Insufficient Validation','Incompatible Runtime']),
+ datasets:z.record(z.string(),z.object({identity:z.record(z.string(),z.string()),status:z.string(),reason:z.string(),
+  points:z.record(z.string(),z.object({calibration:timingSummary.nullable(),physical_predict:timingSummary.nullable(),held_out:timingSummary.nullable()})),
+  scenarios:z.record(z.string(),z.object({feasibility_ceiling_k:count,held_out_n:count,attainment:nullable,prediction_mae_ms:nullable,decision_reason:z.string()}))})),
+ slo_scope:z.string().optional(),reserve_ms:finite.optional(),primary_slo_ms:finite.optional()});
+export const experiments=z.object({schema_version:z.literal('ag4-experiments-v1'),items:z.array(benchmark),statistics:z.array(statistic).default([]),sage_calibration:calibration.optional(),availability_reasons:z.array(z.string())});
 export type Execution=z.infer<typeof execution>;
 export type Inspection=z.infer<typeof inspection>;
 export type Trace=z.infer<typeof trace>;

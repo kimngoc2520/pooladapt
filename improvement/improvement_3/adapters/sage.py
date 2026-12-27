@@ -129,3 +129,25 @@ class SageSLOAdapter:
                 or [row['rank'] for row in pool] != list(range(1, len(pool) + 1))):
             raise ValueError('INVALID_SAGE_POOL')
         return select_sage_slo(pool, decision.budget)
+
+    def record(self, decision: SageDecision, *, ce_allowance: int,
+               observed_ms: float | None = None, actual_pairs: int | None = None) -> dict[str, Any]:
+        """Record a decision separately from optional physical validation outcomes.
+
+        Missing observations remain null. A zero-CE fallback is not counted as
+        successful neural SLO attainment. Timing replay callers must leave the
+        physical fields absent rather than substitute predicted durations.
+        """
+        if (type(ce_allowance) is not int or ce_allowance < 0
+                or observed_ms is not None and (type(observed_ms) not in (int,float)
+                    or not math.isfinite(observed_ms) or observed_ms < 0)
+                or actual_pairs is not None and (type(actual_pairs) is not int or actual_pairs < 0)):
+            raise ValueError('INVALID_SAGE_OBSERVATION')
+        predicted = self.profile.ce_p95_ms.get(decision.budget) if self.profile and decision.budget else None
+        return dict(selected_k=decision.budget, predicted_latency_ms=predicted,
+            observed_latency_ms=observed_ms, remaining_ms=decision.remaining_ms,
+            reserve_ms=self.config.reserve_ms, ce_allowance=ce_allowance,
+            decision_reason=decision.reason, fallback_reason=decision.reason if decision.budget == 0 else None,
+            slo_violation=(observed_ms+self.config.reserve_ms > decision.remaining_ms
+                if observed_ms is not None and decision.remaining_ms is not None and decision.budget else None),
+            budget_violation=actual_pairs > ce_allowance if actual_pairs is not None else None)

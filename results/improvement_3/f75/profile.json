@@ -1,0 +1,1654 @@
+{
+  "schema_version": "f75-pilot-v1",
+  "source_revision": "ba324c94defeb8d2264a16e544a2cb0514fabb7be868b723cacc3590a2af18e6",
+  "status": "Insufficient Validation",
+  "datasets": {
+    "scifact": {
+      "identity": {
+        "hardware": "Tesla T4",
+        "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+        "weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+        "preprocessing": "{\"files\": {\"config.json\": \"380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc\", \"model.safetensors\": \"821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae\", \"tokenizer.json\": \"d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66\", \"tokenizer_config.json\": \"a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8\", \"vocab.txt\": \"07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3\"}, \"max_length\": 512, \"text\": \"original corpus text\"}",
+        "batch_size": "8",
+        "concurrency": "1",
+        "dataset": "scifact",
+        "source_revision": "ba324c94defeb8d2264a16e544a2cb0514fabb7be868b723cacc3590a2af18e6",
+        "platform": "modal-main",
+        "runtime": "{\"numpy\": \"2.2.6\", \"sentence-transformers\": \"5.1.2\", \"torch\": \"2.7.1\", \"transformers\": \"4.57.3\"}",
+        "precision": "float32-tf32-disabled",
+        "execution_path": "CrossEncoderAdapter.score/BoundedGPU",
+        "cache_condition": "fresh-isolated-adapter-per-trial",
+        "cuda": "12.6",
+        "timing_instrumentation": "delegating-tokenizer-and-CUDA-forward-hooks"
+      },
+      "points": {
+        "10": {
+          "calibration": {
+            "n": 5,
+            "mean": 4596.6372056,
+            "p50": 5103.603737,
+            "p90": 6036.2821496,
+            "p95": 6186.883287799999,
+            "p99": null,
+            "std": 2000.6520322803356
+          },
+          "physical_predict": {
+            "n": 5,
+            "mean": 103.79468180000006,
+            "p50": 96.95534399999997,
+            "p90": 121.72679319999993,
+            "p95": 129.5553775999999,
+            "p99": null,
+            "std": 18.968644255870704
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 5801.909722,
+            "p50": 5801.909722,
+            "p90": 5801.909722,
+            "p95": 5801.909722,
+            "p99": null,
+            "std": null
+          }
+        },
+        "20": {
+          "calibration": {
+            "n": 5,
+            "mean": 5644.458218,
+            "p50": 6642.147641,
+            "p90": 6758.072735,
+            "p95": 6794.715325,
+            "p99": null,
+            "std": 2169.0648670467353
+          },
+          "physical_predict": {
+            "n": 5,
+            "mean": 193.16634280000008,
+            "p50": 189.39490100000012,
+            "p90": 210.35346419999988,
+            "p95": 211.29006959999987,
+            "p99": null,
+            "std": 16.370890389986652
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 8471.274901,
+            "p50": 8471.274901,
+            "p90": 8471.274901,
+            "p95": 8471.274901,
+            "p99": null,
+            "std": null
+          }
+        },
+        "30": {
+          "calibration": {
+            "n": 5,
+            "mean": 5737.3918624,
+            "p50": 6888.153236,
+            "p90": 7789.3489688,
+            "p95": 8083.011420399999,
+            "p99": null,
+            "std": 2635.9973864970025
+          },
+          "physical_predict": {
+            "n": 5,
+            "mean": 256.6555197999999,
+            "p50": 260.1348559999997,
+            "p90": 265.6324357999998,
+            "p95": 265.6480913999997,
+            "p99": null,
+            "std": 12.717018082820598
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 5334.795198,
+            "p50": 5334.795198,
+            "p90": 5334.795198,
+            "p95": 5334.795198,
+            "p99": null,
+            "std": null
+          }
+        },
+        "50": {
+          "calibration": {
+            "n": 5,
+            "mean": 5260.315611399999,
+            "p50": 5508.330149,
+            "p90": 7223.4871666,
+            "p95": 7315.551794800001,
+            "p99": null,
+            "std": 2292.585733291379
+          },
+          "physical_predict": {
+            "n": 5,
+            "mean": 413.93463099999974,
+            "p50": 398.025486999999,
+            "p90": 449.26700079999927,
+            "p95": 452.57605339999907,
+            "p99": null,
+            "std": 32.02252229836826
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 5441.653418,
+            "p50": 5441.653418,
+            "p90": 5441.653418,
+            "p95": 5441.653418,
+            "p99": null,
+            "std": null
+          }
+        },
+        "100": {
+          "calibration": {
+            "n": 5,
+            "mean": 5955.5419628,
+            "p50": 6434.109493,
+            "p90": 7971.3211678,
+            "p95": 8099.383465399999,
+            "p99": null,
+            "std": 2535.738418268321
+          },
+          "physical_predict": {
+            "n": 5,
+            "mean": 712.6540948000002,
+            "p50": 673.8404920000003,
+            "p90": 802.598986200001,
+            "p95": 831.4423906000013,
+            "p99": null,
+            "std": 86.23140566374501
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 7437.756109,
+            "p50": 7437.756109,
+            "p90": 7437.756109,
+            "p95": 7437.756109,
+            "p99": null,
+            "std": null
+          }
+        }
+      },
+      "complete_calibration": false,
+      "monotonic_p95": false,
+      "scenarios": {
+        "250": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        },
+        "500": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        },
+        "1000": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        }
+      },
+      "status": "Insufficient Validation",
+      "reason": "COMPATIBLE_FITTED_SAGE_POLICY_UNAVAILABLE"
+    },
+    "fiqa": {
+      "identity": {
+        "hardware": "Tesla T4",
+        "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+        "weights_sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+        "preprocessing": "{\"files\": {\"config.json\": \"380e02c93f431831be65d99a4e7e5f67c133985bf2e77d9d4eba46847190bacc\", \"model.safetensors\": \"821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae\", \"tokenizer.json\": \"d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66\", \"tokenizer_config.json\": \"a5c2e5a7b1a29a0702cd28c08a399b5ecc110c263009d17f7e3b415f25905fd8\", \"vocab.txt\": \"07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3\"}, \"max_length\": 512, \"text\": \"original corpus text\"}",
+        "batch_size": "8",
+        "concurrency": "1",
+        "dataset": "fiqa",
+        "source_revision": "ba324c94defeb8d2264a16e544a2cb0514fabb7be868b723cacc3590a2af18e6",
+        "platform": "modal-main",
+        "runtime": "{\"numpy\": \"2.2.6\", \"sentence-transformers\": \"5.1.2\", \"torch\": \"2.7.1\", \"transformers\": \"4.57.3\"}",
+        "precision": "float32-tf32-disabled",
+        "execution_path": "CrossEncoderAdapter.score/BoundedGPU",
+        "cache_condition": "fresh-isolated-adapter-per-trial",
+        "cuda": "12.6",
+        "timing_instrumentation": "delegating-tokenizer-and-CUDA-forward-hooks"
+      },
+      "points": {
+        "10": {
+          "calibration": {
+            "n": 2,
+            "mean": 6202.9312885,
+            "p50": 6202.9312885,
+            "p90": 7722.6867345,
+            "p95": 7912.6561652499995,
+            "p99": null,
+            "std": 2686.5734540294648
+          },
+          "physical_predict": {
+            "n": 2,
+            "mean": 110.83328299999994,
+            "p50": 110.83328299999994,
+            "p90": 117.27504539999936,
+            "p95": 118.08026569999929,
+            "p99": null,
+            "std": 11.387534689580306
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 10225.236664,
+            "p50": 10225.236664,
+            "p90": 10225.236664,
+            "p95": 10225.236664,
+            "p99": null,
+            "std": null
+          }
+        },
+        "20": {
+          "calibration": {
+            "n": 2,
+            "mean": 6931.1901715,
+            "p50": 6931.1901715,
+            "p90": 7334.1626391,
+            "p95": 7384.53419755,
+            "p99": null,
+            "std": 712.3614111785911
+          },
+          "physical_predict": {
+            "n": 2,
+            "mean": 187.29193450000002,
+            "p50": 187.29193450000002,
+            "p90": 187.80447329999933,
+            "p95": 187.86854064999926,
+            "p99": null,
+            "std": 0.9060491527518209
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 4204.099131,
+            "p50": 4204.099131,
+            "p90": 4204.099131,
+            "p95": 4204.099131,
+            "p99": null,
+            "std": null
+          }
+        },
+        "30": {
+          "calibration": {
+            "n": 2,
+            "mean": 6813.921544,
+            "p50": 6813.921544,
+            "p90": 7316.914632,
+            "p95": 7379.788767999999,
+            "p99": null,
+            "std": 889.1745585369046
+          },
+          "physical_predict": {
+            "n": 2,
+            "mean": 315.27173850000054,
+            "p50": 315.27173850000054,
+            "p90": 319.8816292999998,
+            "p95": 320.4578656499997,
+            "p99": null,
+            "std": 8.1492126130224
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 6006.648436,
+            "p50": 6006.648436,
+            "p90": 6006.648436,
+            "p95": 6006.648436,
+            "p99": null,
+            "std": null
+          }
+        },
+        "50": {
+          "calibration": {
+            "n": 2,
+            "mean": 5341.8022795,
+            "p50": 5341.8022795,
+            "p90": 6010.1209127,
+            "p95": 6093.66074185,
+            "p99": null,
+            "std": 1181.4315938226125
+          },
+          "physical_predict": {
+            "n": 2,
+            "mean": 424.882427999999,
+            "p50": 424.882427999999,
+            "p90": 441.4865968000002,
+            "p95": 443.5621179000003,
+            "p99": null,
+            "std": 29.352300886117384
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 5284.103335,
+            "p50": 5284.103335,
+            "p90": 5284.103335,
+            "p95": 5284.103335,
+            "p99": null,
+            "std": null
+          }
+        },
+        "100": {
+          "calibration": {
+            "n": 2,
+            "mean": 6227.390101,
+            "p50": 6227.390101,
+            "p90": 6404.5586578,
+            "p95": 6426.7047274,
+            "p99": null,
+            "std": 313.1927198157852
+          },
+          "physical_predict": {
+            "n": 2,
+            "mean": 703.493100499999,
+            "p50": 703.493100499999,
+            "p90": 748.5190464999998,
+            "p95": 754.1472897499999,
+            "p99": null,
+            "std": 79.59537936484975
+          },
+          "held_out": {
+            "n": 1,
+            "mean": 6285.459102,
+            "p50": 6285.459102,
+            "p90": 6285.459102,
+            "p95": 6285.459102,
+            "p99": null,
+            "std": null
+          }
+        }
+      },
+      "complete_calibration": false,
+      "monotonic_p95": false,
+      "scenarios": {
+        "250": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        },
+        "500": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        },
+        "1000": {
+          "feasibility_ceiling_k": 0,
+          "held_out_n": 0,
+          "attainment": null,
+          "prediction_mae_ms": null,
+          "decision_reason": "NO_FEASIBLE_BUDGET"
+        }
+      },
+      "status": "Insufficient Validation",
+      "reason": "COMPATIBLE_FITTED_SAGE_POLICY_UNAVAILABLE"
+    }
+  },
+  "slo_scope": "reranking stage incl durable CE reservation; excludes retrieval/transport/init",
+  "reserve_ms": 25,
+  "primary_slo_ms": 500,
+  "seed": 20261227,
+  "raw_samples": 55,
+  "physical_pairs": 2310,
+  "limitations": [
+    "Calibration has five SciFact and two FiQA inputs per K, with only one held-out query per dataset/K; no accepted P95 profile or production SLO guarantee.",
+    "Compatible fitted SAGE checkpoint unavailable; no new training or fabricated SAGE quality replay.",
+    "CPU-to-GPU and GPU-to-CPU transfer subspans remain unmeasured.",
+    "Network/storage variability and amended schedule limit generalization."
+  ],
+  "raw_sha256": "d4bfec605c6401d67b65e3ab85379945cd4a991b13e44581d345db11cb95dce6",
+  "diagnostics": {
+    "attempts": [
+      {
+        "phase": "baseline",
+        "dataset": "scifact",
+        "client_request_id": "c911d59c92574b3486de1cbaf5b3afa8",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 50,
+          "logical_reserved": 0,
+          "logical_remaining": 0,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 40,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 10,
+          "unique_pairs": 50,
+          "successful_pairs": 40,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 7,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 104392.085638,
+          "cache_hits": 10,
+          "selection_rounds": 5,
+          "stage_latency_ms": {
+            "retrieval": 42.9201120000009,
+            "selector": 9.9024039999982,
+            "evidence": 18.903984999997903,
+            "policy": 3.169242000002015,
+            "reranker": 15449.698533999996
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 42.9201120000009,
+          "selector": 9.9024039999982,
+          "reranker": 15449.698533999996,
+          "generation": null,
+          "end_to_end": 15621.658595000003,
+          "initialization": 17081.859653,
+          "query_embedding": 6.451506000001245,
+          "bm25": 21.882416000000404,
+          "dense": 12.198376999997151,
+          "fusion": 0.6288130000022818,
+          "policy": 3.169242000002015,
+          "evidence": 18.903984999997903
+        },
+        "request_id": "1abc25a332241163bfac37576e4ea9e8",
+        "owner": "ecac30d70e744dd791de2b90b7f37bb7",
+        "initialization_ms": "17081.86",
+        "server_timing": null,
+        "client_ms": 50180.9494
+      },
+      {
+        "phase": "baseline",
+        "dataset": "scifact",
+        "client_request_id": "a8f7c16f361b4962a5dec2edb1a33d9d",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 50,
+          "logical_reserved": 0,
+          "logical_remaining": 0,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 0,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 50,
+          "unique_pairs": 50,
+          "successful_pairs": 0,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 7,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 119846.63140199998,
+          "cache_hits": 50,
+          "selection_rounds": 5,
+          "stage_latency_ms": {
+            "retrieval": 43.804241000003685,
+            "selector": 9.633088999997597,
+            "evidence": 17.370551000006174,
+            "policy": 2.967260999994892,
+            "reranker": 1.2735560000010082
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 43.804241000003685,
+          "selector": 9.633088999997597,
+          "reranker": 1.2735560000010082,
+          "generation": null,
+          "end_to_end": 155.03554100000372,
+          "initialization": 0.0,
+          "query_embedding": 6.686744999996108,
+          "bm25": 22.624587999999335,
+          "dense": 12.078975000001435,
+          "fusion": 0.6436429999965299,
+          "policy": 2.967260999994892,
+          "evidence": 17.370551000006174
+        },
+        "request_id": "0979ef50358c2609948ebfebe22bd5da",
+        "owner": "ecac30d70e744dd791de2b90b7f37bb7",
+        "initialization_ms": "0.0",
+        "server_timing": null,
+        "client_ms": 8583.1071
+      },
+      {
+        "phase": "baseline",
+        "dataset": "fiqa",
+        "client_request_id": "3a2afb751817431c899d939c65167a3e",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 40,
+          "logical_reserved": 0,
+          "logical_remaining": 10,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 30,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 20,
+          "unique_pairs": 40,
+          "successful_pairs": 30,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 6,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 107423.86641399999,
+          "cache_hits": 10,
+          "selection_rounds": 4,
+          "stage_latency_ms": {
+            "retrieval": 386.55474099999765,
+            "selector": 8.415257999971004,
+            "evidence": 13.616097999985755,
+            "policy": 2.564481000021601,
+            "reranker": 12078.958117000013
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 386.55474099999765,
+          "selector": 8.415257999971004,
+          "reranker": 12078.958117000013,
+          "generation": null,
+          "end_to_end": 12579.94382199999,
+          "initialization": 16864.885209,
+          "query_embedding": 6.470362999991153,
+          "bm25": 293.46362899998724,
+          "dense": 82.79145000000199,
+          "fusion": 0.7257890000005318,
+          "policy": 2.564481000021601,
+          "evidence": 13.616097999985755
+        },
+        "request_id": "cc10ab40925ed45ecb2ab7cab63f64f4",
+        "owner": "ecac30d70e744dd791de2b90b7f37bb7",
+        "initialization_ms": "16864.885",
+        "server_timing": null,
+        "client_ms": 39299.9277
+      },
+      {
+        "phase": "baseline",
+        "dataset": "fiqa",
+        "client_request_id": "bd10ce2bfb164032bd12dcb68bf20122",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 40,
+          "logical_reserved": 0,
+          "logical_remaining": 10,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 0,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 50,
+          "unique_pairs": 40,
+          "successful_pairs": 0,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 6,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 119507.85779000002,
+          "cache_hits": 40,
+          "selection_rounds": 4,
+          "stage_latency_ms": {
+            "retrieval": 383.17807800000026,
+            "selector": 8.11992499998837,
+            "evidence": 13.014435000002322,
+            "policy": 2.469227999966961,
+            "reranker": 1.029430999992087
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 383.17807800000026,
+          "selector": 8.11992499998837,
+          "reranker": 1.029430999992087,
+          "generation": null,
+          "end_to_end": 495.57746199999997,
+          "initialization": 0.0,
+          "query_embedding": 6.892577999991545,
+          "bm25": 292.6418889999951,
+          "dense": 80.18043200000591,
+          "fusion": 0.7299919999894655,
+          "policy": 2.469227999966961,
+          "evidence": 13.014435000002322
+        },
+        "request_id": "fa3f4e5ea6e4e45cbd5b32c9cf3cc64b",
+        "owner": "ecac30d70e744dd791de2b90b7f37bb7",
+        "initialization_ms": "0.0",
+        "server_timing": null,
+        "client_ms": 8695.2638
+      },
+      {
+        "phase": "optimized",
+        "dataset": "scifact",
+        "client_request_id": "4dc8a0f7c0d54934996231c02ba13b02",
+        "state": "uncertain_or_rejected",
+        "max_pairs_with_admission": 60,
+        "exception_type": "URLError",
+        "client_ms": 11684.2895
+      },
+      {
+        "phase": "optimized_dns_recovery",
+        "dataset": "scifact",
+        "client_request_id": "7ec1a9523fc44efca3e5036ca471322d",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 50,
+          "logical_reserved": 0,
+          "logical_remaining": 0,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 40,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 10,
+          "unique_pairs": 50,
+          "successful_pairs": 40,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 7,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 115152.37779500001,
+          "cache_hits": 10,
+          "selection_rounds": 5,
+          "stage_latency_ms": {
+            "retrieval": 79.05289199999999,
+            "selector": 10.534407999998052,
+            "evidence": 24.59825999999765,
+            "policy": 3.6850089999980185,
+            "reranker": 4648.280897
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 79.05289199999999,
+          "selector": 10.534407999998052,
+          "reranker": 4648.280897,
+          "generation": null,
+          "end_to_end": 4864.854527999999,
+          "initialization": 14743.570631999999,
+          "query_embedding": 8.120783999999958,
+          "bm25": 53.08777700000178,
+          "dense": 15.879071999997052,
+          "fusion": 0.7558000000003062,
+          "policy": 3.6850089999980185,
+          "evidence": 24.59825999999765
+        },
+        "request_id": "d474edc32f25e9bb8e44756ac421286e",
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "initialization_ms": "14743.571",
+        "server_timing": "owner;dur=24672.214, volume_commit;dur=11501.819, initialization;dur=14743.571",
+        "client_ms": 34535.3939
+      },
+      {
+        "phase": "optimized_dns_recovery",
+        "dataset": "scifact",
+        "client_request_id": "3ebb9cab2b0a410ab1e92d01857afe06",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 50,
+          "logical_reserved": 0,
+          "logical_remaining": 0,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 0,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 50,
+          "unique_pairs": 50,
+          "successful_pairs": 0,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 7,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 119830.05895100001,
+          "cache_hits": 50,
+          "selection_rounds": 5,
+          "stage_latency_ms": {
+            "retrieval": 56.322694000002116,
+            "selector": 9.889832000020249,
+            "evidence": 17.631802000003916,
+            "policy": 3.18851899999828,
+            "reranker": 1.3052559999948699
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 56.322694000002116,
+          "selector": 9.889832000020249,
+          "reranker": 1.3052559999948699,
+          "generation": null,
+          "end_to_end": 172.07592200000477,
+          "initialization": 0.0,
+          "query_embedding": 8.529731999999967,
+          "bm25": 31.8125059999943,
+          "dense": 15.01827700000291,
+          "fusion": 0.7570550000011167,
+          "policy": 3.18851899999828,
+          "evidence": 17.631802000003916
+        },
+        "request_id": "e7a5cd59977f88bcde1c83c8b155e111",
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "initialization_ms": "0.0",
+        "server_timing": "owner;dur=2335.967, volume_commit;dur=2082.548, initialization;dur=0.000",
+        "client_ms": 5057.5044
+      },
+      {
+        "phase": "optimized_dns_recovery",
+        "dataset": "fiqa",
+        "client_request_id": "7fad01db3b764198aa7653da6afb2701",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 40,
+          "logical_reserved": 0,
+          "logical_remaining": 10,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 30,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 20,
+          "unique_pairs": 40,
+          "successful_pairs": 30,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 6,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 115637.28645300002,
+          "cache_hits": 10,
+          "selection_rounds": 4,
+          "stage_latency_ms": {
+            "retrieval": 562.8428180000001,
+            "selector": 10.444777000003569,
+            "evidence": 15.719246000003295,
+            "policy": 3.4139300000006756,
+            "reranker": 3660.933593000003
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 562.8428180000001,
+          "selector": 10.444777000003569,
+          "reranker": 3660.933593000003,
+          "generation": null,
+          "end_to_end": 4367.223747000005,
+          "initialization": 12417.031641000001,
+          "query_embedding": 7.826094000000012,
+          "bm25": 428.59839599999816,
+          "dense": 122.05224899999934,
+          "fusion": 0.9100150000023177,
+          "policy": 3.4139300000006756,
+          "evidence": 15.719246000003295
+        },
+        "request_id": "e47a9d83704684d8506e9d4cd3e55438",
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "initialization_ms": "12417.032",
+        "server_timing": "owner;dur=20851.590, volume_commit;dur=9581.952, initialization;dur=12417.032",
+        "client_ms": 23589.0129
+      },
+      {
+        "phase": "optimized_dns_recovery",
+        "dataset": "fiqa",
+        "client_request_id": "bf6ecdf78f7c499997f040fb6a35f3cf",
+        "state": "completed",
+        "max_pairs_with_admission": 60,
+        "status": 200,
+        "usage": {
+          "logical_limit": 50,
+          "logical_spent": 40,
+          "logical_reserved": 0,
+          "logical_remaining": 10,
+          "ce_attempt_limit": 50,
+          "ce_attempts_dispatched": 0,
+          "ce_attempts_reserved": 0,
+          "ce_attempts_remaining": 50,
+          "unique_pairs": 40,
+          "successful_pairs": 0,
+          "uncertain_pairs": 0,
+          "retrieval_iterations": 1,
+          "retrieval_iteration_limit": 1,
+          "policy_actions": 6,
+          "llm_calls": 0,
+          "llm_tokens_reserved": 0,
+          "remaining_duration_ms": 119271.23581300002,
+          "cache_hits": 40,
+          "selection_rounds": 4,
+          "stage_latency_ms": {
+            "retrieval": 573.3535439999997,
+            "selector": 9.216195999982801,
+            "evidence": 13.79901900000391,
+            "policy": 2.7355499999970334,
+            "reranker": 1.143681999991486
+          },
+          "input_tokens": null,
+          "output_tokens": null,
+          "monetary_cost": null
+        },
+        "latency_ms": {
+          "retrieval": 573.3535439999997,
+          "selector": 9.216195999982801,
+          "reranker": 1.143681999991486,
+          "generation": null,
+          "end_to_end": 733.6125770000024,
+          "initialization": 0.0,
+          "query_embedding": 10.537869999999998,
+          "bm25": 391.5436560000032,
+          "dense": 165.5604939999904,
+          "fusion": 0.9646970000005695,
+          "policy": 2.7355499999970334,
+          "evidence": 13.79901900000391
+        },
+        "request_id": "d06adc23429936f2e923b3516cbbfa1e",
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "initialization_ms": "0.0",
+        "server_timing": "owner;dur=4429.949, volume_commit;dur=3589.301, initialization;dur=0.000",
+        "client_ms": 6695.0484
+      }
+    ],
+    "allocation_reservations_seconds": 1860,
+    "calibration_groups": [
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": -1,
+        "state": "completed",
+        "max_pairs": 210,
+        "physical_pairs": 210,
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "client_ms": 23721.3146
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 0,
+        "state": "completed",
+        "max_pairs": 210,
+        "physical_pairs": 210,
+        "owner": "88cbe68284814ddeb313b20953c9e58a",
+        "client_ms": 16392.395
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 1,
+        "state": "uncertain_or_rejected",
+        "max_pairs": 210,
+        "exception_type": "URLError",
+        "client_ms": 116845.9729,
+        "reconciliation": "Transport failed before HTTP transmission; later fresh attempt recorded separately."
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 1,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 121416.7835
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 2,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 66246.9416
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 3,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 64187.786
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 4,
+        "state": "attempt_started",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "reconciliation": "Complete five-K group confirmed by durable raw physical evidence; not rerun."
+      },
+      {
+        "phase": "calibration",
+        "dataset": "scifact",
+        "index": 20,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 69604.122
+      },
+      {
+        "phase": "calibration",
+        "dataset": "fiqa",
+        "index": -1,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 107138.4873
+      },
+      {
+        "phase": "calibration",
+        "dataset": "fiqa",
+        "index": 0,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 62823.9723
+      },
+      {
+        "phase": "calibration",
+        "dataset": "fiqa",
+        "index": 20,
+        "state": "completed",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "physical_pairs": 210,
+        "owner": "f1e12f85db004ef9a68c5a762576eb39",
+        "client_ms": 66301.2486
+      },
+      {
+        "phase": "calibration",
+        "dataset": "fiqa",
+        "index": 1,
+        "state": "uncertain_or_rejected",
+        "max_pairs": 210,
+        "transport": "persistent-tls",
+        "exception_type": "RemoteDisconnected",
+        "safe_reason": null,
+        "client_ms": 73556.1961,
+        "reconciliation": "Complete five-K group confirmed by durable raw physical evidence; not rerun."
+      }
+    ],
+    "schedule_amendment": {
+      "reason": "Observed durable storage variability makes full schedule infeasible within remaining 1200-second owner lease; no quality labels used",
+      "schedule": {
+        "scifact": [
+          20
+        ],
+        "fiqa": [
+          -1,
+          0,
+          20,
+          1,
+          2
+        ]
+      },
+      "status": "Frozen before any held-out or FiQA measurement",
+      "no_repeat_of_interrupted_scifact_4": true
+    }
+  },
+  "baseline_gpu": {
+    "available": true,
+    "device": "Tesla T4",
+    "model_devices": [
+      "cuda:0",
+      "cuda:0"
+    ],
+    "inference_totals": {
+      "embedding": {
+        "attempted": 6,
+        "successful": 6,
+        "uncertain": 0,
+        "batches": 6,
+        "latency_ms": 293.4179789999689
+      },
+      "cross_encoder": {
+        "attempted": 90,
+        "successful": 90,
+        "uncertain": 0,
+        "batches": 19,
+        "latency_ms": 697.9881329999636
+      }
+    },
+    "events": [
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 259.8893740000001
+      },
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 6.451506000001217
+      },
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 6.686744999996108
+      },
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 7.027412999988769
+      },
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 6.470362999991153
+      },
+      {
+        "kind": "embedding",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 6.892577999991545
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 71.80220800000114
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 12.901250000002307
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 12.445375999998731
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 39.410481000000885
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 1,
+        "device": "cuda:0",
+        "attempted": 1,
+        "successful": 1,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 8.119869000005053
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 74.41153799999967
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 21.52936299999908
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 59.329132999998535
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 12.014352999997868
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 54.03690300000363
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 18.205725999997924
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 82.89926999999864
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 12.283497999987958
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 3,
+        "device": "cuda:0",
+        "attempted": 3,
+        "successful": 3,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 13.066166000001544
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 7,
+        "device": "cuda:0",
+        "attempted": 7,
+        "successful": 7,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 69.03259899999625
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 70.02896199999498
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 22.79799299999752
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 8,
+        "device": "cuda:0",
+        "attempted": 8,
+        "successful": 8,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 29.70657499999163
+      },
+      {
+        "kind": "cross_encoder",
+        "batch_size": 2,
+        "device": "cuda:0",
+        "attempted": 2,
+        "successful": 2,
+        "uncertain": 0,
+        "retry": false,
+        "latency_ms": 13.966869999990195
+      }
+    ]
+  },
+  "browser_validation": {
+    "pages": [
+      {
+        "route": "/",
+        "status": 200,
+        "heading": "PoolAdapt"
+      },
+      {
+        "route": "/playground",
+        "status": 200,
+        "heading": "Playground"
+      },
+      {
+        "route": "/inspector",
+        "status": 200,
+        "heading": "Candidate Inspector"
+      },
+      {
+        "route": "/agent-trace",
+        "status": 200,
+        "heading": "Agent Trace"
+      },
+      {
+        "route": "/experiments",
+        "status": 200,
+        "heading": "Research Dashboard"
+      },
+      {
+        "route": "/logs",
+        "status": 200,
+        "heading": "Monitoring"
+      }
+    ],
+    "navigation_posts": 0,
+    "measurements": [
+      {
+        "dataset": "scifact",
+        "status": 502,
+        "browser_ms": 1874.3698999999979
+      }
+    ]
+  },
+  "cohort_selection": {
+    "scifact": [
+      {
+        "index": 0,
+        "query_id": "144",
+        "query_sha256": "c80e8549466870fbb52922e1f97b18d294ed362c92340723a2f0f5ac72175721"
+      },
+      {
+        "index": 1,
+        "query_id": "940",
+        "query_sha256": "911cc4fa4bde1661b50ae5dbf59280ef23e4c9ca7d9a75a3ba8a39a0dfd7ff92"
+      },
+      {
+        "index": 2,
+        "query_id": "1219",
+        "query_sha256": "fdaf9414f091ea9899850677785bb87b5be41d788238acaf022af414d902969e"
+      },
+      {
+        "index": 3,
+        "query_id": "1350",
+        "query_sha256": "7603b7609f2023bbe018289497d5dd3b464f7df149d34be77348296e40316e5a"
+      },
+      {
+        "index": 4,
+        "query_id": "169",
+        "query_sha256": "b61b04913688196de0201cc73b9b9bdce2b667dcb9341188190c405a39162c38"
+      },
+      {
+        "index": 5,
+        "query_id": "638",
+        "query_sha256": "afa98ad9c377a76b0b64a74c809414d172acf643f8309507b17a04d4ddd473c7"
+      },
+      {
+        "index": 6,
+        "query_id": "122",
+        "query_sha256": "69c3c6bcd33d79dda1594619d1458e66182499e0e08b4dc016372fe12a9a29cf"
+      },
+      {
+        "index": 7,
+        "query_id": "32",
+        "query_sha256": "ce2890aec240b95068d5d7133b5263d30268ba061a5912297ae6aeeea64f2234"
+      },
+      {
+        "index": 8,
+        "query_id": "371",
+        "query_sha256": "b5e6cdbc1bc22ae162507b91d6b941ad8aba57df78e3418c2e54c9c9d796f8ad"
+      },
+      {
+        "index": 9,
+        "query_id": "308",
+        "query_sha256": "c4b5ec204cc9617422bbdab256c7e3b8f4d536d62588e6f335d8028462b39e3e"
+      },
+      {
+        "index": 10,
+        "query_id": "466",
+        "query_sha256": "1fb8c68663285ea89976d10173c2e4b7ec95ed277568918cb4b29049f427353a"
+      },
+      {
+        "index": 11,
+        "query_id": "867",
+        "query_sha256": "c28aa07cdd99c810acbcf5f0e02961a4705fd1b2b56e99c1df2a8c63025de4c7"
+      },
+      {
+        "index": 12,
+        "query_id": "668",
+        "query_sha256": "ff15cbfbb49c86c8e707734a47253b6e9972446fc1429fc46777f6970f69b627"
+      },
+      {
+        "index": 13,
+        "query_id": "772",
+        "query_sha256": "5dcace42ad338d44e2b3f5b3a8baaea0179d8eb96a5c1417b5ba900459886329"
+      },
+      {
+        "index": 14,
+        "query_id": "1035",
+        "query_sha256": "7cf081dbe14b43120221b8acfe9d1737fad58f956d03cc629a22f73573e9312e"
+      },
+      {
+        "index": 15,
+        "query_id": "771",
+        "query_sha256": "7498b4d0b468c02420d3ebbc7a0c6812a6192057d3fcdf5d1d148f822fcf6c0e"
+      },
+      {
+        "index": 16,
+        "query_id": "984",
+        "query_sha256": "640cff283d1d5792b505418ebf852a5372d46c006bfaf29113ff9b1dc9e5a933"
+      },
+      {
+        "index": 17,
+        "query_id": "164",
+        "query_sha256": "9fdbef5d154cd5997717e5f2953480a40d659c77a686c2baa327a627a329b99e"
+      },
+      {
+        "index": 18,
+        "query_id": "1246",
+        "query_sha256": "34aabd80c7934a6aa03a305d18993f84959fd414c08d737514a49b8016c00a8b"
+      },
+      {
+        "index": 19,
+        "query_id": "470",
+        "query_sha256": "402024a872aa2947d1b2f3b8aa04df8ffa0ba33e590d222470082d5e0400f9d1"
+      },
+      {
+        "index": 20,
+        "query_id": "1227",
+        "query_sha256": "64a02ebc8dd28a7470c81f4f80e3a65a117fd406b983d4254a7fe6143f6b02d4"
+      },
+      {
+        "index": 21,
+        "query_id": "1386",
+        "query_sha256": "e18577698e24c5b86661e99a0a7d70a99ff5654c5d874b14d2a0e75c27a1609b"
+      },
+      {
+        "index": 22,
+        "query_id": "902",
+        "query_sha256": "adacf63f511cc4a07cbd41c84080cbbe3868197cdc2f0964304fe69252e49fb1"
+      },
+      {
+        "index": 23,
+        "query_id": "481",
+        "query_sha256": "c924bba01ffb6e91e11ec991c7da0f416a4e924042d75e69a86a69294c095d7d"
+      },
+      {
+        "index": 24,
+        "query_id": "78",
+        "query_sha256": "dddb0c0efaca665998f1d1997c1d799e82d2ad73361c3514305e89b448007b3b"
+      }
+    ],
+    "fiqa": [
+      {
+        "index": 0,
+        "query_id": "5028",
+        "query_sha256": "2e2cf7088ba8d98a0e98128699cb7eca9f78060af4976ec0d21b3f750060ca4a"
+      },
+      {
+        "index": 1,
+        "query_id": "3350",
+        "query_sha256": "7ed1f03384d001617eb94a507fd6bb5be53b000f69f0a88bab1518b6a5c2203f"
+      },
+      {
+        "index": 2,
+        "query_id": "4029",
+        "query_sha256": "27b332ca8ff43bb0bd49f900f1a4045b036d7a65d9f602f29ad1b83f594d3676"
+      },
+      {
+        "index": 3,
+        "query_id": "6396",
+        "query_sha256": "328cf3529e28404db930284071a83e95ce7c03a2f10fff8a50c38e7b5533f46e"
+      },
+      {
+        "index": 4,
+        "query_id": "6786",
+        "query_sha256": "b62730ff60ad4c85a1f02b3b5567abbd5b190371884ad2f539026c9f923ba708"
+      },
+      {
+        "index": 5,
+        "query_id": "5726",
+        "query_sha256": "ac69c392302df09467b0f827bc8ebb770b4d7f38bb2e9fab3ae864d747ae8c73"
+      },
+      {
+        "index": 6,
+        "query_id": "612",
+        "query_sha256": "5c433d911dbc290c06c0e34eba898403535f7c71837736b3a7b6da327097a01a"
+      },
+      {
+        "index": 7,
+        "query_id": "1131",
+        "query_sha256": "30842a8c6bcbf8e16daed388826b94e5fb8d31de3e9511b7721905d7ece2506b"
+      },
+      {
+        "index": 8,
+        "query_id": "9010",
+        "query_sha256": "7c950e92c6c3b44a74ded48243ac376faa680924fddc9fe9805983c1b22b6fc3"
+      },
+      {
+        "index": 9,
+        "query_id": "1780",
+        "query_sha256": "1a68d0b921cc615ae0fcd6da2ef9a7eaf8fbddf375ccd0d600e11e0109fdc538"
+      },
+      {
+        "index": 10,
+        "query_id": "10048",
+        "query_sha256": "70033678d7a93bb5156c0443dd5604efacf126d260a62d436ed40ec884d13b37"
+      },
+      {
+        "index": 11,
+        "query_id": "7913",
+        "query_sha256": "e95c398be9c912c9971204290e64e2cdbf8bc3fc83e3a02584d0a9f7983f78bf"
+      },
+      {
+        "index": 12,
+        "query_id": "6645",
+        "query_sha256": "5943045b6d3fdc1c70b2f0304648230d97834ca4bd977c4043bd498b2e3f0c27"
+      },
+      {
+        "index": 13,
+        "query_id": "10149",
+        "query_sha256": "c06dd9c6a278085499f8b2553f2d3927f0846ca0342bc625f522f9b61af29d16"
+      },
+      {
+        "index": 14,
+        "query_id": "3816",
+        "query_sha256": "a4fd952698b1258024804e72b9b51d4b73513a40224b627c0b38a87f49c3b50b"
+      },
+      {
+        "index": 15,
+        "query_id": "7838",
+        "query_sha256": "1d92ddbc5fb5fca31f2d52243b032d5583c9346f3bef04a77373a905625fc8c8"
+      },
+      {
+        "index": 16,
+        "query_id": "4321",
+        "query_sha256": "fa29318e0cc6c6aa5c00442ec932792e1d40756905bd9e5a9e683b79c1ded32c"
+      },
+      {
+        "index": 17,
+        "query_id": "3592",
+        "query_sha256": "2dd34f36dd94ab8639a9f878c9eb986f8940a45b1125252d7ca7921d3f812c76"
+      },
+      {
+        "index": 18,
+        "query_id": "667",
+        "query_sha256": "af5ef2b6b2600d54643c1695f12188dba81e9862f1f6584a7c554b1b7e8c3e06"
+      },
+      {
+        "index": 19,
+        "query_id": "6526",
+        "query_sha256": "a5024efb3da8ae693eb2b404b24193134d2bacb38e9fe228cdb195c4301f7235"
+      },
+      {
+        "index": 20,
+        "query_id": "1753",
+        "query_sha256": "56dc2481bce36172f1d558b5588aa9bab6bb969308044c1b9c2b7c3bd41ed9f8"
+      },
+      {
+        "index": 21,
+        "query_id": "3535",
+        "query_sha256": "343028cbb50fe9596206f1b97ad0c22af4a12861fc3e75af02fa4da19668df39"
+      },
+      {
+        "index": 22,
+        "query_id": "3266",
+        "query_sha256": "0d3aca365bf1003110a191d5cc2e391d9d23785c5bd1d13d938311599e38376b"
+      },
+      {
+        "index": 23,
+        "query_id": "7391",
+        "query_sha256": "ded4ccffc588ae97b374a68f4fda39de62ae46202b13242c9907e7db65a9fea5"
+      },
+      {
+        "index": 24,
+        "query_id": "1630",
+        "query_sha256": "7d6e98c57ae08e48287a8cc1dda224857a13530f2211fa5fd34ed6d1fe2fc619"
+      }
+    ]
+  },
+  "estimated_allocation": {
+    "reserved_upper_seconds": 3360,
+    "tariff_usd_per_second": 0.00019396,
+    "estimated_compute_upper_usd": 0.6517056,
+    "actual_billed_usd": null,
+    "scope": "conservative allocation reservations; excludes independent storage/image/network charges; not an invoice"
+  },
+  "verification": {
+    "backend_tests": 509,
+    "frontend_tests": 44,
+    "additional_proxy_schema_tests": 21,
+    "typescript": "PASS",
+    "eslint": "PASS",
+    "production_build": "PASS",
+    "navigation_pages": 6,
+    "navigation_posts": 0,
+    "offline_catalog_network_guard": "PASS: 40 aggregates, 86 statistics, no outbound socket access",
+    "packaged_source_files": 123,
+    "packaged_import_check": "PASS",
+    "final_dashboard_browser": "PASS: 6 pages, 7 methods, 40 aggregates, 86 statistics, physical panel, zero POSTs/errors",
+    "final_modal_containers": 0
+  },
+  "final_allowance": {
+    "baseline_imported": 1.0,
+    "ce_pairs": 2520.0,
+    "gpu_seconds": 3360.0,
+    "initializations": 7.0,
+    "queries": 63.0,
+    "started_at": 1798363671.4044378,
+    "scope": "Imported baseline plus two owner leases; historical rows preserved"
+  },
+  "physical_reconciliation": {
+    "successful_calibration_pairs": 2310,
+    "other_admission_and_diagnostic_pairs": 210.0,
+    "total_reserved_ce_pairs": 2520.0,
+    "service_trials_and_queries": 63.0,
+    "admission_requests": 7.0
+  },
+  "daily_reservations": {
+    "2026-12-25_historical_microusd": 744809,
+    "2026-12-27_microusd": 186203,
+    "normal_limit_usd": 0.8,
+    "historical_debits_reset": false
+  },
+  "remote_raw_archive_sha256": "a91e82c8301c789555fec037284232efc3f92685b08e778a2f80737a225b9934",
+  "raw_uncompressed_sha256": "9739a5cb8b25a2c5f1a487708087fd1e15df9a3edf4abd0a08e39f0dae937e63",
+  "raw_packaging": "Lossless deterministic consolidation of concatenated gzip members; original remote archive is retained in the runtime Volume."
+}

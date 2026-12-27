@@ -6,6 +6,27 @@ from typing import Any
 CATALOG: tuple[dict[str, Any], ...] = ()
 
 
+def sage_calibration() -> dict[str, Any]:
+    """Read compact physical evidence only; never launch a cloud request or model."""
+    import json
+    import os
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[3]
+    path = Path('/runtime/f75_profile.json') if os.environ.get('MODAL_TASK_ID') else root/'results/improvement_3/f75/profile.json'
+    try:
+        if path.stat().st_size > 256*1024:
+            raise ValueError('PROFILE_TOO_LARGE')
+        value = json.loads(path.read_text(encoding='utf-8'))
+        if value['schema_version'] != 'f75-pilot-v1':
+            raise ValueError('PROFILE_SCHEMA')
+        expected = os.environ.get('POOLADAPT_SOURCE_SHA256')
+        if expected and value['source_revision'] != expected:
+            return {'status': 'Incompatible Runtime', 'datasets': {}}
+        return value
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'status': 'Pending Calibration', 'datasets': {}}
+
+
 def statistical_evidence() -> list[dict[str, Any]]:
     """Read only allowlisted, hash-verified aggregate CSVs; never open query data."""
     import csv

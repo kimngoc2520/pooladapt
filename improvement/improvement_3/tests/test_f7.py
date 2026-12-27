@@ -141,6 +141,25 @@ def test_deadline_clocks_keep_their_own_epoch():
     assert explicit.remaining_seconds() == 0
 
 
+def test_sage_observations_never_replace_missing_physical_measurements():
+    adapter = SageSLOAdapter(SLOConfig(100,10), profile(), IDENTITY, fixture_mode=True)
+    decision = decide()
+    missing = adapter.record(decision, ce_allowance=50)
+    assert missing['predicted_latency_ms'] == 50
+    assert missing['observed_latency_ms'] is None and missing['slo_violation'] is None
+    measured = adapter.record(decision, ce_allowance=50, observed_ms=71, actual_pairs=51)
+    assert measured['slo_violation'] and measured['budget_violation']
+    fallback = adapter.record(decide(attempts_remaining=0), ce_allowance=0, observed_ms=0, actual_pairs=0)
+    assert fallback['slo_violation'] is None and fallback['fallback_reason']=='NO_FEASIBLE_BUDGET'
+
+
+def test_f75_quantiles_do_not_invent_tail_precision():
+    from ..cloud.performance import summary
+    assert summary([1.,2.,3.])['p99'] is None
+    assert summary(list(map(float,range(100))))['p99'] is not None
+    with pytest.raises(ValueError):summary([float('nan')])
+
+
 def test_registry_schema_dashboard_and_frozen_aggregate_compatibility(tmp_path):
     from fastapi.testclient import TestClient
     from .test_api import app_for, resources, post

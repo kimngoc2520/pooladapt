@@ -73,6 +73,39 @@ def test_reservation_commit_failure_prevents_gpu_dispatch(tmp_path):
     gpu.before_dispatch=lambda count:budget.reserve('ce_pairs',count)
     with pytest.raises(RuntimeError,match='COMMIT'):gpu.predict([('1','fictional')])
     assert not model.calls and not gpu.events
+    assert list(gpu.reservation_events)[0]['durable'] is False
+
+
+def test_f75_isolated_scope_preserves_baseline_and_forbids_generation(tmp_path):
+    from ..cloud.preflight import validation_limits
+    path=tmp_path/'runtime.sqlite3';SQLiteTraceStore(path)
+    scope=approval()|dict(campaign_kind='f75',campaign_limits=dict(queries=630,ce_pairs=14110,
+        generation=0,initializations=16,gpu_seconds=3600),
+        baseline_consumed=dict(queries=4,ce_pairs=90,initializations=2,gpu_seconds=960))
+    first=LiveBudget(path,scope,lambda:None)
+    first.reserve('gpu_seconds',1200)
+    second=LiveBudget(path,scope,lambda:None)
+    second.reserve('gpu_seconds',1200)
+    with pytest.raises(ValueError,match='EXHAUSTED'):second.reserve('gpu_seconds',1200)
+    with pytest.raises(ValueError,match='EXHAUSTED'):second.reserve('generation')
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT value FROM f74_allowance WHERE name='queries'").fetchone()==(4,)
+        assert db.execute("SELECT value FROM f74_allowance WHERE name='gpu_seconds'").fetchone()==(3360,)
+    with pytest.raises(ValueError):validation_limits(scope|{'campaign_limits':scope['campaign_limits']|{'ce_pairs':14111}})
+
+
+def test_f75_reserves_only_current_selected_call_before_any_batch():
+    from .test_modal_cloud import fake_model,torch_fixture
+    from ..cloud.gpu import BoundedGPU
+    model=fake_model();gpu=BoundedGPU(model,'cross_encoder',torch_fixture(),batch_size=3)
+    reservations=[]
+    def reserve(count):
+        assert not model.calls
+        reservations.append(count)
+    gpu.before_dispatch=reserve
+    gpu.predict([(str(i),'fictional') for i in range(8)])
+    assert reservations==[8] and [len(c) for c in model.calls]==[3,3,2]
+    assert sum(e['attempted'] for e in gpu.events)==8
 
 
 def test_experimental_gate_only_uses_bounded_scored_text_and_preserves_frozen_default():
@@ -145,7 +178,16 @@ def test_cloud_query_body_cache_deduplication_and_durable_admission(tmp_path,mon
         owner.registry.corpora['scifact']=resources()
         result=client.post('/query',json=body)
         assert result.status_code==200,result.text
+        assert 'volume_commit;dur=' in result.headers['server-timing']
         assert result.json()['usage']['ce_attempts_dispatched']==10
+        snapshot=client.get('/cloud/snapshot',params={'request_id':result.json()['request_id']})
+        assert snapshot.status_code==200,snapshot.text
+        records=snapshot.json()['snapshots']
+        assert records['metrics']==records['metrics?record_kind=measured']
+        assert len(records['experiments']['items'])==40
+        assert len(records['experiments']['statistics'])==86
+        assert 'trace/'+result.json()['request_id'] in records
+        assert client.get('/cloud/snapshot?request_id=invalid').status_code==422
         assert client.post('/query',json=body).status_code==409
         assert client.post('/cloud/validate/scifact').status_code==403
         with sqlite3.connect(tmp_path/'runtime/traces.sqlite3') as db:

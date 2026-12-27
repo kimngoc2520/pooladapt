@@ -16,10 +16,22 @@ function request(body:string,origin='http://127.0.0.1:3103'){
 }
 it('sends only an explicit empty-body action with server credentials',async()=>{
   const fetcher=setup();const result=await proxy(request('{}'),'cloud/ready/scifact');
-  expect(result.status).toBe(200);expect(fetcher).toHaveBeenCalledTimes(9);
+  expect(result.status).toBe(200);expect(fetcher).toHaveBeenCalledTimes(10);
   expect(fetcher.mock.calls[0][0].toString()).toBe('https://mth1805--pooladapt-api-backend.us-east.modal.run/cloud/ready/scifact');
   expect(fetcher.mock.calls[0][1].headers['Modal-Secret']).toBe('synthetic-secret');
   expect(await result.text()).not.toContain('synthetic-secret');
+});
+it('uses one metadata bundle and exposes separate upstream and metadata timers',async()=>{
+ const fetcher=setup();
+ fetcher.mockImplementation(async(url)=>new Response(JSON.stringify(url.toString().includes('/cloud/snapshot')?
+   {schema_version:'f75-snapshot-v1',snapshots:{health:{liveness:true,readiness:true},strategies:{entries:[]}}}:
+   {scifact:{operational:true,state:'operational'}})));
+ const result=await proxy(request('{}'),'cloud/ready/scifact');
+ expect(fetcher).toHaveBeenCalledTimes(2);
+ expect(result.headers.get('Server-Timing')).toMatch(/upstream;dur=.*metadata;dur=.*proxy;dur=/);
+ const before=fetcher.mock.calls.length;
+ expect((await proxy(new NextRequest('http://localhost:3103/api/pooladapt/health'),'health')).status).toBe(200);
+ expect(fetcher).toHaveBeenCalledTimes(before);
 });
 it('rejects malformed lifecycle bodies, origins and local targets before fetch',async()=>{
   const fetcher=setup();

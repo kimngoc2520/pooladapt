@@ -14,7 +14,7 @@ from contextlib import closing
 
 ROOT = Path(__file__).resolve().parents[3]
 RECEIPT = ROOT/'results/improvement_3/ag5/ag5_3b_modal/billing_approval.json'
-# Official public rates checked 2026-12-25; workspace rates take precedence.
+# Official public rates rechecked 2026-12-27; workspace rates take precedence.
 RATE_PER_SECOND = 0.000150 + 2*0.0000131 + 8*0.00000222
 PLANNED_GPU_SECONDS = 1800  # includes cold start, two corpora, tests and idle tail
 ESTIMATED_COMPUTE_USD = RATE_PER_SECOND*PLANNED_GPU_SECONDS
@@ -43,6 +43,14 @@ def live_approval() -> dict[str, Any] | None:
     now = datetime.now(timezone.utc)
     approved = datetime.fromisoformat(value['approved_at'])
     expires = datetime.fromisoformat(value['expires_at'])
+    f75 = value.get('campaign_kind') == 'f75'
+    funding_valid = (value.get('funding_basis') == 'explicit_owner_projected_spend_cap'
+                     and value.get('maximum_projected_usd') == 1.0) if f75 else (
+        (value.get('billing_verified') is True or value.get('evidence_policy') == 'live-hybrid-evidence-v2'
+            and value.get('credit_attestation') == 'last_reported_not_fresh')
+        and type(value.get('available_credit_usd')) in (int, float)
+        and math.isfinite(value['available_credit_usd'])
+        and value['available_credit_usd'] >= value.get('estimated_total_usd', 2))
     if (value.get('approved') is not True or value.get('workspace') != 'mth1805'
             or value.get('environment') != 'main' or value.get('app') != 'pooladapt-api'
             or value.get('expected_app_id') != 'ap-qisH1aGRACwUoReHFU2bHm'
@@ -53,15 +61,18 @@ def live_approval() -> dict[str, Any] | None:
             or value.get('source_sha256') != os.environ.get('POOLADAPT_SOURCE_SHA256')
             or value.get('resource_sha256') != os.environ.get('POOLADAPT_RESOURCE_MANIFEST_SHA256')
             or value.get('evidence_policy') not in ('disabled', 'live-exact-coverage-v1', 'live-hybrid-evidence-v2')
-            or not (value.get('billing_verified') is True or value.get('evidence_policy') == 'live-hybrid-evidence-v2' and value.get('credit_attestation') == 'last_reported_not_fresh')
-            or type(value.get('available_credit_usd')) not in (int, float)
-            or not math.isfinite(value['available_credit_usd'])
+            or not funding_valid
             or type(value.get('estimated_total_usd')) not in (int, float)
             or not math.isfinite(value['estimated_total_usd'])
-            or value['available_credit_usd'] < value.get('estimated_total_usd', 2)
             or not 0 < value.get('estimated_total_usd', 2) < 1):
         raise ValueError('LIVE_APPROVAL_INVALID')
-    if value.get('evidence_policy') == 'live-hybrid-evidence-v2':
+    if value.get('campaign_kind') == 'f75':
+        validation_limits(value)
+        if (value.get('planned_gpu_seconds') != 3600
+                or value.get('external_generation') is not False
+                or value.get('dispatch_window_seconds') != 3600):
+            raise ValueError('F75_CAMPAIGN_SCOPE_INVALID')
+    elif value.get('evidence_policy') == 'live-hybrid-evidence-v2':
         validation_limits(value)
         window=value.get('dispatch_window_seconds',1800)
         projected=value.get('projected_active_gpu_seconds')
@@ -77,9 +88,13 @@ def live_approval() -> dict[str, Any] | None:
 def validation_limits(approval: dict[str, Any]) -> dict[str, int]:
     """Permit narrower execution plans, never exceed the explicit F7.4B scope."""
     maximum = {'queries':16,'ce_pairs':700,'generation':10,'initializations':9}
+    if approval.get('campaign_kind') == 'f75':
+        maximum = {'queries':630, 'ce_pairs':14110, 'generation':0, 'initializations':16,
+                   'gpu_seconds':3600}
     limits = approval.get('campaign_limits', maximum | {'initializations':4})
     if (type(limits) is not dict or set(limits) != set(maximum)
-            or any(type(limits[k]) is not int or not 0 < limits[k] <= maximum[k] for k in maximum)):
+            or any(type(limits[k]) is not int or not (0 <= limits[k] <= maximum[k]
+                    if k == 'generation' and maximum[k] == 0 else 0 < limits[k] <= maximum[k]) for k in maximum)):
         raise ValueError('LIVE_CAMPAIGN_LIMITS_INVALID')
     return dict(limits)
 
@@ -95,7 +110,7 @@ class LiveBudget:
 
     def __init__(self, path: Path, approval: dict[str, Any], commit: Any) -> None:
         self.path, self.approval, self.commit = path, approval, commit
-        if approval.get('evidence_policy') == 'live-hybrid-evidence-v2':
+        if approval.get('evidence_policy') == 'live-hybrid-evidence-v2' or approval.get('campaign_kind') == 'f75':
             self.LIMITS = validation_limits(approval)
             window=approval.get('dispatch_window_seconds',1800)
             if type(window) is not int or not 0 < window <= 3600:
@@ -106,6 +121,20 @@ class LiveBudget:
                 raise ValueError('LIVE_STORAGE_NOT_OWNED')
             db.execute('CREATE TABLE IF NOT EXISTS f74_allowance(approval TEXT, name TEXT, value REAL, PRIMARY KEY(approval,name))')
             db.execute('CREATE TABLE IF NOT EXISTS f74_dispatch(approval TEXT, id TEXT, PRIMARY KEY(approval,id))')
+            if approval.get('campaign_kind') == 'f75':
+                # Import this campaign's already executed v9 baseline once. Never
+                # alter earlier approvals or the separate daily owner allowance.
+                seed = approval.get('baseline_consumed')
+                if (type(seed) is not dict or set(seed) != {'queries', 'ce_pairs', 'initializations', 'gpu_seconds'}
+                        or any(type(v) is not int or not 0 <= v <= self.LIMITS[k] for k,v in seed.items())):
+                    raise ValueError('F75_BASELINE_ACCOUNTING_REQUIRED')
+                identity = approval['authorization_id']
+                exists = db.execute('SELECT 1 FROM f74_allowance WHERE approval=? AND name=?',
+                                    (identity, 'baseline_imported')).fetchone()
+                if not exists:
+                    for name, amount in seed.items():
+                        db.execute('INSERT INTO f74_allowance VALUES (?,?,?)', (identity, name, amount))
+                    db.execute('INSERT INTO f74_allowance VALUES (?,?,?)', (identity, 'baseline_imported', 1))
 
     def reserve(self, name: str, amount: int = 1, dispatch_id: str | None = None) -> None:
         """Reserve atomically, including duplicate protection and a 30-minute work window."""
@@ -121,6 +150,11 @@ class LiveBudget:
             started = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, 'started_at')).fetchone()[0]
             row = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, name)).fetchone()
             used = row[0] if row else 0
+            if self.approval.get('campaign_kind') == 'f75' and name in ('queries', 'initializations'):
+                other = 'initializations' if name == 'queries' else 'queries'
+                extra = db.execute('SELECT value FROM f74_allowance WHERE approval=? AND name=?', (identity, other)).fetchone()
+                if used+amount+(extra[0] if extra else 0) > 630:
+                    raise ValueError('LIVE_ALLOWANCE_EXHAUSTED')
             if time.time()-started > self.WINDOW_SECONDS or used+amount > self.LIMITS[name]:
                 raise ValueError('LIVE_ALLOWANCE_EXHAUSTED')
             if dispatch_id is not None:

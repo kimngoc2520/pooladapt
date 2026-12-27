@@ -3,6 +3,22 @@ import { NextRequest,NextResponse } from 'next/server';
 import { allowedRoute,allowedParams,localOriginAllowed } from './policy';
 import { queryRequest } from '../api/schemas';
 import { backendTarget } from './target';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {resolve} from 'node:path';
+import {stat} from 'node:fs/promises';
+import {experiments} from '../api/schemas';
+let catalogCache:{stamp:number;value:Promise<string|null>}|undefined;
+async function localCatalog():Promise<string|null>{
+  // Reuse the existing hash-verifying Python catalog; never contact Modal.
+  const root=resolve(process.cwd(),'../../..');
+  const stamp=await stat(resolve(root,'results/improvement_3/f75/profile.json')).then(s=>s.mtimeMs).catch(()=>0);
+  if(catalogCache?.stamp===stamp)return catalogCache.value;
+  const value=promisify(execFile)(resolve(root,'.f4-env/Scripts/python.exe'),['-B','-c',
+    "import json,os; from improvement.improvement_3.cloud.modal_app import SOURCE_SHA256; os.environ['POOLADAPT_SOURCE_SHA256']=SOURCE_SHA256; from improvement.improvement_3.api.experiments import f6_catalog,statistical_evidence,sage_calibration; print(json.dumps(dict(schema_version='ag4-experiments-v1',items=f6_catalog(),statistics=statistical_evidence(),sage_calibration=sage_calibration(),availability_reasons=[])))"],
+    {cwd:root,timeout:15000,maxBuffer:1024*1024,windowsHide:true}).then(({stdout})=>JSON.stringify(experiments.parse(JSON.parse(stdout)))).catch(()=>null);
+  catalogCache={stamp,value};return value;
+}
 const fail=(code:string,status:number)=>NextResponse.json({detail:code},{status,headers:{'Cache-Control':'no-store'}});
 async function bounded(stream:ReadableStream<Uint8Array>|null,limit:number):Promise<string>{
   if(!stream)return '';
@@ -30,6 +46,7 @@ function initialStrategies(){
     entries:definitions.map(([id,display_name,supported_budgets])=>({id,display_name,supported_budgets,active:false,experimental:id==='ANCHOR'||id==='POOLADAPT_AGENTIC',budget_mode:id==='POOLADAPT_AGENTIC'?'autonomous_stopping':'fixed',selector_id:id==='S1'?'full':id==='S0'?'prefix':'f5_anchor',unavailable_reasons:['OWNER_CHECK_ON_RUN'],conditions:['Compatibility and resource ownership are verified within the explicit Run Query request.']}))};
 }
 export async function proxy(request:NextRequest,path:string){
+  const proxyStarted=performance.now();
   if(!allowedRoute(path,request.method)||!allowedParams(path,request.nextUrl.searchParams))return fail('ROUTE_NOT_ALLOWED',400);
   if(path.startsWith('cloud/ready/')&&process.env.POOLADAPT_CLOUD_INITIALIZATION_AUTHORIZED!=='1')return fail('CLOUD_INITIALIZATION_NOT_AUTHORIZED',403);
   const host=request.nextUrl.hostname;
@@ -42,6 +59,10 @@ export async function proxy(request:NextRequest,path:string){
   const key=base.origin+'/'+path+request.nextUrl.search;
   if(cloud&&request.method==='GET'){
     const saved=snapshots.get(key);
+    if(path==='experiments'){
+      const catalog=await localCatalog();
+      if(catalog)return new NextResponse(catalog,{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+    }
     if(path==='health'){
       const payload=saved&&Date.now()-saved.at<45000?JSON.parse(saved.body):initialHealth();
       return NextResponse.json({...payload,execution_environment:'modal_gpu',snapshot_only:true,
@@ -87,17 +108,33 @@ export async function proxy(request:NextRequest,path:string){
     const url=new URL('/'+path,base);url.search=request.nextUrl.search;
     const timeout=Number(process.env.POOLADAPT_PROXY_TIMEOUT_MS??125000);
     if(!Number.isInteger(timeout)||timeout<1000||timeout>180000)return fail('BACKEND_CONFIGURATION_INVALID',503);
+    const upstreamStarted=performance.now();
     const response=await fetch(url,{method:request.method,headers,body,cache:'no-store',redirect:'error',
       signal:AbortSignal.timeout(request.method==='POST'||cloud?timeout:15000)});
     const result=await bounded(response.body,6*1024*1024);
     const parsedResult=JSON.parse(result);
+    const upstreamMs=performance.now()-upstreamStarted;
+    const metadataStarted=performance.now();
     if(cloud){
       snapshots.delete(base.origin+'/health');
       // Only this explicit POST permits a bounded metadata snapshot. GET navigation is local.
       if(response.ok||(parsedResult.trace_id===parsedResult.request_id&&/^[a-f0-9]{32}$/.test(parsedResult.request_id)&&['failed','timed_out'].includes(parsedResult.status))){
         const paths=['health','strategies','experiments','metrics','requests?limit=100','metrics?record_kind=mock','metrics?record_kind=measured','metrics?record_kind=illustrative'];
         if(path==='query'&&/^[a-f0-9]{32}$/.test(parsedResult.request_id))paths.push(`trace/${parsedResult.request_id}`,`inspection/${parsedResult.request_id}`);
-        for(const snapshotPath of paths){
+        let bundled=false;
+        try{
+          const snapshotUrl=new URL('/cloud/snapshot',base);
+          if(path==='query'&&/^[a-f0-9]{32}$/.test(parsedResult.request_id))snapshotUrl.searchParams.set('request_id',parsedResult.request_id);
+          const r=await fetch(snapshotUrl,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(r.ok){
+            const bundle=JSON.parse(await bounded(r.body,6*1024*1024));
+            if(bundle.schema_version==='f75-snapshot-v1'&&bundle.snapshots&&typeof bundle.snapshots==='object'){
+              for(const snapshotPath of paths)if(Object.hasOwn(bundle.snapshots,snapshotPath))remember(base.origin+'/'+snapshotPath,JSON.stringify(bundle.snapshots[snapshotPath]),200);
+              bundled=true;
+            }
+          }
+        }catch{/* Old deployments retain bounded, sequential metadata fallback. */}
+        for(const snapshotPath of bundled?[]:paths){
           try{const r=await fetch(new URL('/'+snapshotPath,base),{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
             const text=await bounded(r.body,6*1024*1024);JSON.parse(text);if(r.ok)remember(base.origin+'/'+snapshotPath,text,r.status);
           }catch{/* Metadata failure never retries or repeats inference. */}
@@ -105,6 +142,7 @@ export async function proxy(request:NextRequest,path:string){
       }
     }
     return new NextResponse(result,{status:response.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',
+      'Server-Timing':[response.headers.get('Server-Timing'),`upstream;dur=${upstreamMs.toFixed(3)}`,`metadata;dur=${(performance.now()-metadataStarted).toFixed(3)}`,`proxy;dur=${(performance.now()-proxyStarted).toFixed(3)}`].filter(Boolean).join(', '),
       ...(response.headers.get('X-PoolAdapt-Owner')?{'X-PoolAdapt-Owner':response.headers.get('X-PoolAdapt-Owner')!}:{}),
       ...(response.headers.get('X-PoolAdapt-Initialization-Ms')?{'X-PoolAdapt-Initialization-Ms':response.headers.get('X-PoolAdapt-Initialization-Ms')!}:{})}});
   }catch{return fail(request.method==='POST'?'EXECUTION_OUTCOME_UNKNOWN':'BACKEND_UNAVAILABLE',502);}
